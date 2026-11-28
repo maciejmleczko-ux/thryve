@@ -10708,7 +10708,7 @@ function weightTrend(days){
    PATCH — drobne poprawki, zauważone błędy — NIE dostają wpisu w CHANGELOG,
            popup "co nowego" nie pokazuje się dla wersji bez wpisu (patrz init).
    Dopisz nowy wpis na górze CHANGELOG tylko przy bumpie MAJOR lub MINOR. */
-const APP_VERSION = "4.111.14";
+const APP_VERSION = "4.111.15";
 const LS_LAST_SEEN_VERSION = "fitlog_last_seen_version_v1";
 const CHANGELOG = {
   "4.111.0": {
@@ -22403,7 +22403,7 @@ function renderGymGridV2(animate){
     const dr = (!inSession && ex.type !== 'checklist') ? popupDrafts[ex.name] : null;
     const bwEx = ex.equipment === 'masa ciała';
     const nLogged = dr ? (dr.setValues||[]).filter(sv=>setIsLogged(sv, bwEx)).length : 0;
-    const partial = nLogged > 0 ? { done: nLogged, total: Math.max(nLogged, dr.planned || (dr.setValues||[]).length) } : null;
+    const partial = nLogged > 0 ? { done: nLogged, total: Math.max(dr.planned || 0, (dr.setValues||[]).length) } : null;   // rows include sets added above the plan (3/4, 10/10)
     const canSwap = slot.swapOrigin && !slot.bookend && ex.type !== 'checklist' && !inSession && !partial;
     const tileOpts = {};
     if(canSwap){ tileOpts.swapOrigin = slot.swapOrigin; tileOpts.swapped = slot.swapped; }
