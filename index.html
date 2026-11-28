@@ -10708,7 +10708,7 @@ function weightTrend(days){
    PATCH — drobne poprawki, zauważone błędy — NIE dostają wpisu w CHANGELOG,
            popup "co nowego" nie pokazuje się dla wersji bez wpisu (patrz init).
    Dopisz nowy wpis na górze CHANGELOG tylko przy bumpie MAJOR lub MINOR. */
-const APP_VERSION = "4.112.0";
+const APP_VERSION = "4.112.1";
 const LS_LAST_SEEN_VERSION = "fitlog_last_seen_version_v1";
 const CHANGELOG = {
   "4.112.0": {
@@ -11877,6 +11877,55 @@ function openProfileV2(){
 function profileBack(){ goRoute(PROFILE_SOURCES.has(profileReturnRoute) ? profileReturnRoute : 'dashboard'); }
 function openProfileSettingsV2(){ goRoute('profile-settings-v2'); }   // push z zębatki / karty „Ustawienia i konto”
 function profileSettingsBack(){ goRoute('profile-v2'); }              // pop: strzałka wstecz wraca do Profilu
+
+/* ---------- systemowe „wstecz” na Androidzie (PWA / Chrome) ----------
+   Ekrany i okna nie są wpisami w historii, więc bez tego „wstecz” zamykał aplikację. Dopóki jest dokąd wracać, trzymamy w historii
+   jeden wpis-strażnik (dodawany po tapnięciu: Chrome pomija wpisy dodane bez gestu), a po „wstecz” robimy to samo co ✕ / ← na ekranie.
+   iOS i aplikacja natywna bez zmian. */
+const ANDROID_BACK = !IS_NATIVE && /Android/i.test(navigator.userAgent);
+function backTopOverlay(){
+  const open = [...document.querySelectorAll('.onboard-overlay:not(.hidden)')].filter(o=> !/closing/.test(o.className) && o.getClientRects().length);
+  const z = o=> +getComputedStyle(o).zIndex || 0;
+  return open.reduce((top, o)=> !top || z(o) >= z(top) ? o : top, null);   // remis: późniejszy w DOM leży wyżej
+}
+function backCloseOverlay(ov){
+  const own = {
+    mConfirmOverlay: ()=> document.getElementById('mConfirmCancel').click(),
+    gymConfirmOverlay: ()=> gymConfirmCloseV2(false),
+    cloudReminderOverlay: dismissCloudReminder,
+    aiPopupOverlay: closeAiPopup,
+    exercisePopupOverlayV2: ()=> lgPad ? lgPadClose() : closeExercisePopupX(),   // najpierw klawiatura liczbowa, potem jak ✕ (z potwierdzeniem)
+    whatsnewOverlay: ()=> closeWhatsNew(),
+    releaseOverlay: ()=> closeRelease(),
+  }[ov.id];
+  if(own) own(); else ov.click();   // reszta okien zamyka się tapnięciem w tło (onclick: target===this)
+}
+// robi jeden krok wstecz; false = nie ma dokąd (wtedy „wstecz” wychodzi z aplikacji). dry: tylko sprawdza
+function appBack(dry){
+  const step = fn=>{ if(!dry) fn(); return true; };
+  if(window.mPopover && mPopover.isOpen()) return step(()=> mPopover.close());
+  const ov = backTopOverlay();
+  if(ov) return step(()=> backCloseOverlay(ov));
+  if(document.getElementById('gymFinishV2').classList.contains('visible')) return step(()=> document.getElementById('gymFinCta').click());
+  const flow = document.getElementById('onbFlow');
+  if(flow && !flow.hidden) return onbS && !onbPick && onbS.step > 0 ? step(onbBack) : false;
+  if(document.getElementById('histOpenV2').classList.contains('open')) return step(closeHistWorkoutV2);
+  if(currentRoute === 'dashboard' || currentRoute === 'welcome') return false;
+  if(currentRoute === 'stats-v2') return step(statsV2Back);
+  if(currentRoute === 'history-v2') return step(histV2Back);
+  const arrow = document.querySelector('.view.active .profil-back');
+  return step(()=> arrow ? arrow.click() : goRoute('dashboard'));
+}
+if(ANDROID_BACK){
+  const armed = ()=> !!(history.state && history.state.mkBack);
+  const arm = ()=>{ if(!armed() && appBack(true)) history.pushState({mkBack:1}, ''); };
+  document.addEventListener('click', ()=> setTimeout(arm, 0), true);   // po obsłudze tapnięcia: widać już nowy ekran / okno
+  window.addEventListener('popstate', ()=>{
+    if(armed()) return;
+    if(appBack()) setTimeout(arm, 0);
+    else history.back();   // strażnik został po zamknięciu okna przyciskiem: jedno „wstecz” ma od razu wyjść
+  });
+}
 /* ============================================================
    PROFIL v2 (Figma 560:6731 / 560:7900): ekran tylko do odczytu.
    Dane liczy profileModel() na TYCH SAMYCH oczyszczonych kopiach historii co dashboard (dashWithCleanData),

@@ -2,7 +2,7 @@
 
 Pełna historia aplikacji od pierwszego commita (2026-08-21) do teraz: każda wersja, data, co się zmieniło i który commit to zrobił. Służy do szybkiego odnalezienia, **kiedy i dlaczego** coś się zmieniło, oraz do cofnięcia zmiany, jeśli coś się zepsuje.
 
-- **Aktualna wersja:** 4.112.0 (2026-11-28)
+- **Aktualna wersja:** 4.112.1 (2026-11-29)
 - **Liczba wersji:** 270 · **commitów:** 645
 - Wpisy są ułożone od najnowszego. Nowy wpis dopisuje się na górze sekcji „Dziennik wersji” przy każdym bumpie `APP_VERSION`.
 
@@ -118,6 +118,12 @@ Stan na 4.44.0.
 Każdy wpis: numer wersji, typ (MAJOR/MINOR/PATCH), daty, opis dla użytkownika (jeśli wersja go ma), lista commitów od najnowszego. Pełne uzasadnienie zmian jest w opisie commita (`git show <hash>`).
 
 <!-- NOWE WPISY DOPISUJ PONIŻEJ TEJ LINII (najnowszy na górze) -->
+
+### 4.112.1 · PATCH · 2026-11-29
+
+Android (PWA / Chrome): systemowe „wstecz” cofa teraz o krok zamiast zamykać aplikację (zgłoszenie użytkownika). Kolejność w `appBack()`: menu „…” → okno na wierzchu (jak tapnięcie w tło / ✕; logowanie serii: najpierw klawiatura liczbowa, potem ✕ z potwierdzeniem) → ekran końca treningu → krok onboardingu → otwarty trening w Historii → ekran w głąb (jak ←) → zakładka wraca na Pulpit → z Pulpitu wyjście. W historii przeglądarki trzymany jest jeden wpis-strażnik (`mkBack`), dodawany po tapnięciu. iOS i aplikacja natywna bez zmian. Bez wpisu Co nowego.
+
+**Commity:** jeden commit tej wersji.
 
 ### 4.112.0 · MINOR · 2026-11-28
 
