@@ -2,7 +2,7 @@
 
 Pełna historia aplikacji od pierwszego commita (2026-08-21) do teraz: każda wersja, data, co się zmieniło i który commit to zrobił. Służy do szybkiego odnalezienia, **kiedy i dlaczego** coś się zmieniło, oraz do cofnięcia zmiany, jeśli coś się zepsuje.
 
-- **Aktualna wersja:** 4.111.15 (2026-11-28)
+- **Aktualna wersja:** 4.112.0 (2026-11-28)
 - **Liczba wersji:** 270 · **commitów:** 645
 - Wpisy są ułożone od najnowszego. Nowy wpis dopisuje się na górze sekcji „Dziennik wersji” przy każdym bumpie `APP_VERSION`.
 
@@ -118,6 +118,16 @@ Stan na 4.44.0.
 Każdy wpis: numer wersji, typ (MAJOR/MINOR/PATCH), daty, opis dla użytkownika (jeśli wersja go ma), lista commitów od najnowszego. Pełne uzasadnienie zmian jest w opisie commita (`git show <hash>`).
 
 <!-- NOWE WPISY DOPISUJ PONIŻEJ TEJ LINII (najnowszy na górze) -->
+
+### 4.112.0 · MINOR · 2026-11-28
+
+**Dla użytkownika (wpis „Co nowego”):**
+
+> Przenieś historię treningów z Just 6 Weeks: w Ustawieniach wybierz „Importuj z innej aplikacji” i wskaż plik CSV.
+
+Import z innej aplikacji obsługuje trzecie źródło, Just 6 Weeks (`impDetect` → `j6w`): jeden wiersz = jeden trening, kolumny „Seria 1…5” to serie z powtórzeniami, „Czas” mm:ss, „Pompki” → Push-up. Bez pytania o jednostkę (brak ciężarów), cel i kcal z pliku pomijane. Ten sam trening z dwóch eksportów nie dubluje się. Uzupełnione polityki prywatności (aplikacja i landing).
+
+**Commity:** jeden commit tej wersji.
 
 ### 4.111.15 · PATCH · 2026-11-28
 

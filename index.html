@@ -6225,9 +6225,9 @@ const T_EN = {
   exerciseExists: 'This exercise already exists — pick it from the grid',
   exerciseAdded: 'Added new exercise to the list and session',
   backupDownloaded: 'Backup downloaded',
-  setImportApp: 'Import from another app', setImportAppSub: 'Strong, Hevy (CSV file)',
-  impTitle: 'IMPORT WORKOUTS', impPick: 'CHOOSE FILE', impSub: 'Bring your history over from Strong or Hevy. The file is read on this phone and is not sent anywhere.',
-  impHowStrong: 'Profile → ⚙ → Export Workouts → CSV', impHowHevy: 'Settings → Export Data (the file arrives by email)',
+  setImportApp: 'Import from another app', setImportAppSub: 'Strong, Hevy, Just 6 Weeks (CSV file)',
+  impTitle: 'IMPORT WORKOUTS', impPick: 'CHOOSE FILE', impSub: 'Bring your history over from Strong, Hevy or Just 6 Weeks. The file is read on this phone and is not sent anywhere.',
+  impHowStrong: 'Profile → ⚙ → Export Workouts → CSV', impHowHevy: 'Settings → Export Data (the file arrives by email)', impHowJ6w: 'Export your statistics to a CSV file',
   impHowSave: 'Save the file in the Files app and choose it here. You can import more than once: the same workout is never added twice.',
   impSubPreview: 'Check what we will bring in. Nothing is saved yet.', impSubDone: 'Done. History, records and charts can see it now.',
   impUnitQ: 'What were the weights in your file? Strong does not record the unit.', impUnitKg: 'Kilograms (kg)', impUnitLb: 'Pounds (lb)',
@@ -6235,7 +6235,7 @@ const T_EN = {
   impRowSrc: 'SOURCE', impRowW: 'WORKOUTS', impRowRange: 'PERIOD', impRowSets: 'SETS', impRowEx: 'EXERCISES', impExMatched: (a, b) => b ? `${a} known, ${b} new` : `${a}, all known`,
   impNewEx: 'Exercises we do not know are added to your exercises under their original name. New: ', impGo: 'IMPORT',
   impRowAdded: 'WORKOUTS ADDED', impRowDup: 'ALREADY THERE', impRowNewEx: 'NEW EXERCISES', impUndo: 'UNDO IMPORT', impSeeStats: 'SEE IN PROGRESS', impUndone: 'Import undone',
-  impTooBig: 'The file is too big (15 MB limit).', impBadFormat: 'We did not recognise this file. We support CSV exports from Strong and Hevy.', impEmpty: 'There are no workouts in this file that we can read.',
+  impTooBig: 'The file is too big (15 MB limit).', impBadFormat: 'We did not recognise this file. We support CSV exports from Strong, Hevy and Just 6 Weeks.', impEmpty: 'There are no workouts in this file that we can read.',
   dataImported: 'Data imported',
   fileReadFailed: "Couldn't read the file",
   importConfirm: 'OK = merge with existing data, Cancel = replace existing data',
@@ -10708,9 +10708,13 @@ function weightTrend(days){
    PATCH — drobne poprawki, zauważone błędy — NIE dostają wpisu w CHANGELOG,
            popup "co nowego" nie pokazuje się dla wersji bez wpisu (patrz init).
    Dopisz nowy wpis na górze CHANGELOG tylko przy bumpie MAJOR lub MINOR. */
-const APP_VERSION = "4.111.15";
+const APP_VERSION = "4.112.0";
 const LS_LAST_SEEN_VERSION = "fitlog_last_seen_version_v1";
 const CHANGELOG = {
+  "4.112.0": {
+    pl: { headline:'Import z Just 6 Weeks', added:['Przenieś historię treningów z Just 6 Weeks: w Ustawieniach wybierz „Importuj z innej aplikacji” i wskaż plik CSV.'] },
+    en: { headline:'Import from Just 6 Weeks', added:['Bring your workout history over from Just 6 Weeks: in Settings, choose “Import from another app” and pick the CSV file.'] },
+  },
   "4.111.0": {
     pl: { headline:'Eksport danych do Excela', added:['Wyeksportuj historię swoich treningów do pliku CSV: w Ustawieniach, w sekcji Dane i prywatność, wybierz „Eksportuj dane”.','Wybierz „Arkusz”, żeby otworzyć plik w Excelu, Numbers albo Arkuszach Google, albo „Inna aplikacja”, żeby przenieść historię tam, dokąd się przenosisz.'] },
     en: { headline:'Export your data to Excel', added:['Export your workout history to a CSV file: in Settings, under Data and privacy, choose “Export data”.','Pick “Spreadsheet” to open the file in Excel, Numbers or Google Sheets, or “Another app” to move your history where you are going.'] },
@@ -12627,7 +12631,7 @@ function buildProfileSettingsV2(animate){
     row({ on: 'exportData()', n: t('setExportLocal', 'Utwórz kopię zapasową'), nId: 'acctExportLabel', s: t('setExportLocalSub', 'Plik .json'), sId: 'setExportSub' }) +
     row({ on: 'openExportMenu(this)', n: t('setExportMove', 'Eksportuj dane'), s: t('setExportMoveSub', 'Historia treningów w pliku CSV') }) +
     row({ id: 'acctImportRow', on: "document.getElementById('importFile').click()", n: t('setImport', 'Wczytaj kopię'), s: t('setImportSub', 'Plik z kopią zapasową') }) +
-    row({ id: 'setImportAppRow', on: 'openImportAppSheet()', n: t('setImportApp', 'Importuj z innej aplikacji'), s: t('setImportAppSub', 'Strong, Hevy (plik CSV)') }) +
+    row({ id: 'setImportAppRow', on: 'openImportAppSheet()', n: t('setImportApp', 'Importuj z innej aplikacji'), s: t('setImportAppSub', 'Strong, Hevy, Just 6 Weeks (plik CSV)') }) +
     row({ href: './polityka-prywatnosci.html', n: t('setPrivacy', 'Polityka prywatności') }), 2,
     `<p class="set-hint" id="acctBackupHint"></p>`);
   // id acctBackupSec zostaje na etykiecie sekcji (hook z dawnego panelu)
@@ -27428,7 +27432,7 @@ function shareHistCard(kind, id){
 }
 
 /* ============================================================
-   IMPORT HISTORII Z INNYCH APLIKACJI (Strong, Hevy; CSV/TSV)
+   IMPORT HISTORII Z INNYCH APLIKACJI (Strong, Hevy, Just 6 Weeks; CSV/TSV)
    Rdzeń bez DOM: parsowanie, wykrywanie formatu, grupowanie w treningi, dopasowanie ćwiczeń.
    Plik czytany lokalnie w telefonie, nigdy nie wysyłany na serwer. Dane lądują w kg (jak wszędzie).
    ============================================================ */
@@ -27458,6 +27462,8 @@ function impParseCsv(text){
   row.push(cur); if(row.some(c => c !== '')) rows.push(row);
   return rows;
 }
+/* Nazwy źródeł do podglądu importu. */
+const IMP_SRC_NAMES = { strong: 'Strong', hevy: 'Hevy', j6w: 'Just 6 Weeks' };
 /* Wykrycie po nagłówku. Zwraca {src, cols:{pole:indeks}, weightUnit:'kg'|'lb'|null, distUnit:'m'|'km'|'mi'|null} albo null */
 function impDetect(header){
   const h = header.map(impNorm);
@@ -27474,6 +27480,12 @@ function impDetect(header){
     Object.assign(c, { date: idx('start_time'), end: idx('end_time'), wname: idx('title'), ex: idx('exercise_title'), set: idx('set_index'), stype: idx('set_type'),
       weight: wKg >= 0 ? wKg : wLb, reps: idx('reps'), dist: idx('distance_km', 'distance_miles', 'distance_mi'), secs: idx('duration_seconds'), rpe: idx('rpe') });
     return { src: 'hevy', cols: c, weightUnit: wKg >= 0 ? 'kg' : (wLb >= 0 ? 'lb' : null), distUnit: wKg >= 0 || idx('distance_km') >= 0 ? 'km' : 'mi' };
+  }
+  // Just 6 Weeks (statystyki): jeden wiersz = jeden trening, serie w osobnych kolumnach „Seria 1…5”
+  const wideSets = h.map((x, i) => /^(seria|set|zestaw) \d+$/.test(x) ? i : -1).filter(i => i >= 0);
+  if(wideSets.length && idx('trening', 'workout', 'training') >= 0 && idx('cel', 'goal', 'target') >= 0 && idx('data', 'date') >= 0){
+    Object.assign(c, { date: idx('data', 'date'), ex: idx('trening', 'workout', 'training'), dur: idx('czas', 'time', 'duration'), sets: wideSets });
+    return { src: 'j6w', cols: c, weightUnit: 'kg', distUnit: null };   // same powtórzenia: jednostka ciężaru nie ma znaczenia, nie pytamy
   }
   return null;
 }
@@ -27512,6 +27524,13 @@ function impBuildSessions(rows, det){
     const dt = impParseDate(get(r, c.date));
     if(!dt){ skipped.badDate++; continue; }
     const exName = get(r, c.ex); if(!exName){ skipped.empty++; continue; }
+    if(det.src === 'j6w'){
+      const sets = c.sets.map(k => ({ w: 0, reps: Math.round(impNum(get(r, k))), sec: 0 })).filter(x => x.reps > 0);
+      if(!sets.length){ skipped.empty++; continue; }
+      const key = get(r, c.date) + '|' + exName, mmss = get(r, c.dur).match(/^(\d+):(\d{2})$/);   // „Czas” to mm:ss
+      sessions.set(key, { key, day: dt.day, name: exName, durationMin: mmss ? Math.max(1, Math.round(+mmss[1] + +mmss[2] / 60)) : impParseDurationMin(get(r, c.dur)), exercises: [{ src: exName, sets }] });
+      continue;
+    }
     if(det.src === 'hevy' && /warm/i.test(get(r, c.stype))){ skipped.warmup++; continue; }
     if(det.src === 'strong' && /^\s*(rest timer|note)\s*$/i.test(get(r, c.set))) { skipped.empty++; continue; }
     const w = impNum(get(r, c.weight)), reps = Math.round(impNum(get(r, c.reps))), sec = Math.round(impNum(get(r, c.secs))), dist = impNum(get(r, c.dist));
@@ -27541,7 +27560,7 @@ const IMP_ALIASES = (`bench press (barbell)|Barbell Bench Press;bench press (dum
  + `lat pulldown (cable)|Lat Pulldown;lat pulldown (machine)|Lat Pulldown;lat pulldown|Lat Pulldown;pull up|Pull-up;pull-up|Pull-up;pull up (assisted)|Assisted Pull-Up Machine;chin up|Chin-up;chin-up|Chin-up;inverted row|Inverted Row;seated row (cable)|Seated Row;seated row (machine)|Seated Row;seated cable row|Seated Row;iso-lateral row (machine)|Seated Row;bent over row (dumbbell)|Dumbbell Row;one arm row (dumbbell)|Dumbbell Row;single arm row (dumbbell)|Dumbbell Row;dumbbell row|Dumbbell Row;t bar row|T-Bar Row;t-bar row|T-Bar Row;chest supported row (dumbbell)|Chest-Supported Dumbbell Row;chest supported row (machine)|Chest-Supported Row Machine;straight arm lat pulldown (cable)|Straight-Arm Pulldown;pullover (dumbbell)|Dumbbell Pullover;single arm cable row|Single-Arm Cable Row;face pull (cable)|Face Pull;face pull|Face Pull;`
  + `overhead press (barbell)|Overhead Press;standing overhead press (barbell)|Overhead Press;shoulder press (dumbbell)|Dumbbell Shoulder Press;seated shoulder press (dumbbell)|Dumbbell Shoulder Press;overhead press (dumbbell)|Dumbbell Shoulder Press;shoulder press (machine)|Shoulder Press;shoulder press (smith machine)|Smith Machine Shoulder Press;arnold press (dumbbell)|Arnold Press;landmine press|Landmine Press;lateral raise (dumbbell)|Dumbbell Lateral Raise;lateral raise (cable)|Cable Lateral Raise;lateral raise (machine)|Dumbbell Lateral Raise;front raise (dumbbell)|Dumbbell Front Raise;rear delt reverse fly (dumbbell)|Dumbbell Rear Delt Fly;reverse fly (dumbbell)|Dumbbell Rear Delt Fly;rear delt reverse fly (machine)|Reverse Pec Deck;reverse fly (machine)|Reverse Pec Deck;shrug (barbell)|Barbell Shrug;shrug (dumbbell)|Dumbbell Shrug;upright row (barbell)|Upright Row;`
  + `bicep curl (dumbbell)|Dumbbell Hammer Curl;bicep curl (barbell)|Barbell Curl;barbell curl|Barbell Curl;ez bar biceps curl|EZ-Bar Curl;ez bar curl|EZ-Bar Curl;bicep curl (cable)|Cable Curl;bicep curl (machine)|Preacher Curl;hammer curl (dumbbell)|Dumbbell Hammer Curl;hammer curl (cable)|Cable Curl Neutral;preacher curl (barbell)|Preacher Curl;preacher curl (dumbbell)|Preacher Curl;preacher curl (machine)|Preacher Curl;concentration curl|Concentration Curl;incline curl (dumbbell)|Incline Dumbbell Curl;spider curl (dumbbell)|Spider Curl;reverse curl (barbell)|Reverse Curl;wrist curl (barbell)|Wrist Curl;triceps pushdown (cable - straight bar)|Triceps Pushdown;triceps pushdown|Triceps Pushdown;triceps rope pushdown|Rope Pushdown;triceps pushdown (cable - rope)|Rope Pushdown;skullcrusher (barbell)|Skull Crusher;skullcrusher (dumbbell)|Skull Crusher;skull crusher (barbell)|Skull Crusher;triceps extension (dumbbell)|Overhead Triceps;overhead triceps extension (cable)|Overhead Triceps;triceps extension (cable)|Overhead Triceps;triceps kickback (dumbbell)|Dumbbell Kickback;`
- + `plank|Plank;side plank|Side Plank;crunch|Crunch;crunch (machine)|Ab Crunch;cable crunch|Cable Crunch;hanging leg raise|Hanging Leg Raise;leg raise (hanging)|Hanging Leg Raise;lying leg raise|Lying Leg Raise;ab wheel|Ab Wheel Rollout;ab wheel rollout|Ab Wheel Rollout;russian twist|Russian Twist;pallof press|Pallof Press;cable woodchopper|Cable Woodchopper;burpee|Burpees;burpees|Burpees;mountain climbers|Mountain Climbers;superman|Superman;bird dog|Bird Dog;dead hang|Dead Hang;hollow body hold|Hollow Body Hold;farmer's walk|Farmer's Walk;farmers walk|Farmer's Walk`)
+ + `pompki|Push-up;brzuszki|Crunch;przysiady|Bodyweight Squat;podciaganie|Pull-up;push-ups|Push-up;pushups|Push-up;sit-ups|Crunch;squats|Bodyweight Squat;pull-ups|Pull-up;plank|Plank;side plank|Side Plank;crunch|Crunch;crunch (machine)|Ab Crunch;cable crunch|Cable Crunch;hanging leg raise|Hanging Leg Raise;leg raise (hanging)|Hanging Leg Raise;lying leg raise|Lying Leg Raise;ab wheel|Ab Wheel Rollout;ab wheel rollout|Ab Wheel Rollout;russian twist|Russian Twist;pallof press|Pallof Press;cable woodchopper|Cable Woodchopper;burpee|Burpees;burpees|Burpees;mountain climbers|Mountain Climbers;superman|Superman;bird dog|Bird Dog;dead hang|Dead Hang;hollow body hold|Hollow Body Hold;farmer's walk|Farmer's Walk;farmers walk|Farmer's Walk`)
   .split(';').reduce((m, p) => { const i = p.indexOf('|'); m.set(p.slice(0, i), p.slice(i + 1)); return m; }, new Map());
 /* nazwa z pliku -> nazwa ćwiczenia z biblioteki (albo null). libIdx: Map znormalizowana nazwa -> nazwa (wbudowane + własne). */
 function impMatchExercise(src, libIdx){
@@ -27612,10 +27631,11 @@ function impRender(){
   const st = _impApp; if(!st) return;
   const body = document.getElementById('impBody'), act = document.getElementById('impActions'), sub = document.getElementById('impSub');
   if(st.step === 'pick' || st.step === 'error'){
-    sub.textContent = t('impSub', 'Przenieś historię ze Strong albo Hevy. Plik jest czytany na tym telefonie i nie jest nigdzie wysyłany.');
+    sub.textContent = t('impSub', 'Przenieś historię ze Strong, Hevy albo Just 6 Weeks. Plik jest czytany na tym telefonie i nie jest nigdzie wysyłany.');
     body.innerHTML = (st.step === 'error' ? `<p class="m2-err" role="alert">${escHtml(st.msg)}</p>` : '')
       + `<p class="m2-note"><b>Strong:</b> ${escHtml(t('impHowStrong', 'Profil → ⚙ → Export Workouts → CSV'))}</p>`
       + `<p class="m2-note"><b>Hevy:</b> ${escHtml(t('impHowHevy', 'Ustawienia → Export Data (plik przyjdzie mailem)'))}</p>`
+      + `<p class="m2-note"><b>Just 6 Weeks:</b> ${escHtml(t('impHowJ6w', 'Wyeksportuj statystyki do pliku CSV'))}</p>`
       + `<p class="m2-note">${escHtml(t('impHowSave', 'Zapisz plik w aplikacji Pliki i wybierz go tutaj. Importować można wiele razy: ten sam trening nie dodaje się drugi raz.'))}</p>`;
     act.innerHTML = `<button type="button" class="m2-btn" onclick="document.getElementById('impAppFile').click()">${escHtml(t('impPick', 'WYBIERZ PLIK'))}</button>`;
   } else if(st.step === 'preview'){
@@ -27628,7 +27648,7 @@ function impRender(){
     if(sk.cardio) notes.push(t('impSkipCardio', n => `Pominięte serie z dystansem (bieg, rower): ${n}. Kardio dojdzie osobno.`, sk.cardio));
     if(sk.warmup) notes.push(t('impSkipWarm', n => `Pominięte serie rozgrzewkowe: ${n}.`, sk.warmup));
     if(sk.badDate) notes.push(t('impSkipDate', n => `Pominięte wiersze z nieczytelną datą: ${n}.`, sk.badDate));
-    body.innerHTML = `<div class="m2-field">${impRow(t('impRowSrc', 'ŹRÓDŁO'), st.det.src === 'strong' ? 'Strong' : 'Hevy')}
+    body.innerHTML = `<div class="m2-field">${impRow(t('impRowSrc', 'ŹRÓDŁO'), IMP_SRC_NAMES[st.det.src])}
       ${impRow(t('impRowW', 'TRENINGI'), String(p.count))}${impRow(t('impRowRange', 'OKRES'), p.first === p.last ? impMonYear(p.first) : impMonYear(p.first) + ' – ' + impMonYear(p.last))}
       ${impRow(t('impRowSets', 'SERIE'), String(p.setCount))}${impRow(t('impRowEx', 'ĆWICZENIA'), t('impExMatched', (a, b) => b ? `znane ${a}, nowe ${b}` : `${a}, wszystkie znane`, matched, fresh))}</div>`
       + (fresh ? `<p class="m2-note">${escHtml(t('impNewEx', 'Ćwiczenia, których nie znamy, dodamy do Twoich ćwiczeń pod ich oryginalną nazwą. Nowe: ') + [...p.unmatched.keys()].slice(0, 6).join(', ') + (fresh > 6 ? '…' : ''))}</p>` : '')
@@ -27651,7 +27671,7 @@ function impAppFileChosen(evt){
     try{
       const rows = impParseCsv(e.target.result);
       const det = rows.length > 1 ? impDetect(rows[0]) : null;
-      if(!det){ fail(t('impBadFormat', 'Nie rozpoznaliśmy tego pliku. Obsługujemy eksport CSV ze Strong i Hevy.')); return; }
+      if(!det){ fail(t('impBadFormat', 'Nie rozpoznaliśmy tego pliku. Obsługujemy eksport CSV ze Strong, Hevy i Just 6 Weeks.')); return; }
       const parsed = impBuildSessions(rows, det);
       if(!parsed.sessions.length){ fail(t('impEmpty', 'W pliku nie ma treningów, które da się wczytać.')); return; }
       const unit = det.weightUnit || (isImp() ? 'lb' : 'kg');
