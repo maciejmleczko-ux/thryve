@@ -2,8 +2,8 @@
 
 Pełna historia aplikacji od pierwszego commita (2026-08-21) do teraz: każda wersja, data, co się zmieniło i który commit to zrobił. Służy do szybkiego odnalezienia, **kiedy i dlaczego** coś się zmieniło, oraz do cofnięcia zmiany, jeśli coś się zepsuje.
 
-- **Aktualna wersja:** 4.112.4 (2026-11-29)
-- **Liczba wersji:** 272 · **commitów:** 647
+- **Aktualna wersja:** 4.112.6 (2026-11-29)
+- **Liczba wersji:** 273 · **commitów:** 648
 - Wpisy są ułożone od najnowszego. Nowy wpis dopisuje się na górze sekcji „Dziennik wersji” przy każdym bumpie `APP_VERSION`.
 
 ## Spis treści
@@ -118,6 +118,12 @@ Stan na 4.44.0.
 Każdy wpis: numer wersji, typ (MAJOR/MINOR/PATCH), daty, opis dla użytkownika (jeśli wersja go ma), lista commitów od najnowszego. Pełne uzasadnienie zmian jest w opisie commita (`git show <hash>`).
 
 <!-- NOWE WPISY DOPISUJ PONIŻEJ TEJ LINII (najnowszy na górze) -->
+
+### 4.112.6 · PATCH · 2026-11-29
+
+**Commity (1):**
+
+- 2026-11-29: Ćwiczenia z masą ciała: dodatkowy ciężar do 150 kg (330 lb) zamiast 60 kg (130 lb), na suwaku i z klawiatury. Wspomaganie zostaje do 60 kg (130 lb). Sprawdzone w symulatorze iPhone 17. Bez wpisu „Co nowego”.
 
 ### 4.112.4 · PATCH · 2026-11-29
 
