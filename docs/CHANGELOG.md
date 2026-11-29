@@ -2,8 +2,8 @@
 
 Pełna historia aplikacji od pierwszego commita (2026-08-21) do teraz: każda wersja, data, co się zmieniło i który commit to zrobił. Służy do szybkiego odnalezienia, **kiedy i dlaczego** coś się zmieniło, oraz do cofnięcia zmiany, jeśli coś się zepsuje.
 
-- **Aktualna wersja:** 4.112.3 (2026-11-29)
-- **Liczba wersji:** 271 · **commitów:** 646
+- **Aktualna wersja:** 4.112.4 (2026-11-29)
+- **Liczba wersji:** 272 · **commitów:** 647
 - Wpisy są ułożone od najnowszego. Nowy wpis dopisuje się na górze sekcji „Dziennik wersji” przy każdym bumpie `APP_VERSION`.
 
 ## Spis treści
@@ -71,7 +71,7 @@ Stan na 4.44.0.
 | Biblioteki | `vendor/supabase-2.117.2.js` | od 4.47.3 lokalnie zamiast CDN |
 | Aplikacja | `index.html` | jeden plik: CSS w `<style>`, JS w `<script>`. PWA na iPhone'a |
 | Service worker | `sw.js` | network-first, tylko własna domena, bez cache'owania Supabase |
-| Manifest / ikony | `manifest.json`, `icon-192.png`, `icon-512.png`, `apple-touch-icon.png`, `favicon.png` | |
+| Manifest / ikony | `manifest.json`, `icon-192.png`, `icon-512.png`, `icon-maskable-192.png`, `icon-maskable-512.png` (Android, od 4.112.4), `apple-touch-icon.png`, `favicon.png` | |
 | Animacja sukcesu | `lottie.min.js`, `success.json` | ekran końca treningu (od 4.11.0) |
 | Ikony ćwiczeń | `icons/exercises/` | render 3D od 4.43.0 |
 | Udostępnianie treningu | `index.html` (`renderWorkoutCard`, `openShareSheet`, `workoutRecord`), `icons/share/hero-1..5.jpg` | od 4.63.0; klucz `mekkio_share_state_v1` (format, układ, tło, kolor); oryginały teł w `assets-src/share-originals/` (poza repo) |
@@ -118,6 +118,12 @@ Stan na 4.44.0.
 Każdy wpis: numer wersji, typ (MAJOR/MINOR/PATCH), daty, opis dla użytkownika (jeśli wersja go ma), lista commitów od najnowszego. Pełne uzasadnienie zmian jest w opisie commita (`git show <hash>`).
 
 <!-- NOWE WPISY DOPISUJ PONIŻEJ TEJ LINII (najnowszy na górze) -->
+
+### 4.112.4 · PATCH · 2026-11-29
+
+**Commity (1):**
+
+- 2026-11-29: Pierwsza klatka po uruchomieniu: przed wczytaniem skryptu było widać stary ciemny nagłówek z logo „Thryve” i przyciskiem „Plany treningowe” (zgłoszenie z Androida). Usunięty martwy nagłówek, a ekran ładowania z logo Mekkio jest widoczny od razu z HTML. Android: osobne ikony `maskable` (`icon-maskable-192/512.png`) ze znakiem w strefie bezpiecznej, bo koło launchera przycinało „K”. Ikona „T” u dawnych użytkowników to ikona sprzed zmiany nazwy; jeśli sama się nie zaktualizuje, trzeba usunąć skrót i dodać aplikację ponownie. Bez wpisu „Co nowego”.
 
 ### 4.112.3 · PATCH · 2026-11-29
 
