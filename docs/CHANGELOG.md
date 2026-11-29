@@ -2,7 +2,7 @@
 
 Pełna historia aplikacji od pierwszego commita (2026-08-21) do teraz: każda wersja, data, co się zmieniło i który commit to zrobił. Służy do szybkiego odnalezienia, **kiedy i dlaczego** coś się zmieniło, oraz do cofnięcia zmiany, jeśli coś się zepsuje.
 
-- **Aktualna wersja:** 4.112.1 (2026-11-29)
+- **Aktualna wersja:** 4.112.2 (2026-11-29)
 - **Liczba wersji:** 270 · **commitów:** 645
 - Wpisy są ułożone od najnowszego. Nowy wpis dopisuje się na górze sekcji „Dziennik wersji” przy każdym bumpie `APP_VERSION`.
 
@@ -84,7 +84,7 @@ Stan na 4.44.0.
 | Hosting (główny) | Cloudflare Workers (static assets): **app.mekkio.app** | od 2026-09-28; repo `mekkio`, build `sh scripts/build-web.sh` → `dist/` (tylko pliki apki), `wrangler.jsonc` |
 | Hosting (lustro) | GitHub Pages: `maciejmleczko-ux.github.io/thryve/` | stare ikony na pulpicie; jeden `git push` idzie do obu repo (`origin` ma dwa push URL). Inny adres = osobny localStorage |
 
-**Dane lokalne (localStorage, prefiks `fitlog_`, sufiks `_v1`):** `workouts`, `runs`, `training_plans`, `starred_plan`, `deleted_builtin_plans`, `custom_exercises`, `exercise_notes`, `gym_live_timer`, `exercise_order`, `weight_log`, `body_data`, `avatar`, `kcal_factor`, `profile_name`, `gym_session_draft`, `gym_session_timing`, `gym_today_swaps`, `onboard_seen`, `install_prompt_dismissed`, `last_seen_version`, `workout_reminder` (4.47.8), `health` (4.47.14, Apple Zdrowie: enabled/lastSync), `update_snooze` (4.47.21, `{build, until}`). Wpisy wagi ze Zdrowia mają `src:"health"` (4.47.16). Pola treningu tylko lokalne: `startedAt`, `endedAt`, `kcalWatch`, `kcalWatchSrc`.
+**Dane lokalne (localStorage, prefiks `fitlog_`, sufiks `_v1`):** `workouts`, `runs`, `training_plans`, `starred_plan`, `deleted_builtin_plans`, `custom_exercises`, `exercise_notes`, `gym_live_timer`, `exercise_order`, `weight_log`, `body_data`, `avatar`, `kcal_factor`, `profile_name`, `gym_session_draft`, `gym_session_timing`, `gym_today_swaps`, `onboard_seen`, `install_prompt_dismissed`, `last_seen_version`, `load_nudge` (4.112.2), `workout_reminder` (4.47.8), `health` (4.47.14, Apple Zdrowie: enabled/lastSync), `update_snooze` (4.47.21, `{build, until}`). Wpisy wagi ze Zdrowia mają `src:"health"` (4.47.16). Pola treningu tylko lokalne: `startedAt`, `endedAt`, `kcalWatch`, `kcalWatchSrc`.
 
 **Chmura (Supabase, od 4.35.0):** tabele `profiles` (plus kolumny JSON: `weight_log`, `body_data`, `ai_preferences`, `custom_exercises`, `exercise_notes`; tekst: `avatar`), `plans` (od 4.47.19 z kolumną `periodized`), `workouts`, `ai_usage`, `apple_tokens` (refresh token z Sign in with Apple, tylko `service_role`, klient nigdy nie czyta — do unieważnienia przy usuwaniu konta). RLS włączone na wszystkich. Logowanie: e-mail + hasło, Google, Apple (natywnie w apce iOS od 4.47.2). Tryb gościa działa bez konta. Nie synchronizują się: biegi (`runs`, tylko odczyt, nowych nie da się dodać) i lista usuniętych wbudowanych planów. Ulubione ćwiczenia usunięte w 4.44.1.
 
@@ -118,6 +118,12 @@ Stan na 4.44.0.
 Każdy wpis: numer wersji, typ (MAJOR/MINOR/PATCH), daty, opis dla użytkownika (jeśli wersja go ma), lista commitów od najnowszego. Pełne uzasadnienie zmian jest w opisie commita (`git show <hash>`).
 
 <!-- NOWE WPISY DOPISUJ PONIŻEJ TEJ LINII (najnowszy na górze) -->
+
+### 4.112.2 · PATCH · 2026-11-29
+
+Suwak obciążenia przy ćwiczeniach z masą ciała (zgłoszenie: mylący przy zerze). Trzy stany: „Masa ciała” (neutralny), „Wspomaganie” (zielony, w lewo), „Dodatkowy ciężar” (pomarańczowy, w prawo); liczba i linijka bez minusa, wyższa kreska na zerze, stałe podpisy „Pomoc” i „Ciężar” z ikoną `arrow-left` zamiast tekstu „Przesuń w lewo”. Jednorazowa animacja podpowiedzi (`lgMaybeNudge`, klucz `fitlog_load_nudge_v1`): linijka przesuwa się w obie strony i wraca na zero, nic nie zapisuje, dotknięcie ją przerywa, wyłączona przy ograniczonym ruchu. Bez wpisu Co nowego.
+
+**Commity:** jeden commit tej wersji.
 
 ### 4.112.1 · PATCH · 2026-11-29
 

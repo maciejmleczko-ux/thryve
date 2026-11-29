@@ -3015,8 +3015,23 @@ html.pev2-typing .pev2-savebar{display:none;}   /* z klawiaturą dolny pasek nie
 .lg-pad.is-signed .lg-key-ok{grid-column:2 / -1;}
 .lg-load{gap:8px;}
 .lg-load .lg-num{font-size:var(--m-fs-display-sm);}
-.lg-load-hint{margin:0;max-width:260px;text-align:center;font-size:var(--m-fs-2xs);line-height:1.4;color:var(--m-ink);opacity:.6;transition:opacity var(--m-dur-quick) ease;}
-.lg-load-hint.is-hidden{opacity:0;}
+.lg-load-ends{display:flex;justify-content:center;gap:40px;font-size:var(--m-fs-2xs);font-weight:500;line-height:1.4;}
+.lg-load-ends>span{display:flex;align-items:center;gap:4px;}
+.lg-load-ends>span:first-child{color:var(--m-reps);}
+.lg-load-ends>span:last-child{color:var(--m-orange);}
+.lg-load-ends .ph,.lg-load-ends .ph svg{display:block;width:14px;height:14px;}
+.lg-load-ends .ph.is-flip{transform:scaleX(-1);}
+/* trzy stany obciążenia: wspomaganie (zielone) / masa ciała (neutralnie) / dodatkowy ciężar (pomarańcz) */
+.lg-load{--lg-load-c:var(--m-orange);}
+.lg-load[data-s="assist"]{--lg-load-c:var(--m-reps);}
+.lg-load[data-s="zero"]{--lg-load-c:var(--m-ink);}
+.lg-load .lg-lab,.lg-load .lg-wval,.lg-load .lg-wval.is-pale,.lg-load .lg-ruler-ind{color:var(--lg-load-c);}
+.lg-load .lg-lab{transition:color var(--m-dur-quick) ease;}
+.lg-load:not([data-s="zero"]) .lg-wval.is-pale{opacity:.45;}
+.lg-load .lg-tick i,.lg-load .lg-tick.ahead i{background:var(--m-orange);}
+.lg-load .lg-tick.neg i{background:var(--m-reps);}
+.lg-load .lg-tick.ahead i{opacity:.25;}
+.lg-load .lg-tick.zero i,.lg-load .lg-tick.zero.ahead i{background:var(--m-ink);height:28px;opacity:1;}
 .lg-scroll.pad-open{padding-bottom:calc(310px + env(safe-area-inset-bottom));}
 .lg-key:active{transform:scale(.95);transition-duration:var(--m-dur-press-in);}
 .gy-circ:active,.lg-circ:active,.lg-ic:active,.lg-step:active,.lg-add:active,.lg-set:active,.lg-set-c:active i,.lg-key:active,.lg-num:active{transition-duration:var(--m-dur-press-in);}
@@ -6309,7 +6324,7 @@ const T_EN = {
   suggestDownBwAssist: (n, k) => `Last time you missed ${n} reps in ${k} sets. Add assistance or rest longer.`,
   suggestHoldBwLoad: (cur, n) => `Stay at ${cur} and try to reach ${n} reps in every set.`,
   bwNote: txt => `Calculated with body weight ${txt}`,
-  loadLabelExtra: 'Extra weight', loadLabelAssist: 'Assistance', loadHint: 'Using a band or machine? Slide left.', loadA11y: 'Extra weight or assistance',
+  loadLabelExtra: 'Extra weight', loadLabelAssist: 'Assistance', loadLabelBw: 'Bodyweight', loadEndAssist: 'Assist', loadEndExtra: 'Weight', loadA11y: 'Extra weight or assistance',
   timeLabel: 'Time', timeLabelSide: 'Time per side', perSideShort: '/side',
   tmStart: 'Start', tmPause: 'Pause', tmResume: 'Resume', tmEnd: 'Finish', tmSkip: 'Skip', tmResetA11y: 'Discard and start over', tmDiscarded: 'Attempt discarded',
   bkWarmup: 'Warm-up', bkStretch: 'Stretching', bkMin: 'min', bkMore: n=>`+${n} more`, bkStart: 'Start', bkRepeat: 'Do it again', bkUndo: 'Mark as not done', bkSkipStep: 'Skip step', bkStop: 'Stop', bkDoneNote: 'Done today.', bkNext: n=>`Next: ${n}`, bkNotifDone: 'Block finished', bkGetReady: 'Get ready', bkGo: 'Go',
@@ -10708,7 +10723,7 @@ function weightTrend(days){
    PATCH — drobne poprawki, zauważone błędy — NIE dostają wpisu w CHANGELOG,
            popup "co nowego" nie pokazuje się dla wersji bez wpisu (patrz init).
    Dopisz nowy wpis na górze CHANGELOG tylko przy bumpie MAJOR lub MINOR. */
-const APP_VERSION = "4.112.1";
+const APP_VERSION = "4.112.2";
 const LS_LAST_SEEN_VERSION = "fitlog_last_seen_version_v1";
 const CHANGELOG = {
   "4.112.0": {
@@ -14211,7 +14226,6 @@ function lgFromKg(kg){ const v = Number(kg) || 0; return isImp() ? Math.round(v 
 function lgToKg(v){ const n = Number(v) || 0; return isImp() ? Math.round(n * KG_PER_LB * 100) / 100 : n; }
 /* Ćwiczenia z masą własną: opcjonalny `extraKg` na serii (kg, ze znakiem): + dodatkowy ciężar, − wspomaganie (guma, maszyna). Brak pola = 0. */
 const LG_LOAD_MAX = ()=> isImp() ? 130 : 60;   // zakres linijki: ± w jednostce użytkownika
-function fmtLoadNum(v){ v = Number(v) || 0; return (v > 0 ? '+' : v < 0 ? '−' : '') + fmtKgLocal(Math.abs(v)); }
 function fmtExtraKg(kg){ const v = Number(kg) || 0; return (v > 0 ? '+' : v < 0 ? '−' : '') + fmtGymWeight(Math.abs(v)) + ' ' + wUnit(); }
 function parseRestSeconds(str){
   const s = String(str||'');
@@ -14540,7 +14554,8 @@ function lgBuildRuler(host, step, value, onUser, opts){
   let html = '<div class="lg-ruler-sp"></div>';
   for(let i = 0; i <= n; i++){
     const label = (i - z) % every === 0;
-    html += `<div class="lg-tick">${label?`<em>${fmt(Math.round((min + i*step)*100)/100)}</em>`:''}<i></i></div>`;
+    const side = min < 0 ? (i === z ? ' zero' : i < z ? ' neg' : '') : '';
+    html += `<div class="lg-tick${side}">${label?`<em>${fmt(Math.round((min + i*step)*100)/100)}</em>`:''}<i></i></div>`;
   }
   html += '<div class="lg-ruler-sp"></div>';
   host.innerHTML = `<div class="lg-ruler-ind">${LG_RULER_IND}</div><div class="lg-ruler-track">${html}</div>`;
@@ -14556,7 +14571,9 @@ function lgBuildRuler(host, step, value, onUser, opts){
   };
   let user = false, down = false, lastIdx = null, raf = null, idleT = null;
   const idxOf = ()=> Math.max(0, Math.min(n, Math.round(track.scrollLeft / LG_TICK_W)));
-  const press = ()=>{ if(!user) haptic('select-start'); user = true; down = true; clearTimeout(idleT); };
+  let nudgeRaf = null, nudgeEnd = null;
+  const stopNudge = ()=>{ if(!nudgeEnd) return; cancelAnimationFrame(nudgeRaf); const end = nudgeEnd; nudgeEnd = null; track.scrollLeft = z * LG_TICK_W; track.style.scrollSnapType = 'x mandatory'; end(); };   // zawsze kończy na zerze: linijka nie może rozjechać się z liczbą
+  const press = ()=>{ stopNudge(); if(!user) haptic('select-start'); user = true; down = true; clearTimeout(idleT); };
   const release = ()=>{ down = false; clearTimeout(idleT); idleT = setTimeout(endUser, 220); };
   const endUser = ()=>{ if(!down && user){ user = false; haptic('select-end'); } };
   // touchend fires even after the browser took over the scroll (pointerup would not)
@@ -14583,8 +14600,29 @@ function lgBuildRuler(host, step, value, onUser, opts){
   }, {passive:true});
   const api = {
     isDown(){ return down; },
+    // jednorazowa podpowiedź: linijka sama przesuwa się od zera w lewo, w prawo i wraca; wartość się nie zmienia, palec przerywa
+    nudge(ticksAway, onMove, onEnd){
+      if(down || nudgeEnd) return;
+      const D = MOTION.dur, x0 = z * LG_TICK_W, a = ticksAway * LG_TICK_W;
+      const legs = [[0, -a, D.tile], [-a, -a, D.in], [-a, a, D.draw], [a, a, D.in], [a, 0, D.tile]];
+      let start = null;
+      user = false; nudgeEnd = onEnd; track.style.scrollSnapType = 'none';
+      const frame = now=>{
+        if(!track.isConnected){ stopNudge(); return; }
+        if(start === null) start = now;
+        let t = now - start, k = 0;
+        while(k < legs.length && t > legs[k][2]){ t -= legs[k][2]; k++; }
+        if(k === legs.length){ stopNudge(); return; }
+        const [from, to, d] = legs[k], x = from + (to - from) * (1 - Math.cos(Math.PI * t / d)) / 2;
+        track.scrollLeft = x0 + x;
+        onMove(Math.round(x / LG_TICK_W));
+        nudgeRaf = requestAnimationFrame(frame);
+      };
+      nudgeRaf = requestAnimationFrame(frame);
+    },
     setValue(v){
       if(down) return;   // never move the ruler under the finger
+      stopNudge();
       user = false;
       const i = Math.max(0, Math.min(n, Math.round(((Number(v)||0) - min) / step)));
       lastIdx = i;
@@ -14650,18 +14688,39 @@ function lgResetCurrent(){
   lgPaint();
   if(lg.ruler) lg.ruler.setValue(lg.w);
 }
+function lgLoadSide(side){
+  const lab = document.getElementById('lgLab'), block = lab && lab.closest('.lg-load');
+  if(!block) return;
+  block.dataset.s = side;
+  lab.textContent = (side === 'assist' ? t('loadLabelAssist','Wspomaganie') : side === 'extra' ? t('loadLabelExtra','Dodatkowy ciężar') : t('loadLabelBw','Masa ciała')).toUpperCase();
+}
+/* Pierwsze spotkanie z suwakiem obciążenia (raz na urządzenie): pokaż, że działa w obie strony. */
+const LS_LOAD_NUDGE = 'fitlog_load_nudge_v1';
+function lgMaybeNudge(){
+  if(!lg || !lg.ruler || !lgBw() || localStorage.getItem(LS_LOAD_NUDGE) || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const cur = lg, ruler = lg.ruler;
+  setTimeout(()=>{
+    if(lg !== cur || lg.ruler !== ruler || !lgPg || lgPg.page !== 'main' || Number(lg.w) !== 0 || lgPad || ruler.isDown() || localStorage.getItem(LS_LOAD_NUDGE)) return;
+    localStorage.setItem(LS_LOAD_NUDGE, '1');
+    ruler.nudge(4, i=>{   // nazwa, kolor i blada liczba jadą razem z linijką; zapisywana wartość zostaje 0
+      lgLoadSide(i < 0 ? 'assist' : i > 0 ? 'extra' : 'zero');
+      const num = document.getElementById('lgW');
+      if(num) num.textContent = fmtKgLocal(Math.abs(i * cur.step));
+    }, ()=> lgPaint());
+  }, MOTION.dur.pop);
+}
 function lgPaint(){
   const w = document.getElementById('lgW'), r = document.getElementById('lgR');
   const typing = lgPad && lgPad.buf !== '';
   if(w){
     const bw = lgBw();
-    w.textContent = (typing && lgPad.f === 'w') ? ((bw && lgPad.neg ? '−' : '') + lgPad.buf) : (lg.w === '' ? '' : (bw ? fmtLoadNum(lg.w) : fmtKgLocal(lg.w)));
+    w.textContent = (typing && lgPad.f === 'w') ? lgPad.buf : (lg.w === '' ? '' : fmtKgLocal(bw ? Math.abs(Number(lg.w) || 0) : lg.w));
     w.closest('.lg-wval').classList.toggle('is-pale', bw ? (!lg.we || Number(lg.w) === 0) : (!lg.wt && !(lg.editIdx !== null)));
     w.classList.toggle('is-editing', !!lgPad && lgPad.f === 'w');
     if(bw){
-      const lab = document.getElementById('lgLab'), hint = document.getElementById('lgLoadHint');
-      if(lab) lab.textContent = (Number(lg.w) < 0 ? t('loadLabelAssist','Wspomaganie') : t('loadLabelExtra','Dodatkowy ciężar')).toUpperCase();
-      if(hint) hint.classList.toggle('is-hidden', Number(lg.w) !== 0);
+      // znak niesie nazwa i kolor, liczba jest bez minusa
+      const v = Number(lg.w) || 0, side = (typing && lgPad.f === 'w') ? (lgPad.neg ? 'assist' : 'extra') : v < 0 ? 'assist' : v > 0 ? 'extra' : 'zero';
+      lgLoadSide(side);
     }
   }
   if(r){
@@ -15144,6 +15203,7 @@ function lgGo(key, instant){
   track.classList.toggle('is-snap', !instant);
   track.style.transform = `translateX(${-100 * i}%)`;
   document.querySelectorAll('#lgDots .lg-dot').forEach((d, n)=> d.classList.toggle('is-on', n === i));
+  if(key === 'main') lgMaybeNudge();
 }
 // the Trening page's blocks rise in again, one after another, while the page slides over (iOS "push"); only after START, not on a swipe
 function lgReplayMainIn(){
@@ -15213,11 +15273,11 @@ function popupPlanTitle(){
   return plan ? planDisplayName(plan) : t('gymTitleTraining','TRENING');
 }
 function lgLoadBlockHtml(r){
-  return `<div class="lg-block lg-load${r}">
-        <span class="lg-lab" id="lgLab">${t('loadLabelExtra','Dodatkowy ciężar').toUpperCase()}</span>
+  return `<div class="lg-block lg-load${r}" data-s="zero">
+        <span class="lg-lab" id="lgLab">${t('loadLabelBw','Masa ciała').toUpperCase()}</span>
         <div class="lg-wval is-pale"><button type="button" class="lg-num" id="lgW" onclick="lgPadOpen('w')" aria-label="${escHtml(t('loadA11y','Dodatkowy ciężar albo wspomaganie'))}"></button><span class="lg-unit">${wUnit()}</span></div>
         <div class="lg-ruler" id="lgRuler" data-nopage></div>
-        <p class="lg-load-hint" id="lgLoadHint">${escHtml(plTypo(t('loadHint','Z gumą albo maszyną? Przesuń w lewo.')))}</p>
+        <div class="lg-load-ends"><span>${ph('arrow-left')}${escHtml(t('loadEndAssist','Pomoc'))}</span><span>${escHtml(t('loadEndExtra','Ciężar'))}${ph('arrow-left','is-flip')}</span></div>
       </div>`;
 }
 function renderExercisePopupV2(animate){
@@ -15325,8 +15385,9 @@ function renderExercisePopupV2(animate){
   requestAnimationFrame(()=>{
     const host = document.getElementById('lgRuler');
     if(host && lg && !time){ lg.ruler = bw
-      ? lgBuildRuler(host, lg.step, lg.w, v=> lgSetW(v, 'ruler'), { max: LG_LOAD_MAX(), min: -LG_LOAD_MAX(), fmt: fmtLoadNum })
+      ? lgBuildRuler(host, lg.step, lg.w, v=> lgSetW(v, 'ruler'), { max: LG_LOAD_MAX(), min: -LG_LOAD_MAX(), fmt: v=> fmtKgLocal(Math.abs(v)) })
       : lgBuildRuler(host, lg.step, lg.w, v=> lgSetW(v, 'ruler')); }
+    if(lgPg.page === 'main') lgMaybeNudge();
     if(time && isCardioGoalEx(ex)) cgInit();
   });
 }
