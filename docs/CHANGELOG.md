@@ -2,8 +2,8 @@
 
 Pełna historia aplikacji od pierwszego commita (2026-08-21) do teraz: każda wersja, data, co się zmieniło i który commit to zrobił. Służy do szybkiego odnalezienia, **kiedy i dlaczego** coś się zmieniło, oraz do cofnięcia zmiany, jeśli coś się zepsuje.
 
-- **Aktualna wersja:** 4.114.0 (2026-11-29)
-- **Liczba wersji:** 274 · **commitów:** 649
+- **Aktualna wersja:** 4.114.1 (2026-11-29)
+- **Liczba wersji:** 275 · **commitów:** 650
 - Wpisy są ułożone od najnowszego. Nowy wpis dopisuje się na górze sekcji „Dziennik wersji” przy każdym bumpie `APP_VERSION`.
 
 ## Spis treści
@@ -119,11 +119,17 @@ Każdy wpis: numer wersji, typ (MAJOR/MINOR/PATCH), daty, opis dla użytkownika 
 
 <!-- NOWE WPISY DOPISUJ PONIŻEJ TEJ LINII (najnowszy na górze) -->
 
+### 4.114.1 · PATCH · 2026-11-29
+
+**Commity (1):**
+
+- 2026-11-29: Pastylki z sumą w oknie serii pojawiają się od 4 zapisanych serii (`LG_SUM_MIN`) i tylko w ćwiczeniach z powtórzeniami; ćwiczenia na czas i kardio ich nie mają. Poprawiony tekst „Co nowego” z 4.114.0.
+
 ### 4.114.0 · MINOR · 2026-11-29
 
 **Dla użytkownika (wpis „Co nowego”):**
 
-> Zobacz w oknie ćwiczenia, ile serii i powtórzeń masz już za sobą w tym treningu, a przy ćwiczeniach na czas także łączny czas.
+> Od czwartej serii zobacz w oknie ćwiczenia, ile serii i powtórzeń masz już za sobą w tym treningu.
 
 **Commity (1):**
 

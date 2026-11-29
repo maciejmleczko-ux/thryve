@@ -3184,7 +3184,7 @@ body.gymv2-bg .pg-bg{display:block;}
 .lg-ic.note svg{width:20px;height:20px;}
 .lg-ic.has-note::after{content:"";position:absolute;top:0;right:0;width:10px;height:10px;border-radius:50%;background:var(--m-orange);border:1.5px solid var(--m-white);box-sizing:border-box;}
 .lg-chips{display:flex;gap:6px;flex-wrap:wrap;}
-/* sumy bieżącego treningu pod pastylkami planu: ile serii i powtórzeń (albo czasu) jest już zapisanych */
+/* sumy bieżącego treningu pod pastylkami planu: ile serii i powtórzeń jest już zapisanych (od 4 serii) */
 .lg-sum{display:flex;gap:var(--m-gap-card);margin-top:var(--m-gap-card);font-variant-numeric:tabular-nums;}   /* 16 px od kolorowych pastylek: 8 z .lg-head + 8 */
 .lg-sum[hidden]{display:none;}
 .lg-sum-p{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 0;border-radius:var(--m-r-md);background:rgba(236,234,241,.5);}
@@ -6271,8 +6271,6 @@ const T_EN = {
   statSetsCount: (n) => `${n} ${n === 1 ? 'set' : 'sets'}`,
   sumSetsLabel: (n) => n === 1 ? 'set' : 'sets',
   sumRepsLabel: (n) => n === 1 ? 'rep' : 'reps',
-  sumTime: 'Time',
-  sumTimeSide: 'Time per side',
   trainingTip: 'TRAINING TIP',
   trainingTipAi: 'AI TRAINER TIP',
   seriesLabel: (n) => `Set ${n}`,
@@ -10713,12 +10711,12 @@ function weightTrend(days){
    PATCH — drobne poprawki, zauważone błędy — NIE dostają wpisu w CHANGELOG,
            popup "co nowego" nie pokazuje się dla wersji bez wpisu (patrz init).
    Dopisz nowy wpis na górze CHANGELOG tylko przy bumpie MAJOR lub MINOR. */
-const APP_VERSION = "4.114.0";
+const APP_VERSION = "4.114.1";
 const LS_LAST_SEEN_VERSION = "fitlog_last_seen_version_v1";
 const CHANGELOG = {
   "4.114.0": {
-    pl: { headline:'Suma serii i powtórzeń', added:['Zobacz w oknie ćwiczenia, ile serii i powtórzeń masz już za sobą w tym treningu, a przy ćwiczeniach na czas także łączny czas.'] },
-    en: { headline:'Sets and reps total', added:['See in the exercise window how many sets and reps you have done in this workout, plus the total time for timed exercises.'] },
+    pl: { headline:'Suma serii i powtórzeń', added:['Od czwartej serii zobacz w oknie ćwiczenia, ile serii i powtórzeń masz już za sobą w tym treningu.'] },
+    en: { headline:'Sets and reps total', added:['From the fourth set on, see in the exercise window how many sets and reps you have done in this workout.'] },
   },
   "4.113.0": {
     pl: { headline:'Powtórz trening z Historii', added:['Powtórz dowolny trening z Historii: dotknij okrągłej strzałki obok niego albo otwórz go i wybierz „Powtórz trening”.'] },
@@ -15014,28 +15012,24 @@ function lgSetsHtml(){
   });
   return html;
 }
-/* Sumy z zapisanych serii otwartego ćwiczenia. Ukryte, dopóki nie ma żadnej; wejście animowane tylko przy
-   pierwszej zapisanej serii (nie przy otwarciu okna ani kolejnych przerysowaniach). */
+/* Sumy z zapisanych serii otwartego ćwiczenia: tylko ćwiczenia z powtórzeniami (nie na czas i nie kardio),
+   od LG_SUM_MIN serii, bo przy krótszej liście wszystko widać bez liczenia. Wejście animowane tylko w chwili
+   przekroczenia progu (nie przy otwarciu okna ani kolejnych przerysowaniach). */
+const LG_SUM_MIN = 4;
 function lgSumPaint(){
   const el = document.getElementById('lgSum');
   if(!el || !popupExercise) return;
   const ex = popupExercise, bw = lgBw();
-  const done = ex.setValues.filter(sv => setIsLogged(sv, bw));
-  const fresh = el.dataset.painted === '1' && el.hidden && done.length > 0;
+  const done = isTimeEx(ex) ? [] : ex.setValues.filter(sv => setIsLogged(sv, bw));
+  const n = done.length, show = n >= LG_SUM_MIN;
+  const fresh = el.dataset.painted === '1' && el.hidden && show;
   el.dataset.painted = '1';
-  el.hidden = !done.length;
-  if(!done.length){ el.innerHTML = ''; return; }
-  const n = done.length;
+  el.hidden = !show;
+  if(!show){ el.innerHTML = ''; return; }
+  const reps = done.reduce((a, sv) => a + (parseInt(sv.reps, 10) || 0), 0);
   const pill = (v, label) => `<div class="lg-sum-p"><span class="lg-sum-v">${v}</span><span class="lg-lab">${escHtml(label)}</span></div>`;
-  let total;
-  if(isTimeEx(ex)){
-    const sec = done.reduce((a, sv) => a + (Number(sv.durationSec) || 0), 0);
-    total = pill(escHtml(fmtDur(sec)), ex.perSide ? t('sumTimeSide', 'Czas na stronę') : t('sumTime', 'Czas'));
-  } else {
-    const reps = done.reduce((a, sv) => a + (parseInt(sv.reps, 10) || 0), 0);
-    total = pill(reps, t('sumRepsLabel', plPlural(reps, 'powtórzenie', 'powtórzenia', 'powtórzeń'), reps));
-  }
-  el.innerHTML = pill(n, t('sumSetsLabel', plPlural(n, 'seria', 'serie', 'serii'), n)) + total;
+  el.innerHTML = pill(n, t('sumSetsLabel', plPlural(n, 'seria', 'serie', 'serii'), n))
+    + pill(reps, t('sumRepsLabel', plPlural(reps, 'powtórzenie', 'powtórzenia', 'powtórzeń'), reps));
   if(fresh) el.classList.add('m-rise');
 }
 function lgRenderSets(){
