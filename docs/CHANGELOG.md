@@ -2,7 +2,7 @@
 
 Pełna historia aplikacji od pierwszego commita (2026-08-21) do teraz: każda wersja, data, co się zmieniło i który commit to zrobił. Służy do szybkiego odnalezienia, **kiedy i dlaczego** coś się zmieniło, oraz do cofnięcia zmiany, jeśli coś się zepsuje.
 
-- **Aktualna wersja:** 4.112.6 (2026-11-29)
+- **Aktualna wersja:** 4.113.0 (2026-11-29)
 - **Liczba wersji:** 273 · **commitów:** 648
 - Wpisy są ułożone od najnowszego. Nowy wpis dopisuje się na górze sekcji „Dziennik wersji” przy każdym bumpie `APP_VERSION`.
 
@@ -118,6 +118,16 @@ Stan na 4.44.0.
 Każdy wpis: numer wersji, typ (MAJOR/MINOR/PATCH), daty, opis dla użytkownika (jeśli wersja go ma), lista commitów od najnowszego. Pełne uzasadnienie zmian jest w opisie commita (`git show <hash>`).
 
 <!-- NOWE WPISY DOPISUJ PONIŻEJ TEJ LINII (najnowszy na górze) -->
+
+### 4.113.0 · MINOR · 2026-11-29
+
+**Dla użytkownika (wpis „Co nowego”):**
+
+> Powtórz dowolny trening z Historii: dotknij okrągłej strzałki obok niego albo otwórz go i wybierz „Powtórz trening”.
+
+**Commity (1):**
+
+- 2026-11-29: Historia: pomarańczowe kółko „Powtórz” obok karty treningu i przycisk „Powtórz trening” w otwartym treningu (`histRepeatV2`, silnik `applyRepeatWorkout`); przy zalogowanych seriach pytanie o zastąpienie; puchar obok nazwy; „Udostępnij kartę” jako przycisk drugorzędny. Sprawdzone w Chrome (375 i 393 pt, PL i EN), bez symulatora i iPhone’a.
 
 ### 4.112.6 · PATCH · 2026-11-29
 

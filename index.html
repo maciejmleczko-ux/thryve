@@ -2696,11 +2696,22 @@ html.pev2-typing .pev2-savebar{display:none;}   /* z klawiaturą dolny pasek nie
 .histv2-list{gap:var(--m-gap-card,8px);}
 .histv2-row{display:flex;align-items:center;gap:14px;width:100%;box-sizing:border-box;min-height:72px;padding:12px 14px 12px 8px;border:none;border-radius:var(--m-r-md);background:var(--m-white);font:inherit;text-align:left;color:var(--m-ink);cursor:pointer;}
 .histv2-row--static{cursor:default;}
+/* wiersz treningu: karta + osobne kółko „Powtórz” obok (4.113.0) */
+.histv2-rowwrap{display:flex;align-items:center;gap:var(--m-gap-card,8px);}
+.histv2-rowwrap .histv2-row{flex:1;min-width:0;gap:8px;padding-right:10px;}
+.histv2-rowwrap .hpill{padding:0 8px;}
+.histv2-repeat{width:48px;height:48px;flex:none;padding:0;border:none;border-radius:50%;background:var(--m-orange);color:var(--m-white);display:flex;align-items:center;justify-content:center;cursor:pointer;}
+.histv2-rep-ico,.histv2-rep-ico svg{display:block;flex:none;width:22px;height:20px;}
+.histv2-open-repeat{display:flex;align-items:center;justify-content:center;gap:12px;flex:none;margin-top:16px;}
+#gymConfirmOverlay{z-index:9600;}   /* potwierdzenie także nad otwartym treningiem z Historii (9500) */
 .histv2-row-date{width:46px;flex-shrink:0;text-align:center;}
 .histv2-row-date b{display:block;font-size:var(--m-fs-xl);font-weight:400;line-height:1;letter-spacing:-.02em;font-variant-numeric:tabular-nums;}
 .histv2-row-date span{display:block;margin-top:4px;font-size:var(--m-fs-2xs);color:var(--m-muted-text);letter-spacing:.09em;}
 .histv2-row-main{flex:1;min-width:0;}
 .histv2-row-main .t{margin:0;font-size:var(--m-fs-md);font-weight:500;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.histv2-row-main .t.has-rec{display:flex;align-items:center;gap:6px;}
+.histv2-row-main .t.has-rec > span:first-child{overflow:hidden;text-overflow:ellipsis;}
+.histv2-row-main .t.has-rec .histv2-row-rec{height:18px;width:20px;}
 .histv2-row-rec,.histv2-row-ico{width:24px;height:28px;background:none;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
 .histv2-row-rec .ph,.histv2-row-ico .ph{width:20px;height:20px;color:var(--m-orange);}
 .histv2-row-pills{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px;}
@@ -6516,6 +6527,7 @@ stV2SessionsSub: 'with cardio exercises',
   histLabelList: 'Workouts',
   histOpenTitle: 'WORKOUT',
   histShareCard: 'SHARE CARD',
+  histRepeat: 'Repeat workout', histRepeatAskT: 'Replace the workout in progress?', histRepeatAskB: 'Sets logged in the workout in progress will be lost.', histRepeatYes: 'Replace',
   histDeleteWorkout: 'Delete workout',
   // --- Plans v2, plan detail, editor, search, monthly summary (App Store EN pass) ---
   palTitle: 'ALL PLANS', palSegAll: 'All', palSegOwn: 'Mine', pdtTitle: 'PLAN',
@@ -10692,9 +10704,13 @@ function weightTrend(days){
    PATCH — drobne poprawki, zauważone błędy — NIE dostają wpisu w CHANGELOG,
            popup "co nowego" nie pokazuje się dla wersji bez wpisu (patrz init).
    Dopisz nowy wpis na górze CHANGELOG tylko przy bumpie MAJOR lub MINOR. */
-const APP_VERSION = "4.112.6";
+const APP_VERSION = "4.113.0";
 const LS_LAST_SEEN_VERSION = "fitlog_last_seen_version_v1";
 const CHANGELOG = {
+  "4.113.0": {
+    pl: { headline:'Powtórz trening z Historii', added:['Powtórz dowolny trening z Historii: dotknij okrągłej strzałki obok niego albo otwórz go i wybierz „Powtórz trening”.'] },
+    en: { headline:'Repeat a workout from History', added:['Repeat any workout from History: tap the round arrow next to it, or open it and choose “Repeat workout”.'] },
+  },
   "4.112.0": {
     pl: { headline:'Import z Just 6 Weeks', added:['Przenieś historię treningów z Just 6 Weeks: w Ustawieniach wybierz „Importuj z innej aplikacji” i wskaż plik CSV.'] },
     en: { headline:'Import from Just 6 Weeks', added:['Bring your workout history over from Just 6 Weeks: in Settings, choose “Import from another app” and pick the CSV file.'] },
@@ -22396,7 +22412,9 @@ function repeatLastWorkoutConfirmed(){
    weights/reps (see openExercisePopupV2). */
 function applyRepeatLastWorkout(){
   const last = lastSavedWorkout();
-  if(!last) return;
+  if(last) applyRepeatWorkout(last);
+}
+function applyRepeatWorkout(last, planId){
   const names = [], prefill = {};
   last.exercises.forEach(ex=>{
     names.push(ex.name);
@@ -22410,7 +22428,7 @@ function applyRepeatLastWorkout(){
   // session clock starts on the first real tile tap (onTileTapV2 →
   // markGymActivity), same as a fresh session; calling it here made the
   // plan card jump straight to "1 min".
-  startGymWorkoutFromList({ date: last.date, names, prefill });
+  startGymWorkoutFromList({ date: last.date, names, prefill, planId });
   toast(t('repeatDone', `Wczytano trening z ${fmtDateHuman(last.date)}`, fmtDateHuman(last.date)));
 }
 /* GYM 5.0 tiles "Wybierz inne ćwiczenie" / "Dodaj ćwiczenie" (Figma 461:7507 / 461:7528):
@@ -23188,12 +23206,30 @@ function histRowHtmlV2(kind, item, i, animate){
     `<span class="hpill hpill--count">${item.exercises.length} ${plExercisesWord(item.exercises.length)}</span>`,
     st.vol > 0 ? `<span class="hpill hpill--load">${histFmtTonsV2(st.vol)}</span>` : '',
   ].join('');
-  return `<button type="button" class="histv2-row m-press${rise}" style="--i:${Math.min(i,8)}" onclick="openHistWorkoutV2('${escHtml(item.id)}')">
+  return `<div class="histv2-rowwrap${rise}" style="--i:${Math.min(i,8)}"><button type="button" class="histv2-row m-press" onclick="openHistWorkoutV2('${escHtml(item.id)}')">
       <div class="histv2-row-date"><b>${d.getDate()}</b><span>${dow}</span></div>
-      <div class="histv2-row-main"><p class="t">${escHtml(histWorkoutNameV2(item))}</p><div class="histv2-row-pills">${pills}</div></div>
-      ${rec ? `<span class="histv2-row-rec" title="Rekord">${ph('trophy')}</span>` : ''}
+      <div class="histv2-row-main"><p class="t${rec ? ' has-rec' : ''}"><span>${escHtml(histWorkoutNameV2(item))}</span>${rec ? `<span class="histv2-row-rec" title="Rekord">${ph('trophy')}</span>` : ''}</p><div class="histv2-row-pills">${pills}</div></div>
       <span class="histv2-row-caret"><span class="ph" data-ph="caret-down"></span></span>
-    </button>`;
+    </button><button type="button" class="histv2-repeat m-press" onclick="histRepeatV2('${escHtml(item.id)}')" aria-label="${t('histRepeat', 'Powtórz trening')}">${histRepeatIcoV2()}</button></div>`;
+}
+function histRepeatIcoV2(){ return `<span class="histv2-rep-ico" aria-hidden="true">${PH['dash-repeat'].replace(/viewBox="[^"]*"/, 'viewBox="6 11 25 23"')}</span>`; }
+/* Historia → „Powtórz trening”: te same ćwiczenia i liczba serii, pola puste. Zalogowane serie z trwającego treningu kasuje dopiero po potwierdzeniu. */
+function histRepeatV2(id){
+  const w = workouts.find(x=>x.id===id); if(!w) return;
+  const go = ()=>{
+    closeHistWorkoutV2();
+    gymDiscardPeek(true);
+    applyRepeatWorkout(w, w.planId);
+  };
+  if(!gymHasLogged()){ go(); return; }
+  gymConfirmV2({
+    title: t('histRepeatAskT','Zastąpić rozpoczęty trening?'),
+    body: t('histRepeatAskB','Serie zalogowane w rozpoczętym treningu znikną.'),
+    yes: t('histRepeatYes','Zastąp'),
+    no: t('cancel','Anuluj'),
+    onYes: go,
+    onNo: ()=>{ if(histOpenIdV2) document.documentElement.classList.add('modal-lock'); }
+  });
 }
 function histEmptyHtmlV2(kind, extra, isBefore){
   if(kind === 'none') return `<div class="histv2-empty2">
@@ -23343,11 +23379,12 @@ function histOpenHtmlV2(w){
         </div>` : ''}
       </div>
       ${workoutBwNote(w) ? `<p class="gymfin-bwnote">${escHtml(workoutBwNote(w))}</p>` : ''}
+      <button type="button" class="m2-btn m-press histv2-open-repeat" onclick="histRepeatV2('${escHtml(w.id)}')">${histRepeatIcoV2()}<span>${t('histRepeat', 'Powtórz trening')}</span></button>
       <p class="histv2-open-label">${t('gymFinExercises', 'Ćwiczenia')}</p>
       <div class="histv2-open-ex">
         ${w.exercises.map(e=> histExBlockV2(w, e)).join('')}
       </div>
-      <button type="button" class="m2-btn m-press histv2-open-share" onclick="shareHistCard('workout','${escHtml(w.id)}')">${t('histShareCard', 'UDOSTĘPNIJ KARTĘ')}</button>
+      <button type="button" class="m2-btn m2-btn--ghost m-press histv2-open-share" onclick="shareHistCard('workout','${escHtml(w.id)}')">${t('histShareCard', 'UDOSTĘPNIJ KARTĘ')}</button>
       <button type="button" class="histv2-open-del m-press" onclick="histDeleteOpenV2()">${t('histDeleteWorkout', 'Usuń trening')}</button>
     </div>`;
 }
