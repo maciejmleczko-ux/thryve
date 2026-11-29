@@ -10723,7 +10723,7 @@ function weightTrend(days){
    PATCH — drobne poprawki, zauważone błędy — NIE dostają wpisu w CHANGELOG,
            popup "co nowego" nie pokazuje się dla wersji bez wpisu (patrz init).
    Dopisz nowy wpis na górze CHANGELOG tylko przy bumpie MAJOR lub MINOR. */
-const APP_VERSION = "4.112.2";
+const APP_VERSION = "4.112.3";
 const LS_LAST_SEEN_VERSION = "fitlog_last_seen_version_v1";
 const CHANGELOG = {
   "4.112.0": {
@@ -11932,13 +11932,26 @@ function appBack(dry){
   return step(()=> arrow ? arrow.click() : goRoute('dashboard'));
 }
 if(ANDROID_BACK){
-  const armed = ()=> !!(history.state && history.state.mkBack);
-  const arm = ()=>{ if(!armed() && appBack(true)) history.pushState({mkBack:1}, ''); };
-  document.addEventListener('click', ()=> setTimeout(arm, 0), true);   // po obsłudze tapnięcia: widać już nowy ekran / okno
+  // Chrome pozwala na jeden wpis-strażnik na jedno tapnięcie (kolejne, dodane bez nowego gestu, pomija przy „wstecz”).
+  // Dlatego każde tapnięcie, po którym jest dokąd wracać, dokłada jeden; każde wejście głębiej to co najmniej jedno tapnięcie,
+  // więc strażników nie brakuje. Gdy nie ma już dokąd wracać, nadmiar znika i następne „wstecz” wychodzi z aplikacji.
+  const GUARDS = 12;   // więcej niż najgłębsza ścieżka (ekran w głąb + okna)
+  let unwinding = false, syncT = null;
+  const level = ()=> (history.state && history.state.mkBack) || 0;
+  const unwind = ()=>{ if(level()){ unwinding = true; history.go(-level()); } };
+  document.addEventListener('click', ()=>{
+    clearTimeout(syncT);
+    syncT = setTimeout(()=>{   // po obsłudze tapnięcia: widać już nowy ekran / okno
+      if(unwinding) return;
+      if(!appBack(true)) unwind();
+      else if(level() < GUARDS) history.pushState({mkBack:level() + 1}, '');
+    }, 0);
+  }, true);
   window.addEventListener('popstate', ()=>{
-    if(armed()) return;
-    if(appBack()) setTimeout(arm, 0);
-    else history.back();   // strażnik został po zamknięciu okna przyciskiem: jedno „wstecz” ma od razu wyjść
+    if(unwinding){ unwinding = false; return; }
+    if(!appBack()){ unwind(); return; }
+    clearTimeout(syncT);
+    syncT = setTimeout(()=>{ if(!appBack(true)) unwind(); }, 0);
   });
 }
 /* ============================================================
