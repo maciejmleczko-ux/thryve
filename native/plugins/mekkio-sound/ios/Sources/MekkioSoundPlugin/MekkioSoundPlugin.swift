@@ -21,6 +21,10 @@ public class MekkioSoundPlugin: CAPPlugin, CAPBridgedPlugin, AVAudioPlayerDelega
 
     private var players: [AVAudioPlayer] = []
 
+    /// Signals that use an iOS system sound file instead of the app's own clip.
+    /// sms-received1 = Tri-tone.
+    private static let systemFiles: [String: String] = ["rest": "sms-received1"]
+
     @objc public func play(_ call: CAPPluginCall) {
         guard let id = call.getInt("id"), id > 0 else {
             call.reject("id required")
@@ -31,7 +35,15 @@ public class MekkioSoundPlugin: CAPPlugin, CAPBridgedPlugin, AVAudioPlayerDelega
     }
 
     @objc public func playEvent(_ call: CAPPluginCall) {
-        guard let kind = call.getString("kind"), let data = MekkioSoundPlugin.clip(kind) else {
+        guard let kind = call.getString("kind") else {
+            call.reject("kind required")
+            return
+        }
+        // Some signals use an iOS system sound file (read from the system folder); if the file
+        // can't be read, the app's own synthesized clip below is played instead.
+        let systemFile = MekkioSoundPlugin.systemFiles[kind].map { URL(fileURLWithPath: "/System/Library/Audio/UISounds/\($0).caf") }
+        let systemOK = systemFile.map { FileManager.default.isReadableFile(atPath: $0.path) } ?? false
+        guard systemOK || MekkioSoundPlugin.clip(kind) != nil else {
             call.reject("unknown kind")
             return
         }
@@ -40,7 +52,15 @@ public class MekkioSoundPlugin: CAPPlugin, CAPBridgedPlugin, AVAudioPlayerDelega
             do {
                 try session.setCategory(.playback, mode: .default, options: [.mixWithOthers])
                 try session.setActive(true)
-                let player = try AVAudioPlayer(data: data, fileTypeHint: AVFileType.wav.rawValue)
+                let player: AVAudioPlayer
+                if systemOK, let url = systemFile {
+                    player = try AVAudioPlayer(contentsOf: url)
+                } else if let data = MekkioSoundPlugin.clip(kind) {
+                    player = try AVAudioPlayer(data: data, fileTypeHint: AVFileType.wav.rawValue)
+                } else {
+                    call.reject("no sound")
+                    return
+                }
                 player.delegate = self
                 player.volume = 1.0
                 self.players.append(player)
