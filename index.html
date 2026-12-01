@@ -4197,6 +4197,14 @@ const SFX = (()=>{
   return {
     play(kind){
       if(!soundOn) return;
+      // native: the signal sounds (set saved, rest over, record, warning) play through the silent switch,
+      // mixed with the user's music (MekkioSound.playEvent); the ruler tick stays on the silent switch.
+      // Older builds without the method, and the web, fall back to Web Audio below.
+      const P = kind !== 'select' && IS_NATIVE && window.Capacitor.Plugins && window.Capacitor.Plugins.MekkioSound;
+      if(P && P.playEvent){ P.playEvent({ kind }).catch(()=> this.webPlay(kind)); return; }
+      this.webPlay(kind);
+    },
+    webPlay(kind){
       const c = get(); if(!c) return;
       const t = c.currentTime + 0.005;
       if(kind === 'select'){
@@ -6330,6 +6338,9 @@ const T_EN = {
   tmNotifAskTitle: 'A notification when the set ends',
   tmNotifAskBody: 'If the screen turns off mid-set, a notification will tell you time is up. The system will ask for permission next.',
   tmNotifAskYes: 'Continue', tmNotifAskNo: 'Not now', tmNotifSwitch: 'Switch sides', tmNotifDone: 'Time is up',
+  restNotifAskTitle: 'A notification when the rest ends',
+  restNotifAskBody: 'If the screen turns off during the rest, a notification will tell you it is time for the next set. The system will ask for permission next.',
+  restNotifTitle: 'Rest is over', restNotifBody: 'time for the next set',
   suggestTime: 'Try to hold the full time on every set. If it feels easy, add a few seconds.',
   suggestCardio: 'Start easy and build the pace gradually. Next time, try adding a minute or a bit more speed.',
   customGroupFallback: 'Custom',
@@ -10493,6 +10504,7 @@ async function scheduleWorkoutReminders(){
     id: 90000 + i,
     title: 'Czas na trening',
     body: 'Dziś masz zaplanowany trening w Mekkio — otwórz aplikację i zacznij.',
+    sound: 'default',
     schedule: { on: { weekday: WEEKDAY_NUM[d], hour, minute }, repeats: true, allowWhileIdle: true }
   }));
   try{ await LN.schedule({ notifications }); }catch(e){ console.error('scheduleWorkoutReminders: schedule', e); }
@@ -10754,9 +10766,13 @@ function weightTrend(days){
    PATCH — drobne poprawki, zauważone błędy — NIE dostają wpisu w CHANGELOG,
            popup "co nowego" nie pokazuje się dla wersji bez wpisu (patrz init).
    Dopisz nowy wpis na górze CHANGELOG tylko przy bumpie MAJOR lub MINOR. */
-const APP_VERSION = "4.115.0";
+const APP_VERSION = "4.116.0";
 const LS_LAST_SEEN_VERSION = "fitlog_last_seen_version_v1";
 const CHANGELOG = {
+  "4.116.0": {
+    pl: { headline:'Powiadomienie po przerwie', added:['Dostań powiadomienie, gdy kończy się przerwa między seriami, także przy zgaszonym ekranie. Pojawia się jako wyraźny baner z dźwiękiem systemowym.'], improved:['Dźwięk i wibracja na koniec przerwy oraz po zapisie serii działają też przy wyciszonym telefonie.'] },
+    en: { headline:'A notification after your rest', added:['Get a notification when the rest between sets ends, even with the screen off. It shows up as a clear banner with the system sound.'], improved:['The sound and vibration at the end of a rest and after a saved set also work when your phone is on silent.'] },
+  },
   "4.115.0": {
     pl: { headline:'Nowe ćwiczenia na maszynach', added:['Wybierz uginanie nóg siedząc albo stojąc jako osobne ćwiczenie z własną historią i rekordami.', 'Dodaj do planu 17 nowych ćwiczeń, głównie na maszynach i wyciągach, np. hip thrust i wiosłowanie na maszynie, pendulum squat albo belt squat.'], improved:['Zaimportuj treningi z innej aplikacji: ćwiczenia na maszynach trafią teraz do właściwych ćwiczeń w Mekkio.'] },
     en: { headline:'New machine exercises', added:['Pick the seated or standing leg curl as a separate exercise with its own history and records.', 'Add 17 new exercises to your plan, mostly machines and cables, like the machine hip thrust and row, the pendulum squat or the belt squat.'], improved:['Import workouts from another app: machine exercises now land on the right Mekkio exercises.'] },
@@ -14555,8 +14571,53 @@ const LG_ICONS = {
 
 /* ---- rest countdown (between sets) ---- */
 let restTimer = null; // { endAt, total, iv, exName }
+/* Notification at the end of the rest, for when the screen is off or the app is in the background
+   (in the foreground the app itself signals: sound + haptic). Time Sensitive, so the banner lights the
+   screen and gets through a Focus mode. The permission is asked once, with a short explanation. */
+const REST_NOTIF_ID = 91100;
+const LS_REST_NOTIF_ASKED = 'mekkio_rest_notif_asked_v1';
+function restNotifCancel(){
+  const LN = IS_NATIVE && capPlugin('LocalNotifications');
+  if(!LN) return;
+  const list = { notifications: [{ id: REST_NOTIF_ID }] };
+  try{ LN.cancel(list).catch(()=>{}); }catch(e){}
+  try{ if(LN.removeDeliveredNotifications) LN.removeDeliveredNotifications(list).catch(()=>{}); }catch(e){}   // rest ended while away: clear the banner on return
+}
+async function restNotifSchedule(timer){
+  const LN = IS_NATIVE && capPlugin('LocalNotifications');
+  if(!LN) return;
+  const live = ()=> restTimer === timer;
+  let granted = await tmNotifGranted();
+  if(!granted){
+    let state = null, asked = true;
+    try{ const p = await LN.checkPermissions(); state = p && p.display; }catch(e){}
+    try{ asked = !!localStorage.getItem(LS_REST_NOTIF_ASKED) || !!localStorage.getItem(LS_TM_NOTIF_ASKED); }catch(e){}
+    if(state !== 'prompt' || asked || !live()) return;
+    try{ localStorage.setItem(LS_REST_NOTIF_ASKED, '1'); }catch(e){}
+    granted = await new Promise(res=> gymConfirmV2({
+      title: t('restNotifAskTitle','Powiadomienie na koniec przerwy'),
+      body: t('restNotifAskBody','Jeśli ekran zgaśnie w trakcie przerwy, powiadomienie da ci znać, że czas na kolejną serię. Zaraz system zapyta o zgodę.'),
+      yes: t('tmNotifAskYes','Dalej'), no: t('tmNotifAskNo','Nie teraz'),
+      onYes: ()=>{ Promise.resolve().then(()=> LN.requestPermissions()).then(p=> res(!!p && p.display === 'granted')).catch(()=> res(false)); },
+      onNo: ()=> res(false)
+    }));
+  }
+  if(!granted || !live() || timer.endAt - Date.now() < 1500) return;
+  try{
+    await LN.cancel({ notifications: [{ id: REST_NOTIF_ID }] });
+    if(!live()) return;
+    await LN.schedule({ notifications: [{
+      id: REST_NOTIF_ID,
+      title: t('restNotifTitle','Koniec przerwy'),
+      body: (timer.exName ? timer.exName + ' · ' : '') + t('restNotifBody','czas na kolejną serię'),
+      sound: 'default', interruptionLevel: 'timeSensitive', threadIdentifier: 'mekkio-rest',
+      schedule: { at: new Date(timer.endAt), allowWhileIdle: true }
+    }] });
+    if(!live()) restNotifCancel();   // stopped while scheduling: take it back
+  }catch(e){ console.error('restNotifSchedule', e); }
+}
 function restStop(){
-  if(restTimer){ clearInterval(restTimer.iv); restTimer = null; }
+  if(restTimer){ clearInterval(restTimer.iv); restTimer = null; restNotifCancel(); }
   restPaint(null);
 }
 // startedAt: when the set actually ended (a timed set finished while the app was in the
@@ -14569,6 +14630,7 @@ function restStart(ex, startedAt){
   if(endAt < Date.now() - 5000) return; // already over long ago: same "stale" rule as restTick, no chip, no buzz
   restTimer = { endAt, total: sec, exName: ex.name, iv: setInterval(restTick, 250) };
   restTick();
+  if(restTimer) restNotifSchedule(restTimer);
 }
 function restTick(){
   if(!restTimer) return;
@@ -15829,7 +15891,7 @@ async function tmNotifSchedule(){
   try{
     await LN.cancel({ notifications: TM_NOTIF_IDS.map(id=>({ id })) });
     if(!live() || !items.length) return;
-    await LN.schedule({ notifications: items.map(i=>({ id: i.id, title: 'Mekkio', body: i.body, schedule: { at: new Date(i.at), allowWhileIdle: true } })) });
+    await LN.schedule({ notifications: items.map(i=>({ id: i.id, title: 'Mekkio', body: i.body, sound: 'default', interruptionLevel: 'timeSensitive', schedule: { at: new Date(i.at), allowWhileIdle: true } })) });
     if(!live()) tmNotifCancel();   // stopped while scheduling: take it back
   }catch(e){ console.error('tmNotifSchedule', e); }
 }
@@ -16356,7 +16418,7 @@ async function bkNotifSchedule(){
   try{
     await LN.cancel({ notifications: bkNotifIds() });
     if(!live() || !items.length) return;
-    await LN.schedule({ notifications: items.map(i=>({ id: i.id, title: 'Mekkio', body: i.body, schedule: { at: new Date(i.at), allowWhileIdle: true } })) });
+    await LN.schedule({ notifications: items.map(i=>({ id: i.id, title: 'Mekkio', body: i.body, sound: 'default', interruptionLevel: 'timeSensitive', schedule: { at: new Date(i.at), allowWhileIdle: true } })) });
     if(!live()) bkNotifCancel();
   }catch(e){ console.error('bkNotifSchedule', e); }
 }

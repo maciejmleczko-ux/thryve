@@ -2,7 +2,7 @@
 
 Pełna historia aplikacji od pierwszego commita (2026-08-21) do teraz: każda wersja, data, co się zmieniło i który commit to zrobił. Służy do szybkiego odnalezienia, **kiedy i dlaczego** coś się zmieniło, oraz do cofnięcia zmiany, jeśli coś się zepsuje.
 
-- **Aktualna wersja:** 4.115.0 (2026-12-01)
+- **Aktualna wersja:** 4.116.0 (2026-12-01)
 - **Liczba wersji:** 275 · **commitów:** 650
 - Wpisy są ułożone od najnowszego. Nowy wpis dopisuje się na górze sekcji „Dziennik wersji” przy każdym bumpie `APP_VERSION`.
 
@@ -118,6 +118,16 @@ Stan na 4.44.0.
 Każdy wpis: numer wersji, typ (MAJOR/MINOR/PATCH), daty, opis dla użytkownika (jeśli wersja go ma), lista commitów od najnowszego. Pełne uzasadnienie zmian jest w opisie commita (`git show <hash>`).
 
 <!-- NOWE WPISY DOPISUJ PONIŻEJ TEJ LINII (najnowszy na górze) -->
+
+### 4.116.0 · MINOR · 2026-12-01
+
+**Dla użytkownika (wpis „Co nowego”):**
+
+> Dostań powiadomienie, gdy kończy się przerwa między seriami, także przy zgaszonym ekranie. Pojawia się jako wyraźny baner z dźwiękiem systemowym. · Dźwięk i wibracja na koniec przerwy oraz po zapisie serii działają też przy wyciszonym telefonie.
+
+**Commity (1):**
+
+- 2026-12-01: powiadomienie lokalne na koniec przerwy (`restNotifSchedule`, id 91100, Time Sensitive, dźwięk domyślny, jednorazowa zgoda z wyjaśnieniem); dźwięk i `interruptionLevel: 'timeSensitive'` także w powiadomieniach serii na czas i przypomnieniu o treningu (wcześniej bez dźwięku). Nowa metoda `MekkioSound.playEvent` (natywny klip PCM, sesja `.playback` + `.mixWithOthers`: dźwięk mimo przełącznika wyciszenia, muzyka gra dalej); `SFX.play` używa jej w aplikacji natywnej, a Web Audio zostaje jako zapas. Tyknięcie linijki nadal respektuje wyciszenie. Wymaga nowego buildu: entitlement `com.apple.developer.usernotifications.time-sensitive` w `App.entitlements`.
 
 ### 4.115.0 · MINOR · 2026-12-01
 
