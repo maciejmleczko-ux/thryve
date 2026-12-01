@@ -2,7 +2,7 @@
 
 Pełna historia aplikacji od pierwszego commita (2026-08-21) do teraz: każda wersja, data, co się zmieniło i który commit to zrobił. Służy do szybkiego odnalezienia, **kiedy i dlaczego** coś się zmieniło, oraz do cofnięcia zmiany, jeśli coś się zepsuje.
 
-- **Aktualna wersja:** 4.114.1 (2026-11-29)
+- **Aktualna wersja:** 4.115.0 (2026-12-01)
 - **Liczba wersji:** 275 · **commitów:** 650
 - Wpisy są ułożone od najnowszego. Nowy wpis dopisuje się na górze sekcji „Dziennik wersji” przy każdym bumpie `APP_VERSION`.
 
@@ -118,6 +118,16 @@ Stan na 4.44.0.
 Każdy wpis: numer wersji, typ (MAJOR/MINOR/PATCH), daty, opis dla użytkownika (jeśli wersja go ma), lista commitów od najnowszego. Pełne uzasadnienie zmian jest w opisie commita (`git show <hash>`).
 
 <!-- NOWE WPISY DOPISUJ PONIŻEJ TEJ LINII (najnowszy na górze) -->
+
+### 4.115.0 · MINOR · 2026-12-01
+
+**Dla użytkownika (wpis „Co nowego”):**
+
+> Wybierz uginanie nóg siedząc albo stojąc jako osobne ćwiczenie z własną historią i rekordami. · Dodaj do planu 17 nowych ćwiczeń, głównie na maszynach i wyciągach, np. hip thrust i wiosłowanie na maszynie, pendulum squat albo belt squat. · Zaimportuj treningi z innej aplikacji: ćwiczenia na maszynach trafią teraz do właściwych ćwiczeń w Mekkio.
+
+**Commity (1):**
+
+- 2026-12-01: 19 nowych ćwiczeń w `GYM_PLAN_EXTRA_V2` (day 'E'): Seated Leg Curl (stara ikona `seated_leg_curl`), Standing Leg Curl, Dumbbell Curl, Machine Biceps Curl, Machine Lateral Raise, Cable Overhead Triceps Extension, Machine Triceps Extension, Seated Dip Machine, Machine Pullover, Close-Grip Lat Pulldown, High Row Machine, Iso-Lateral Row, Decline Chest Press Machine, Machine Shrug, Rotary Torso Machine, Machine Hip Thrust, Smith Machine Hip Thrust, Pendulum Squat, Belt Squat. 18 nowych ikon M/K (Weave, GPT Image 2.5), `EXERCISE_META`, `COMPOUND_EXERCISES`, opisy PL/EN, `EX_SEARCH_PL` + `scripts/exercise-names-pl.json`, aliasy importu (seated leg curl, iso-lateral row, lateral raise / bicep curl / triceps extension na maszynie, bicep curl z hantlami przemapowane). „Leg Curl” = wersja leżąc (poprawiony opis, hasło „leżąc”). Własne ćwiczenie o nazwie wbudowanego jest ukrywane w bibliotece (`BUILTIN_NAME_KEYS`).
 
 ### 4.114.1 · PATCH · 2026-11-29
 
