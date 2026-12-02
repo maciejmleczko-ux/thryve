@@ -4068,6 +4068,41 @@ button.stv2-bt{cursor:pointer;}
 .ms-note{margin-top:8px;color:var(--m-muted-text);}
 .ms-banner{margin-top:var(--m-gap-card);min-height:0;}   /* sam tytuł, bez linijki tekstu */
 .ms-banner:disabled{opacity:.7;}
+/* ---- Ekran przerwy na oknie ćwiczenia (4.117.0) ----
+   Pomarańczowa plansza (95%) nad oknem ćwiczenia na czas przerwy między seriami. Tarcza z 60 kreskami:
+   upływający czas kurczy kreski płynnie (klatka po klatce, rstFrame) do kropek po wewnętrznej stronie,
+   od godziny 12 w lewo. Zegar dokładnie na środku okna, na dole tylko „Zakończ przerwę”. */
+.rst{position:absolute;inset:0;z-index:30;border-radius:inherit;display:flex;flex-direction:column;align-items:center;
+  padding:64px 20px max(20px, calc(env(safe-area-inset-bottom) - var(--m-sheet-gap)));color:var(--m-white);
+  background:color-mix(in srgb, var(--m-orange) 95%, transparent);
+  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+  opacity:0;pointer-events:none;transition:opacity var(--m-dur-exit) var(--m-ease-exit);}
+.rst.on{opacity:1;pointer-events:auto;transition:opacity var(--m-dur-fade) ease;}
+.rst-lab{font-size:var(--m-fs-2xs);font-weight:500;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.82);}
+.rst-top{position:relative;z-index:1;width:100%;display:flex;flex-direction:column;align-items:center;}
+.rst-top>.rst-lab{font-size:var(--m-fs-sm);letter-spacing:.12em;}
+.rst-name{margin-top:18px;max-width:100%;font-size:var(--m-fs-hero);font-weight:200;letter-spacing:.03em;text-transform:uppercase;line-height:1.05;text-align:center;text-wrap:balance;
+  display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;}   /* do dwóch linijek */
+.rst-next{margin-top:24px;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;}
+.rst-next:empty{display:none;}
+.rst-next b{font-size:var(--m-fs-md);font-weight:400;}
+.rst-center{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;}   /* rstFit() zawęża, gdy zegar nie mieści się na środku */
+.rst-ring{position:relative;width:min(350px,88%);aspect-ratio:1;flex:none;}
+.rst-tk{position:absolute;inset:0;}
+.rst-tk i{position:absolute;left:50%;top:0;width:4px;height:15%;margin-left:-2px;border-radius:2px;background:var(--m-white);transform-origin:50% 100%;}
+.rst-mid{position:absolute;inset:18%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;}
+.rst-time{font-size:76px;font-weight:200;letter-spacing:-.02em;line-height:1;}
+.rst-end{position:relative;z-index:1;margin-top:auto;width:100%;height:55px;border-radius:var(--m-r-pill);border:0;background:var(--m-white);color:var(--m-orange);
+  font-family:inherit;font-size:var(--m-fs-base);font-weight:500;letter-spacing:.12em;text-transform:uppercase;cursor:pointer;}
+@media (prefers-reduced-motion:no-preference){
+  .rst.on .rst-in{animation:rstRise var(--m-dur-in) var(--m-ease) backwards;animation-delay:calc(var(--i,0) * 60ms + 60ms);}
+  .rst.on .rst-ring.rst-in{animation-name:rstRiseBig;animation-duration:var(--m-dur-tile);}
+  @keyframes rstRise{from{opacity:0;transform:translateY(8px);}}
+  @keyframes rstRiseBig{from{opacity:0;transform:translateY(18px);}}
+  .rst-ring.is-pop{animation:rstPop var(--m-dur-pop) var(--m-ease-spring);}
+  @keyframes rstPop{35%{transform:scale(1.06);}}
+}
+
 /* ---- Przyciski ikon w nagłówkach: jeden styl (2026-10-30) ----
    Strzałka ← (nawigacja wstecz) zostaje samym znakiem, bez koła (.profil-back, .v2-hdr-back, .ob-back).
    Drugorzędne (✕, zębatka): koło 40 px, ramka 1 px w pomarańczu, białe tło 60%, ikona w kolorze tekstu (wzór: .x-ring).
@@ -6344,6 +6379,7 @@ const T_EN = {
   restNotifAskTitle: 'A notification when the rest ends',
   restNotifAskBody: 'If the screen turns off during the rest, a notification will tell you it is time for the next set. The system will ask for permission next.',
   restNotifTitle: 'Rest is over', restNotifBody: 'time for the next set',
+  restOvLabel: 'Rest', restOvEnd: 'End rest', restOvNext: (n,m)=>`Next: set ${n} of ${m}`, restOvOf: c=>`of ${c}`,
   suggestTime: 'Try to hold the full time on every set. If it feels easy, add a few seconds.',
   suggestCardio: 'Start easy and build the pace gradually. Next time, try adding a minute or a bit more speed.',
   customGroupFallback: 'Custom',
@@ -10769,9 +10805,13 @@ function weightTrend(days){
    PATCH — drobne poprawki, zauważone błędy — NIE dostają wpisu w CHANGELOG,
            popup "co nowego" nie pokazuje się dla wersji bez wpisu (patrz init).
    Dopisz nowy wpis na górze CHANGELOG tylko przy bumpie MAJOR lub MINOR. */
-const APP_VERSION = "4.116.5";
+const APP_VERSION = "4.117.0";
 const LS_LAST_SEEN_VERSION = "fitlog_last_seen_version_v1";
 const CHANGELOG = {
+  "4.117.0": {
+    pl: { headline:'Nowy ekran przerwy', added:['Zobacz przerwę między seriami na całym ekranie: duży zegar odlicza czas, a pod nazwą ćwiczenia widać, która seria jest następna.', 'Wróć do serii wcześniej przyciskiem „Zakończ przerwę”.'] },
+    en: { headline:'A new rest screen', added:['See the rest between sets on the whole screen: a big dial counts down the time, and under the exercise name you can see which set is next.', 'Get back to your set early with the “End rest” button.'] },
+  },
   "4.116.0": {
     pl: { headline:'Powiadomienie po przerwie', added:['Dostań powiadomienie, gdy kończy się przerwa między seriami, także przy zgaszonym ekranie. Pojawia się jako wyraźny baner z dźwiękiem systemowym.'], improved:['Dźwięk i wibracja na koniec przerwy oraz po zapisie serii działają też przy wyciszonym telefonie.'] },
     en: { headline:'A notification after your rest', added:['Get a notification when the rest between sets ends, even with the screen off. It shows up as a clear banner with the system sound.'], improved:['The sound and vibration at the end of a rest and after a saved set also work when your phone is on silent.'] },
@@ -14641,19 +14681,144 @@ function restTick(){
   if(left <= 0){
     // Came back to the app long after the rest ended → don't buzz for a stale timer.
     const stale = left < -5;
+    rstEnding = !stale;   // ekran przerwy: przy naturalnym końcu „pop” zamiast zwykłego zniknięcia
     restStop();
+    rstEnding = false;
     if(!stale){ haptic('rest'); restPop(); }
     return;
   }
   restPaint(left);
 }
 function restPaint(left){
+  const live = left !== null && popupExercise && restTimer && restTimer.exName === popupExercise.name;
+  rstPaint(!!live);
   const chip = document.getElementById('lgRest');
   if(!chip) return;
   const txt = document.getElementById('lgRestTxt');
-  const live = left !== null && popupExercise && restTimer && restTimer.exName === popupExercise.name;
   chip.classList.toggle('is-count', !!live);
   if(txt) txt.textContent = live ? fmtRestClock(left) : (popupExercise ? popupExercise.rest : '');
+}
+
+/* ---- Ekran przerwy (4.117.0): plansza nad oknem ćwiczenia, CSS „.rst” ----
+   Siedzi w #exercisePopupSheetV2 (poza #exercisePopupBoxV2), więc przeżywa każdy re-render okna.
+   restPaint() ją otwiera i zamyka; tarczę maluje rstFrame() w requestAnimationFrame, tylko gdy jest widoczna. */
+const RST_N = 60;      // kreski na tarczy
+const RST_W = 4;       // każda kreska kurczy się przez czas 4 kolejnych: miękkie czoło fali
+const RST_DOT = .077;  // kropka = 4 px z kreski o wysokości 15% tarczy
+let rstEl = null, rstShown = false, rstTotal = 0, rstRaf = 0, rstBars = null, rstEnding = false, rstCloseT = 0;
+function rstBuild(){
+  const sheet = document.getElementById('exercisePopupSheetV2');
+  if(!sheet) return null;
+  if(rstEl && rstEl.parentNode === sheet) return rstEl;
+  const o = document.createElement('div');
+  o.className = 'rst'; o.id = 'rstOv'; o.setAttribute('role','timer'); o.setAttribute('aria-hidden','true');
+  o.innerHTML = `<div class="rst-top">
+      <span class="rst-lab rst-in" style="--i:0">${t('restOvLabel','Przerwa')}</span>
+      <div class="rst-name rst-in" id="rstName" style="--i:1"></div>
+      <div class="rst-next rst-in" id="rstNext" style="--i:2"></div>
+    </div>
+    <div class="rst-center"><div class="rst-ring rst-in" id="rstRing" style="--i:3">
+      ${Array.from({length: RST_N}, (_, i)=> `<span class="rst-tk" style="transform:rotate(${(-i * 360 / RST_N).toFixed(2)}deg)"><i></i></span>`).join('')}
+      <div class="rst-mid"><div class="rst-time" id="rstTime"></div><div class="rst-lab" id="rstOf"></div></div>
+    </div></div>
+    <button type="button" class="rst-end m-press rst-in" style="--i:4" onclick="rstEndTap()">${t('restOvEnd','Zakończ przerwę')}</button>`;
+  sheet.appendChild(o);
+  rstEl = o; rstBars = [...o.querySelectorAll('.rst-tk i')];
+  return o;
+}
+function rstEndTap(){ haptic('light'); rstEnding = false; restStop(); }
+// „Następna: seria 3 z 4” + ostatnia wartość; po ostatniej serii nic
+function rstNextHtml(){
+  const ex = popupExercise; if(!ex) return '';
+  const sv = ex.setValues || [];
+  const bw = ex.equipment === 'masa ciała';
+  const logged = sv.filter(s=> setIsLogged(s, bw));
+  const all = Math.max(ex.sets || 0, sv.length);
+  if(!logged.length || logged.length >= all) return '';
+  const last = logged[logged.length - 1];
+  let val = '';
+  if(last.durationSec > 0) val = fmtRestClock(last.durationSec);
+  else if(String(last.reps).trim() !== ''){
+    const w = String(last.weight).trim() !== '' && Number(last.weight) > 0 ? fmtW(last.weight) + ' ' + wUnit() + ' × ' : '';
+    val = w + last.reps;
+  }
+  return `<span class="rst-lab">${t('restOvNext', `Następna: seria ${logged.length + 1} z ${all}`, logged.length + 1, all)}</span>${val ? `<b>${escHtml(val)}</b>` : ''}`;
+}
+function rstOpen(){
+  const o = rstBuild(); if(!o) return;
+  clearTimeout(rstCloseT);
+  rstTotal = restTimer ? restTimer.total : 0;
+  o.querySelector('#rstName').textContent = popupExercise ? popupExercise.name : '';
+  o.querySelector('#rstOf').textContent = t('restOvOf', 'z ' + fmtRestClock(rstTotal), fmtRestClock(rstTotal));
+  o.querySelector('#rstNext').innerHTML = rstNextHtml();
+  o.querySelector('#rstRing').classList.remove('is-pop');
+  o.classList.add('on'); o.setAttribute('aria-hidden','false');
+  rstShown = true;
+  rstFit();
+}
+// Nazwa: 40 px, mniejsza tylko gdy nie mieści się w dwóch linijkach. Zegar: dokładnie na środku okna,
+// a gdy tam zachodzi na nazwę albo przycisk (niższy ekran), na środku wolnego miejsca między nimi.
+function rstFit(){
+  const o = rstEl; if(!o || !rstShown) return;
+  const name = o.querySelector('#rstName');
+  const sizes = [40, 36, 32, 28, 26];
+  for(const px of sizes){
+    name.style.fontSize = px === 40 ? '' : px + 'px';
+    if(name.scrollHeight <= name.clientHeight + 1 && name.scrollWidth <= name.clientWidth + 1) break;
+  }
+  const box = o.getBoundingClientRect();
+  const top = o.querySelector('.rst-top').getBoundingClientRect().bottom - box.top + 16;
+  const btn = o.querySelector('.rst-end').getBoundingClientRect().top - box.top - 16;
+  const center = o.querySelector('.rst-center'), ring = o.querySelector('#rstRing');
+  const max = Math.min(350, box.width * .88);
+  const half = Math.min(box.height / 2 - top, btn - box.height / 2);
+  let w;
+  if(half * 2 >= Math.min(max, 260)){
+    center.style.top = ''; center.style.bottom = '';
+    w = Math.min(max, half * 2);
+  } else {
+    center.style.top = top + 'px'; center.style.bottom = (box.height - btn) + 'px';
+    w = Math.max(160, Math.min(max, btn - top));
+  }
+  ring.style.width = w + 'px';
+  o.querySelector('#rstTime').style.fontSize = Math.round(Math.min(76, w * .217)) + 'px';   // 76 px przy pełnej tarczy
+}
+function rstClose(){
+  rstShown = false;
+  if(rstEl){ rstEl.classList.remove('on'); rstEl.setAttribute('aria-hidden','true'); }
+}
+function rstPaint(live){
+  if(live){
+    if(!rstShown) rstOpen();
+    if(!rstRaf) rstRaf = requestAnimationFrame(rstFrame);
+    return;
+  }
+  if(!rstShown) return;
+  if(rstEnding && rstEl){
+    // naturalny koniec: tarcza domalowana do końca, krótki „pop”, potem zniknięcie
+    rstEnding = false; rstShown = false;
+    rstDraw(0);
+    const r = rstEl.querySelector('#rstRing');
+    r.classList.remove('is-pop'); void r.offsetWidth; r.classList.add('is-pop');
+    clearTimeout(rstCloseT); rstCloseT = setTimeout(rstClose, 450);
+  } else rstClose();
+}
+function rstDraw(left){
+  if(!rstEl) return;
+  const e = Math.max(0, Math.min(1, 1 - left / (rstTotal || 1))) * (RST_N + RST_W);
+  for(let i = 0; i < RST_N; i++){
+    const k = Math.max(0, Math.min(1, (e - i) / RST_W));
+    const q = k * k * (3 - 2 * k);   // smoothstep: łagodny start, miękkie lądowanie
+    rstBars[i].style.transform = 'scaleY(' + (1 - (1 - RST_DOT) * q).toFixed(4) + ')';
+    rstBars[i].style.opacity = (1 - .45 * q).toFixed(3);
+  }
+  rstEl.querySelector('#rstTime').textContent = fmtRestClock(left);
+}
+function rstFrame(){
+  rstRaf = 0;
+  if(!rstShown || !restTimer) return;
+  rstDraw(Math.max(0, (restTimer.endAt - Date.now()) / 1000));
+  rstRaf = requestAnimationFrame(rstFrame);
 }
 function restPop(){
   const chip = document.getElementById('lgRest');

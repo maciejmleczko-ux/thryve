@@ -2,7 +2,7 @@
 
 Pełna historia aplikacji od pierwszego commita (2026-08-21) do teraz: każda wersja, data, co się zmieniło i który commit to zrobił. Służy do szybkiego odnalezienia, **kiedy i dlaczego** coś się zmieniło, oraz do cofnięcia zmiany, jeśli coś się zepsuje.
 
-- **Aktualna wersja:** 4.116.5 (2026-12-02)
+- **Aktualna wersja:** 4.117.0 (2026-12-02)
 - **Liczba wersji:** 275 · **commitów:** 650
 - Wpisy są ułożone od najnowszego. Nowy wpis dopisuje się na górze sekcji „Dziennik wersji” przy każdym bumpie `APP_VERSION`.
 
@@ -118,6 +118,16 @@ Stan na 4.44.0.
 Każdy wpis: numer wersji, typ (MAJOR/MINOR/PATCH), daty, opis dla użytkownika (jeśli wersja go ma), lista commitów od najnowszego. Pełne uzasadnienie zmian jest w opisie commita (`git show <hash>`).
 
 <!-- NOWE WPISY DOPISUJ PONIŻEJ TEJ LINII (najnowszy na górze) -->
+
+### 4.117.0 · MINOR · 2026-12-02
+
+**Dla użytkownika (wpis „Co nowego”):**
+
+> **Dodano:** Zobacz przerwę między seriami na całym ekranie: duży zegar odlicza czas, a pod nazwą ćwiczenia widać, która seria jest następna. · Wróć do serii wcześniej przyciskiem „Zakończ przerwę”.
+
+**Commity (1):**
+
+- 2026-12-02: ekran przerwy na oknie ćwiczenia (klasy `.rst-*`, funkcje `rstOpen/rstFit/rstFrame` przy `restPaint`). Pomarańczowa plansza 95% nad `#exercisePopupSheetV2`, tarcza z 60 kreskami, które płynnie kurczą się do kropek od godziny 12 w lewo, nazwa ćwiczenia do dwóch linijek, „Następna: seria N z M”, przycisk „Zakończ przerwę”; ±15 s usunięte. Zegar na środku okna, a na niższym ekranie na środku wolnego miejsca. Przy naturalnym końcu krótki „pop” tarczy.
 
 ### 4.116.5 · PATCH · 2026-12-02
 
