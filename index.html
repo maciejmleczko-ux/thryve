@@ -10806,7 +10806,7 @@ function weightTrend(days){
    PATCH — drobne poprawki, zauważone błędy — NIE dostają wpisu w CHANGELOG,
            popup "co nowego" nie pokazuje się dla wersji bez wpisu (patrz init).
    Dopisz nowy wpis na górze CHANGELOG tylko przy bumpie MAJOR lub MINOR. */
-const APP_VERSION = "4.117.2";
+const APP_VERSION = "4.117.3";
 const LS_LAST_SEEN_VERSION = "fitlog_last_seen_version_v1";
 const CHANGELOG = {
   "4.117.0": {
@@ -22607,8 +22607,6 @@ function lastSavedWorkout(){
 function updateGymV2RepeatBtn(){
   const btn = document.getElementById('gymV2RepeatBtn');
   if(!btn) return;
-  const tEl = btn.querySelector('.gymv2-repeat-t');
-  const sEl = document.getElementById('gymV2RepeatSub');
   const backMode = !!repeatMode && !backfillDate && !gymHasLogged();
   const xBtn = document.getElementById('gymV2XBtn');
   if(xBtn){
@@ -22616,16 +22614,8 @@ function updateGymV2RepeatBtn(){
     const lbl = backMode ? t('navBack', 'Wstecz') : t('gymAbortTitle', 'Przerwij trening');
     xBtn.setAttribute('aria-label', lbl); xBtn.title = lbl;
   }
-  if(backMode){ btn.hidden = true; return; }   // belka „wróć do planu” zbędna: strzałka u góry robi to samo
-  if(repeatMode){ btn.hidden = true; return; }   // po wyborze treningu belka znika: zostaje tylko „Powtórz ostatni trening”
-  btn.classList.remove('is-active');
-  const last = lastSavedWorkout();
-  if(!last || gymEmptyStateV2()){ btn.hidden = true; return; }   // stan pusty: karty treningów robią to samo, „Powtórz ostatni” zostaje na Pulpicie
-  const n = last.exercises.length;
-  const vol = Math.round(workoutVolumeKg(last));
-  tEl.textContent = t('repeatLastWorkout','Powtórz ostatni trening');
-  sEl.textContent = `${fmtDateHuman(last.date)} · ${planExCountText(n)}` + (vol > 0 ? ` · ${formatDashNum(kgToDisp(vol), 0)} ${wUnit()}` : '');
-  btn.hidden = false;
+  // 4.117.3: belki „Powtórz ostatni trening” nad ćwiczeniami już nie ma (zostaje na Pulpicie i w pustym stanie Treningu)
+  btn.hidden = true;
 }
 /* Historia → „Dodaj trening”: dopisanie treningu, który odbył się w przeszłości. Używa ekranu GYM
    z ustawionym backfillDate (plan dnia, brak licznika, zapis z tą datą). */
