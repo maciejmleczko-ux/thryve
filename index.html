@@ -4238,7 +4238,8 @@ const SFX = (()=>{
       // mixed with the user's music (MekkioSound.playEvent); the ruler tick stays on the silent switch.
       // Older builds without the method, and the web, fall back to Web Audio below.
       const P = kind !== 'select' && IS_NATIVE && window.Capacitor.Plugins && window.Capacitor.Plugins.MekkioSound;
-      if(P && P.playEvent){ P.playEvent({ kind }).catch(()=> this.webPlay(kind)); return; }
+      // 'done' (exercise closed, warm-up block finished, sound switched on) plays the same system "ding" as a saved set
+      if(P && P.playEvent){ P.playEvent({ kind: kind === 'done' ? 'set' : kind }).catch(()=> this.webPlay(kind)); return; }
       this.webPlay(kind);
     },
     webPlay(kind){
@@ -10805,7 +10806,7 @@ function weightTrend(days){
    PATCH — drobne poprawki, zauważone błędy — NIE dostają wpisu w CHANGELOG,
            popup "co nowego" nie pokazuje się dla wersji bez wpisu (patrz init).
    Dopisz nowy wpis na górze CHANGELOG tylko przy bumpie MAJOR lub MINOR. */
-const APP_VERSION = "4.117.1";
+const APP_VERSION = "4.117.2";
 const LS_LAST_SEEN_VERSION = "fitlog_last_seen_version_v1";
 const CHANGELOG = {
   "4.117.0": {
