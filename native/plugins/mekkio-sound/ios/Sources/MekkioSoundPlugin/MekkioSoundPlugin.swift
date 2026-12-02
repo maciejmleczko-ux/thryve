@@ -23,7 +23,7 @@ public class MekkioSoundPlugin: CAPPlugin, CAPBridgedPlugin, AVAudioPlayerDelega
 
     /// Signals that use an iOS system sound file instead of the app's own clip.
     /// sms-received1 = Tri-tone, New/Fanfare = Fanfare, warsaw = Warsaw.
-    private static let systemFiles: [String: String] = ["rest": "sms-received1", "record": "New/Fanfare", "warning": "warsaw"]
+    private static let systemFiles: [String: String] = ["rest": "sms-received1", "record": "New/Fanfare", "warning": "warsaw", "set": "payment_success"]
 
     @objc public func play(_ call: CAPPluginCall) {
         guard let id = call.getInt("id"), id > 0 else {

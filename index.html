@@ -4205,6 +4205,7 @@ const SFX = (()=>{
       this.webPlay(kind);
     },
     webPlay(kind){
+      if(kind === 'set') kind = 'done';
       const c = get(); if(!c) return;
       const t = c.currentTime + 0.005;
       if(kind === 'select'){
@@ -10766,7 +10767,7 @@ function weightTrend(days){
    PATCH — drobne poprawki, zauważone błędy — NIE dostają wpisu w CHANGELOG,
            popup "co nowego" nie pokazuje się dla wersji bez wpisu (patrz init).
    Dopisz nowy wpis na górze CHANGELOG tylko przy bumpie MAJOR lub MINOR. */
-const APP_VERSION = "4.116.2";
+const APP_VERSION = "4.116.3";
 const LS_LAST_SEEN_VERSION = "fitlog_last_seen_version_v1";
 const CHANGELOG = {
   "4.116.0": {
@@ -15056,6 +15057,7 @@ function lgCommit(force, auto){
     ex.sets = sv.length;
     lg.justIdx = idx;
     haptic(auto ? 'success' : 'medium');
+    SFX.play('set');   // a new set saved (not an edit): short "ding" (iOS payment_success, web: the 'done' notes)
     markGymActivity();
     liveActivity();
     restStart(ex);
