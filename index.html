@@ -10805,7 +10805,7 @@ function weightTrend(days){
    PATCH — drobne poprawki, zauważone błędy — NIE dostają wpisu w CHANGELOG,
            popup "co nowego" nie pokazuje się dla wersji bez wpisu (patrz init).
    Dopisz nowy wpis na górze CHANGELOG tylko przy bumpie MAJOR lub MINOR. */
-const APP_VERSION = "4.117.0";
+const APP_VERSION = "4.117.1";
 const LS_LAST_SEEN_VERSION = "fitlog_last_seen_version_v1";
 const CHANGELOG = {
   "4.117.0": {
@@ -14771,15 +14771,9 @@ function rstFit(){
   const btn = o.querySelector('.rst-end').getBoundingClientRect().top - box.top - 16;
   const center = o.querySelector('.rst-center'), ring = o.querySelector('#rstRing');
   const max = Math.min(350, box.width * .88);
-  const half = Math.min(box.height / 2 - top, btn - box.height / 2);
-  let w;
-  if(half * 2 >= Math.min(max, 260)){
-    center.style.top = ''; center.style.bottom = '';
-    w = Math.min(max, half * 2);
-  } else {
-    center.style.top = top + 'px'; center.style.bottom = (box.height - btn) + 'px';
-    w = Math.max(160, Math.min(max, btn - top));
-  }
+  // zegar zawsze na środku odstępu między informacją o serii a przyciskiem
+  center.style.top = top + 'px'; center.style.bottom = (box.height - btn) + 'px';
+  const w = Math.max(160, Math.min(max, btn - top));
   ring.style.width = w + 'px';
   o.querySelector('#rstTime').style.fontSize = Math.round(Math.min(76, w * .217)) + 'px';   // 76 px przy pełnej tarczy
 }

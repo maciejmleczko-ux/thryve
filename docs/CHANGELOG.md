@@ -2,7 +2,7 @@
 
 Pełna historia aplikacji od pierwszego commita (2026-08-21) do teraz: każda wersja, data, co się zmieniło i który commit to zrobił. Służy do szybkiego odnalezienia, **kiedy i dlaczego** coś się zmieniło, oraz do cofnięcia zmiany, jeśli coś się zepsuje.
 
-- **Aktualna wersja:** 4.117.0 (2026-12-02)
+- **Aktualna wersja:** 4.117.1 (2026-12-02)
 - **Liczba wersji:** 275 · **commitów:** 650
 - Wpisy są ułożone od najnowszego. Nowy wpis dopisuje się na górze sekcji „Dziennik wersji” przy każdym bumpie `APP_VERSION`.
 
@@ -118,6 +118,13 @@ Stan na 4.44.0.
 Każdy wpis: numer wersji, typ (MAJOR/MINOR/PATCH), daty, opis dla użytkownika (jeśli wersja go ma), lista commitów od najnowszego. Pełne uzasadnienie zmian jest w opisie commita (`git show <hash>`).
 
 <!-- NOWE WPISY DOPISUJ PONIŻEJ TEJ LINII (najnowszy na górze) -->
+
+### 4.117.1 · PATCH · 2026-12-02
+
+**Commity (2):**
+
+- `65e210d` 2026-12-02 — Build 98 (4.117.0)
+- (ten commit) 2026-12-02 — ekran przerwy: zegar zawsze na środku odstępu między informacją o serii a przyciskiem „Zakończ przerwę”, bez wpisu Co nowego
 
 ### 4.117.0 · MINOR · 2026-12-02
 
