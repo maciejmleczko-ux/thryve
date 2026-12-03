@@ -2,8 +2,8 @@
 
 Pełna historia aplikacji od pierwszego commita (2026-08-21) do teraz: każda wersja, data, co się zmieniło i który commit to zrobił. Służy do szybkiego odnalezienia, **kiedy i dlaczego** coś się zmieniło, oraz do cofnięcia zmiany, jeśli coś się zepsuje.
 
-- **Aktualna wersja:** 4.117.5 (2026-12-03)
-- **Liczba wersji:** 277 · **commitów:** 652
+- **Aktualna wersja:** 4.118.0 (2026-12-03)
+- **Liczba wersji:** 278 · **commitów:** 653
 - Wpisy są ułożone od najnowszego. Nowy wpis dopisuje się na górze sekcji „Dziennik wersji” przy każdym bumpie `APP_VERSION`.
 
 ## Spis treści
@@ -118,6 +118,16 @@ Stan na 4.44.0.
 Każdy wpis: numer wersji, typ (MAJOR/MINOR/PATCH), daty, opis dla użytkownika (jeśli wersja go ma), lista commitów od najnowszego. Pełne uzasadnienie zmian jest w opisie commita (`git show <hash>`).
 
 <!-- NOWE WPISY DOPISUJ PONIŻEJ TEJ LINII (najnowszy na górze) -->
+
+### 4.118.0 · MINOR · 2026-12-03
+
+**Dla użytkownika (wpis „Co nowego”):**
+
+> Dodano: Zapisuj wspięcia na palce na suwnicy jako osobne ćwiczenie „Leg Press Calf Raise” z własną historią i rekordami.
+
+**Commity (1):**
+
+- (ten commit) 2026-12-03 — nowe ćwiczenie „Leg Press Calf Raise” (Łydki, maszyny, 3×12–20, ikona `leg_press`): `GYM_PLAN_EXTRA_V2`, `EXERCISE_META`, opisy PL/EN, `EX_SEARCH_PL` + `scripts/exercise-names-pl.json`, alias importu „calf press on leg press” przeniesiony z „Calf Raise”
 
 ### 4.117.5 · PATCH · 2026-12-03
 
