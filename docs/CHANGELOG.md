@@ -2,8 +2,8 @@
 
 Pełna historia aplikacji od pierwszego commita (2026-08-21) do teraz: każda wersja, data, co się zmieniło i który commit to zrobił. Służy do szybkiego odnalezienia, **kiedy i dlaczego** coś się zmieniło, oraz do cofnięcia zmiany, jeśli coś się zepsuje.
 
-- **Aktualna wersja:** 4.117.3 (2026-12-02)
-- **Liczba wersji:** 275 · **commitów:** 650
+- **Aktualna wersja:** 4.117.4 (2026-12-03)
+- **Liczba wersji:** 276 · **commitów:** 651
 - Wpisy są ułożone od najnowszego. Nowy wpis dopisuje się na górze sekcji „Dziennik wersji” przy każdym bumpie `APP_VERSION`.
 
 ## Spis treści
@@ -118,6 +118,12 @@ Stan na 4.44.0.
 Każdy wpis: numer wersji, typ (MAJOR/MINOR/PATCH), daty, opis dla użytkownika (jeśli wersja go ma), lista commitów od najnowszego. Pełne uzasadnienie zmian jest w opisie commita (`git show <hash>`).
 
 <!-- NOWE WPISY DOPISUJ PONIŻEJ TEJ LINII (najnowszy na górze) -->
+
+### 4.117.4 · PATCH · 2026-12-03
+
+**Commity (1):**
+
+- (ten commit) 2026-12-03 — ćwiczenia z masą ciała: dodatkowy ciężar do 250 kg (550 lb) zamiast 150 kg (330 lb), na prośbę użytkownika; wspomaganie zostaje do 60 kg (130 lb), bez wpisu Co nowego
 
 ### 4.117.3 · PATCH · 2026-12-02
 
