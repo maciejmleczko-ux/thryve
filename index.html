@@ -405,7 +405,6 @@ html.gymfin-open .bottom-nav{z-index:9600;}   /* the real nav stays on top of th
 .gymfin-record-sub{margin:0;line-height:1.15;font-size:var(--m-fs-xs);font-weight:400;color:rgba(52,57,65,.6);}
 
 /* summary tiles: 6-col grid, JS sets the column spans so a missing tile never leaves a hole */
-.gymfin-bwnote{margin:0;text-align:center;font-size:var(--m-fs-2xs);line-height:1.4;color:var(--m-ink);opacity:.6;}
 .gymfin-stats{width:100%;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:var(--m-gap-card);}
 .gymfin-stat{grid-column:span 2;min-width:0;box-sizing:border-box;border:0;border-radius:var(--m-r-sm);padding:12px;display:flex;flex-direction:column;justify-content:space-between;gap:20px;text-align:left;font-family:inherit;color:var(--m-white);transition:transform var(--m-dur-press-out) var(--m-ease);}
 .gymfin-stat--wide{grid-column:span 3;min-height:78px;gap:8px;}   /* Figma: 78px with space-between; min-height + 8px gap so the 11px caption (Figma 8px) never squeezes the label */
@@ -428,6 +427,8 @@ html.gymfin-open .bottom-nav{z-index:9600;}   /* the real nav stays on top of th
 .gymfin-stat--vs .gymfin-stat-v{align-items:center;gap:8px;}
 .gymfin-stat--vs .ph, .gymfin-stat--vs .ph svg{width:24px;height:24px;display:block;}
 .gymfin-stat-cap{margin:2px 0 0;font-size:var(--m-fs-2xs);font-weight:400;line-height:1;letter-spacing:-.02em;white-space:nowrap;color:rgba(255,255,255,.8);}
+.gymfin-stat--volume.has-bw{min-height:104px;}
+.gymfin-stat-bw{margin-top:8px;line-height:1.2;white-space:normal;}
 
 /* actions: share (glass circle) + ZAKOŃCZ, sitting above the real bottom nav (nav = 20px + 62px, then 30px) */
 .gymfin-actions{position:absolute;left:20px;right:20px;bottom:calc(20px + 62px + 30px);display:flex;gap:8px;align-items:center;max-width:400px;margin:0 auto;}
@@ -4395,14 +4396,13 @@ document.addEventListener('gesturechange', function(e){ e.preventDefault(); });
         <button type="button" class="gymfin-stat gymfin-stat--time" onclick="gymFinEditTime()"><svg class="gymfin-stat-edit" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4Z"/><path d="M13.5 6.5l4 4"/></svg><p class="gymfin-stat-k" data-i18n="gymFinTime">Czas</p><p class="gymfin-stat-v" id="gymFinTimeV">—</p></button>
         <div class="gymfin-stat gymfin-stat--sky"><p class="gymfin-stat-k" data-i18n="gymFinExercises">Ćwiczenia</p><p class="gymfin-stat-v" id="gymFinExV">0</p></div>
         <button type="button" class="gymfin-stat gymfin-stat--kcal" id="gymFinKcal" hidden onclick="gymFinEditKcal()"><svg class="gymfin-stat-edit" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4Z"/><path d="M13.5 6.5l4 4"/></svg><p class="gymfin-stat-k" id="gymFinKcalK" data-i18n="gymFinKcal">Kalorie</p><p class="gymfin-stat-v" id="gymFinKcalV">—</p></button>
-        <div class="gymfin-stat gymfin-stat--volume gymfin-stat--wide"><p class="gymfin-stat-k" data-i18n="gymFinVolume">Objętość</p><p class="gymfin-stat-v" id="gymFinVolV">0</p></div>
+        <div class="gymfin-stat gymfin-stat--volume gymfin-stat--wide"><p class="gymfin-stat-k" data-i18n="gymFinVolume">Objętość</p><div><p class="gymfin-stat-v" id="gymFinVolV">0</p><p class="gymfin-stat-cap gymfin-stat-bw" id="gymFinVolBw" hidden></p></div></div>
         <div class="gymfin-stat gymfin-stat--vs gymfin-stat--wide" id="gymFinVs" hidden>
           <p class="gymfin-stat-k" data-i18n="gymFinVs">Vs poprzedni</p>
           <div><p class="gymfin-stat-v"><span class="ph" id="gymFinVsArrow"></span><span id="gymFinVsV">+0%</span></p><p class="gymfin-stat-cap" data-i18n="gymFinVsCap">względem ostatniego treningu</p></div>
         </div>
       </div>
 
-      <p class="gymfin-bwnote" id="gymFinBwNote" hidden></p>
 
       <div class="gymfin-timed" id="gymFinTimed" hidden><p class="gymfin-timed-k" data-i18n="gymFinTimedBlock">Na czas</p><div id="gymFinTimedList"></div></div>
    </div>
@@ -6359,7 +6359,7 @@ const T_EN = {
   suggestDownBwLoad: (n, k) => `Last time you missed ${n} reps in ${k} sets. Reduce the extra weight or rest longer.`,
   suggestDownBwAssist: (n, k) => `Last time you missed ${n} reps in ${k} sets. Add assistance or rest longer.`,
   suggestHoldBwLoad: (cur, n) => `Stay at ${cur} and try to reach ${n} reps in every set.`,
-  bwNote: txt => `Calculated with body weight ${txt}`,
+  bwNote: txt => `incl. ${txt} of body weight`,
   loadLabelExtra: 'Extra weight', loadLabelAssist: 'Assistance', loadLabelBw: 'Bodyweight', loadEndAssist: 'Assist', loadEndExtra: 'Weight', loadA11y: 'Extra weight or assistance',
   timeLabel: 'Time', timeLabelSide: 'Time per side', perSideShort: '/side',
   tmStart: 'Start', tmPause: 'Pause', tmResume: 'Resume', tmEnd: 'Finish', tmSkip: 'Skip', tmResetA11y: 'Discard and start over', tmDiscarded: 'Attempt discarded',
@@ -8504,14 +8504,19 @@ function workoutVolumeKg(w, bodyKg){
   (w.exercises || []).forEach(e=> exSetsView(e).forEach(x=>{ v += setVolumeKg(e.name, x, bodyKg); }));
   return v;
 }
-// czy objętość treningu jest liczona z masą ciała (jest ćwiczenie z masą własną i znamy wagę): do linijki pod kaflami
+// ile objętości treningu pochodzi z samej masy ciała (bez dodatkowego ciężaru; wspomaganie ją zmniejsza): podpis w kaflu „Objętość"
 function workoutBwNote(w){
   const kg = currentWeightKg();
   if(!kg) return null;
-  const uses = (w.exercises || []).some(e=> bwFactorFor(e.name) != null && exSetsView(e).some(x=> !(+x.weight > 0) && x.reps > 0));
-  if(!uses) return null;
-  const txt = `${fmtW1(kg)} ${wUnit()}`;
-  return t('bwNote', `Liczone z masą ciała ${txt}`, txt);
+  let part = 0;
+  (w.exercises || []).forEach(e=>{
+    const f = bwFactorFor(e.name); if(f == null) return;
+    exSetsView(e).forEach(x=>{ if(!(+x.weight > 0) && x.reps > 0) part += x.reps * Math.max(0, kg * f + Math.min(0, +x.extraKg || 0)); });
+  });
+  const disp = Math.round(kgToDisp(part));
+  if(!(disp > 0)) return null;
+  const txt = `${formatDashNum(disp, 0)}\u00a0${wUnit()}`;
+  return t('bwNote', `w\u00a0tym ${txt} z\u00a0masy ciała`, txt);
 }
 // „Vs poprzedni": trening wyłącznie z masą własną porównuje objętość (z masą ciała i dodatkiem), a gdy brak wagi (objętość 0) same powtórzenia
 function vsPrevMetric(isBw, cur, prev){
@@ -10808,7 +10813,7 @@ function weightTrend(days){
    PATCH — drobne poprawki, zauważone błędy — NIE dostają wpisu w CHANGELOG,
            popup "co nowego" nie pokazuje się dla wersji bez wpisu (patrz init).
    Dopisz nowy wpis na górze CHANGELOG tylko przy bumpie MAJOR lub MINOR. */
-const APP_VERSION = "4.118.2";
+const APP_VERSION = "4.118.3";
 const LS_LAST_SEEN_VERSION = "fitlog_last_seen_version_v1";
 const CHANGELOG = {
   "4.118.0": {
@@ -16965,7 +16970,8 @@ function showGymFinishV2(summary, onDone){
   // masa ciała session (see workoutIsBodyweightOnly): the "Objętość" tile
   // is always 0 kg when nothing was ever weighed, so it becomes a reps
   // count instead — same swap as the Stats per-exercise record.
-  const volLabelEl = volEl.previousElementSibling;
+  const volTileEl = volEl.closest('.gymfin-stat');
+  const volLabelEl = volTileEl.querySelector('.gymfin-stat-k');
   if(volLabelEl) volLabelEl.textContent = summary.timedOnly ? t('gymFinTotalTime','Łączny czas') : summary.isBodyweight ? t('gymFinReps','Powtórzenia') : t('gymFinVolume','Objętość');
   // "Na czas" block: only when the workout has timed exercises (plank, wall sit, stretching, cardio); a pure strength workout looks as before
   const timedEl = document.getElementById('gymFinTimed');
@@ -16997,8 +17003,10 @@ function showGymFinishV2(summary, onDone){
     recEl.hidden = true;
   }
 
-  const bwNoteEl = document.getElementById('gymFinBwNote');
-  if(bwNoteEl){ bwNoteEl.textContent = summary.bwNote || ''; bwNoteEl.hidden = !summary.bwNote; }
+  const bwNoteEl = document.getElementById('gymFinVolBw');
+  const bwNote = summary.timedOnly || summary.isBodyweight ? '' : (summary.bwNote || '');
+  bwNoteEl.textContent = bwNote; bwNoteEl.hidden = !bwNote;
+  volTileEl.classList.toggle('has-bw', !!bwNote);
 
   // "Vs poprzedni": volume (reps for masa ciała) against the previous workout
   const vsEl = document.getElementById('gymFinVs');
@@ -23646,6 +23654,7 @@ function histOpenHtmlV2(w){
   const span1 = 6 / (kcal != null ? 3 : 2), span2 = 6 / (vsPrev != null ? 2 : 1);
   const recLen = rec ? String(rec.value).length : 0;
   const up = vsPrev != null && vsPrev >= 0;
+  const bwNote = timed || isBw ? null : workoutBwNote(w);
   return `
     <div class="profil-header plansv2-top histv2-open-top">
       <button type="button" class="profil-back m-press" onclick="closeHistWorkoutV2()" aria-label="${t('navBack', 'Wstecz')}"><span class="ph" data-ph="caret-left"></span></button>
@@ -23674,13 +23683,12 @@ function histOpenHtmlV2(w){
         <button type="button" class="gymfin-stat gymfin-stat--time" style="grid-column:span ${span1}" onclick="openWorkoutTime('${escHtml(w.id)}')"><svg class="gymfin-stat-edit" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4Z"/><path d="M13.5 6.5l4 4"/></svg><p class="gymfin-stat-k">${t('gymFinTime', 'Czas')}</p><p class="gymfin-stat-v">${w.durationMin ? w.durationMin + '<small>min</small>' : '—'}</p></button>
         <div class="gymfin-stat gymfin-stat--sky" style="grid-column:span ${span1}"><p class="gymfin-stat-k">${t('gymFinExercises', 'Ćwiczenia')}</p><p class="gymfin-stat-v">${doneCount}</p></div>
         ${kcal != null ? `<button type="button" class="gymfin-stat gymfin-stat--kcal" style="grid-column:span ${span1}" onclick="openEditKcal('${escHtml(w.id)}')"><svg class="gymfin-stat-edit" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4Z"/><path d="M13.5 6.5l4 4"/></svg><p class="gymfin-stat-k">${t('gymFinKcal', 'Kalorie')}</p><p class="gymfin-stat-v">${kcal}<small>kcal</small></p></button>` : ''}
-        <div class="gymfin-stat gymfin-stat--volume gymfin-stat--wide" style="grid-column:span ${span2}"><p class="gymfin-stat-k">${volLabel}</p><p class="gymfin-stat-v">${volVal}</p></div>
+        <div class="gymfin-stat gymfin-stat--volume gymfin-stat--wide${bwNote ? ' has-bw' : ''}" style="grid-column:span ${span2}"><p class="gymfin-stat-k">${volLabel}</p><div><p class="gymfin-stat-v">${volVal}</p>${bwNote ? `<p class="gymfin-stat-cap gymfin-stat-bw">${escHtml(bwNote)}</p>` : ''}</div></div>
         ${vsPrev != null ? `<div class="gymfin-stat gymfin-stat--vs gymfin-stat--wide" style="grid-column:span 3">
           <p class="gymfin-stat-k">${t('gymFinVs', 'Vs poprzedni')}</p>
           <div><p class="gymfin-stat-v"><span class="ph" style="${up ? '' : 'transform:rotate(90deg)'}">${PH['arrow-up-right']}</span><span>${up ? '+' : '−'}${Math.abs(vsPrev)}%</span></p><p class="gymfin-stat-cap">${t('gymFinVsCap', 'względem ostatniego treningu')}</p></div>
         </div>` : ''}
       </div>
-      ${workoutBwNote(w) ? `<p class="gymfin-bwnote">${escHtml(workoutBwNote(w))}</p>` : ''}
       <button type="button" class="m2-btn m-press histv2-open-repeat" onclick="histRepeatV2('${escHtml(w.id)}')">${histRepeatIcoV2()}<span>${t('histRepeat', 'Powtórz trening')}</span></button>
       <p class="histv2-open-label">${t('gymFinExercises', 'Ćwiczenia')}</p>
       <div class="histv2-open-ex">
