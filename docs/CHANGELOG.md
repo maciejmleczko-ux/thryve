@@ -2,8 +2,8 @@
 
 Pełna historia aplikacji od pierwszego commita (2026-08-21) do teraz: każda wersja, data, co się zmieniło i który commit to zrobił. Służy do szybkiego odnalezienia, **kiedy i dlaczego** coś się zmieniło, oraz do cofnięcia zmiany, jeśli coś się zepsuje.
 
-- **Aktualna wersja:** 4.119.0 (2026-12-08)
-- **Liczba wersji:** 281 · **commitów:** 656
+- **Aktualna wersja:** 4.119.1 (2026-12-08)
+- **Liczba wersji:** 282 · **commitów:** 657
 - Wpisy są ułożone od najnowszego. Nowy wpis dopisuje się na górze sekcji „Dziennik wersji” przy każdym bumpie `APP_VERSION`.
 
 ## Spis treści
@@ -119,6 +119,14 @@ Każdy wpis: numer wersji, typ (MAJOR/MINOR/PATCH), daty, opis dla użytkownika 
 
 <!-- NOWE WPISY DOPISUJ PONIŻEJ TEJ LINII (najnowszy na górze) -->
 
+### 4.119.1 · PATCH · 2026-12-08
+
+**Zakres techniczny:** jedno nazewnictwo planów (PL i EN). „Wybrany plan” = plan z gwiazdką, własny albo Mekkio (wcześniej „Twój plan” i „Aktywny plan”); „Moje plany” = plany użytkownika; „Plan na dziś” = zmiana na jeden dzień (także tytuł okna z Pulpitu). Trening w toku na Pulpicie: „Plan na dziś” przy zmianie na dziś, „Trening w toku” bez planu (nowy klucz `dashInProgress`). Bez wpisu „Co nowego”.
+
+**Commity (1):**
+
+- (ten commit) 2026-12-08 — spójne nazwy: Wybrany plan, Moje plany, Plan na dziś
+
 ### 4.119.0 · MINOR · 2026-12-08
 
 **Dla użytkownika (wpis „Co nowego”):**
@@ -129,7 +137,7 @@ Każdy wpis: numer wersji, typ (MAJOR/MINOR/PATCH), daty, opis dla użytkownika 
 
 **Commity (1):**
 
-- (ten commit) 2026-12-08 — przełącznik „Plany Mekkio” w Ustawieniach, wpis Co nowego
+- `4c266a7` 2026-12-08 — przełącznik „Plany Mekkio” w Ustawieniach, wpis Co nowego
 
 ### 4.118.3 · PATCH · 2026-12-04
 
