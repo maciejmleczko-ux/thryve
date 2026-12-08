@@ -2,8 +2,8 @@
 
 Pełna historia aplikacji od pierwszego commita (2026-08-21) do teraz: każda wersja, data, co się zmieniło i który commit to zrobił. Służy do szybkiego odnalezienia, **kiedy i dlaczego** coś się zmieniło, oraz do cofnięcia zmiany, jeśli coś się zepsuje.
 
-- **Aktualna wersja:** 4.119.1 (2026-12-08)
-- **Liczba wersji:** 282 · **commitów:** 657
+- **Aktualna wersja:** 4.120.0 (2026-12-09)
+- **Liczba wersji:** 283 · **commitów:** 658
 - Wpisy są ułożone od najnowszego. Nowy wpis dopisuje się na górze sekcji „Dziennik wersji” przy każdym bumpie `APP_VERSION`.
 
 ## Spis treści
@@ -84,7 +84,7 @@ Stan na 4.44.0.
 | Hosting (główny) | Cloudflare Workers (static assets): **app.mekkio.app** | od 2026-09-28; repo `mekkio`, build `sh scripts/build-web.sh` → `dist/` (tylko pliki apki), `wrangler.jsonc` |
 | Hosting (lustro) | GitHub Pages: `maciejmleczko-ux.github.io/thryve/` | stare ikony na pulpicie; jeden `git push` idzie do obu repo (`origin` ma dwa push URL). Inny adres = osobny localStorage |
 
-**Dane lokalne (localStorage, prefiks `fitlog_`, sufiks `_v1`):** `workouts`, `runs`, `training_plans`, `starred_plan`, `deleted_builtin_plans`, `custom_exercises`, `exercise_notes`, `gym_live_timer`, `exercise_order`, `weight_log`, `body_data`, `avatar`, `kcal_factor`, `profile_name`, `gym_session_draft`, `gym_session_timing`, `gym_today_swaps`, `onboard_seen`, `install_prompt_dismissed`, `last_seen_version`, `load_nudge` (4.112.2), `mekkio_show_plans_v1` (4.119.0, bez prefiksu `fitlog_`; `0` = plany Mekkio ukryte, tylko lokalnie), `workout_reminder` (4.47.8), `health` (4.47.14, Apple Zdrowie: enabled/lastSync), `update_snooze` (4.47.21, `{build, until}`). Wpisy wagi ze Zdrowia mają `src:"health"` (4.47.16). Pola treningu tylko lokalne: `startedAt`, `endedAt`, `kcalWatch`, `kcalWatchSrc`.
+**Dane lokalne (localStorage, prefiks `fitlog_`, sufiks `_v1`):** `workouts`, `runs`, `training_plans`, `starred_plan`, `deleted_builtin_plans`, `custom_exercises`, `exercise_notes`, `gym_live_timer`, `exercise_order`, `weight_log`, `body_data`, `avatar`, `kcal_factor`, `profile_name`, `gym_session_draft`, `gym_session_timing`, `gym_today_swaps`, `onboard_seen`, `install_prompt_dismissed`, `last_seen_version`, `load_nudge` (4.112.2), `mekkio_show_plans_v1`, `mekkio_gym_deck_v1`, `mekkio_gym_deck_move_v1` (4.119.0, bez prefiksu `fitlog_`; `0` = plany Mekkio ukryte, tylko lokalnie), `workout_reminder` (4.47.8), `health` (4.47.14, Apple Zdrowie: enabled/lastSync), `update_snooze` (4.47.21, `{build, until}`). Wpisy wagi ze Zdrowia mają `src:"health"` (4.47.16). Pola treningu tylko lokalne: `startedAt`, `endedAt`, `kcalWatch`, `kcalWatchSrc`.
 
 **Chmura (Supabase, od 4.35.0):** tabele `profiles` (plus kolumny JSON: `weight_log`, `body_data`, `ai_preferences`, `custom_exercises`, `exercise_notes`; tekst: `avatar`), `plans` (od 4.47.19 z kolumną `periodized`), `workouts`, `ai_usage`, `apple_tokens` (refresh token z Sign in with Apple, tylko `service_role`, klient nigdy nie czyta — do unieważnienia przy usuwaniu konta). RLS włączone na wszystkich. Logowanie: e-mail + hasło, Google, Apple (natywnie w apce iOS od 4.47.2). Tryb gościa działa bez konta. Nie synchronizują się: biegi (`runs`, tylko odczyt, nowych nie da się dodać) i lista usuniętych wbudowanych planów. Ulubione ćwiczenia usunięte w 4.44.1.
 
@@ -119,13 +119,25 @@ Każdy wpis: numer wersji, typ (MAJOR/MINOR/PATCH), daty, opis dla użytkownika 
 
 <!-- NOWE WPISY DOPISUJ PONIŻEJ TEJ LINII (najnowszy na górze) -->
 
+### 4.120.0 · MINOR · 2026-12-09
+
+**Dla użytkownika (wpis „Co nowego”):**
+
+> **Nowy ekran Trening.** Dodano: Wybierz trening z dużych kart, gdy na dziś nie masz nic w planie: widzisz czas, liczbę ćwiczeń i objętość albo serie, a START od razu zaczyna trening. Stuknij w kwiatek na karcie i sprawdź ćwiczenia: każdy płatek to jedno ćwiczenie z seriami, powtórzeniami i celem na dziś. Wróć do poprzedniego wyglądu, jeśli wolisz listę: w Ustawieniach, w sekcji Wygląd, wyłącz „Nowy ekran Trening”. Tam też zmienisz sposób przesuwania kart.
+
+**Zakres techniczny:** stan pusty Treningu ma dwa wyglądy do porównania w testach. Nowy to moduł `gymDeck` (CSS `.gd-*`, okno `#gymDeckSheet`), domyślnie włączony; dotychczasowy (`renderGymEmptyV2`) zostaje bez zmian i włącza się w Ustawieniach → Wygląd. Rozgałęzienie w `syncGymEmptyV2()`. Klucze tylko lokalne: `mekkio_gym_deck_v1` (`'0'` = dotychczasowy wygląd) i `mekkio_gym_deck_move_v1` (`'circle'` = karty po okręgu, brak klucza = stos). Cel na dziś i długość płatków z `buildSuggestion()`, START przez `startGymEntryV2()`. Dopisywanie treningu z przeszłości zostaje na dotychczasowym wyglądzie. Plany Mekkio+ się nie pokazują (`visiblePlans()`).
+
+**Commity (1):**
+
+- (ten commit) 2026-12-09 — nowy wygląd wyboru treningu obok dotychczasowego, przełączniki w Ustawieniach
+
 ### 4.119.1 · PATCH · 2026-12-08
 
 **Zakres techniczny:** jedno nazewnictwo planów (PL i EN). „Wybrany plan” = plan z gwiazdką, własny albo Mekkio (wcześniej „Twój plan” i „Aktywny plan”); „Moje plany” = plany użytkownika; „Plan na dziś” = zmiana na jeden dzień (także tytuł okna z Pulpitu). Trening w toku na Pulpicie: „Plan na dziś” przy zmianie na dziś, „Trening w toku” bez planu (nowy klucz `dashInProgress`). Bez wpisu „Co nowego”.
 
 **Commity (1):**
 
-- (ten commit) 2026-12-08 — spójne nazwy: Wybrany plan, Moje plany, Plan na dziś
+- `f616d23` 2026-12-08 — spójne nazwy: Wybrany plan, Moje plany, Plan na dziś
 
 ### 4.119.0 · MINOR · 2026-12-08
 

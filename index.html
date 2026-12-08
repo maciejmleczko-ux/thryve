@@ -4163,6 +4163,107 @@ button.stv2-bt{cursor:pointer;}
 .gymv2-tile-swap svg{width:16px;height:16px;}   /* strzałki 16 px: figura w polu 14×14 ma ok. 10 px, przy 14 px były mało wyraźne */
 /* ---- Cyfry (2026-12-02): jedna jedynka w całej aplikacji, bez podstawki. Cyfry o stałej szerokości (tabular-nums) dają jedynce nóżkę w Interze i w foncie systemowym, więc są wyłączone wszędzie; ta reguła pilnuje, żeby nowy kod ich nie włączył. ---- */
 html *,html *::before,html *::after{font-variant-numeric:normal !important;}
+/* ============================================================
+   Trening bez planu na dziś, nowy wygląd (4.120.0): karta treningu z kwiatkiem i zegarem zamiast rzędów kafli.
+   Karty przekłada się palcem (stos: góra/dół, okrąg: lewo/prawo), w drugiej osi zmienia się grupę Twoje / Mekkio.
+   Dotychczasowy wygląd (.gymv2-empty, #gymV2PlanTile) zostaje; wybór w Ustawieniach → Wygląd. Logika: gymDeck (JS).
+   Ekran stały, bez przewijania: wymiary z --gd-* liczy gymDeck.layout() do wysokości telefonu.
+   ============================================================ */
+html.gymdeck-lock, html.gymdeck-lock body{overflow:hidden;height:100dvh;touch-action:none;overscroll-behavior:none;}
+#view-gym-v2.is-deck{min-height:100dvh;}
+#view-gym-v2.is-deck .gymv2-panel{display:none;}
+.gd{position:fixed;top:0;bottom:0;left:50%;width:100%;max-width:440px;margin-left:calc(-1 * min(50%,220px));overflow:hidden;color:var(--m-ink);-webkit-user-select:none;user-select:none;}
+.gd[hidden]{display:none;}
+.gd-top{position:absolute;z-index:4;left:10px;right:10px;top:max(14px, calc(var(--top-inset) - 8px));height:40px;display:flex;align-items:center;justify-content:flex-end;}
+.gd-seg{position:absolute;z-index:4;left:20px;right:20px;top:calc(max(14px, calc(var(--top-inset) - 8px)) + 54px);}
+.gd-seg[hidden]{display:none;}
+.gd-seg .stv2-seg-b[data-g="mekkio"][aria-pressed="true"]{background:var(--m-plan-mid);}
+.gd-stage{position:absolute;inset:0;touch-action:none;cursor:grab;}
+.gd-row{position:absolute;inset:0;will-change:transform;}
+.gd-card{position:absolute;left:30px;right:30px;top:var(--gd-ct);height:var(--gd-ch);border-radius:34px;overflow:hidden;background:var(--g);color:var(--f);will-change:transform;-webkit-backface-visibility:hidden;backface-visibility:hidden;}
+.gd-card.is-glass{-webkit-backdrop-filter:var(--m-glass-blur);backdrop-filter:var(--m-glass-blur);box-shadow:var(--m-glass-edge);}
+.gd-in{position:absolute;inset:0;box-sizing:border-box;padding:24px;display:flex;flex-direction:column;transform-origin:50% 40%;}
+.gd-shade{position:absolute;inset:0;background:var(--m-cat-strength-m);opacity:0;pointer-events:none;}
+.gd-name{margin:0 0 0 -2px;flex:none;font-size:var(--m-fs-2xl);line-height:1.1;font-weight:200;letter-spacing:.04em;text-transform:uppercase;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere;}
+.gd-bd{flex:1;min-height:0;display:flex;flex-direction:column;}
+.gd-tags{flex:none;display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0;}
+.gd-tag{display:inline-flex;align-items:center;gap:6px;height:24px;max-width:100%;box-sizing:border-box;padding:0 11px;border-radius:var(--m-r-pill);font-size:var(--m-fs-2xs);font-weight:500;letter-spacing:.04em;text-transform:uppercase;white-space:nowrap;}
+.gd-tag span{min-width:0;overflow:hidden;text-overflow:ellipsis;}
+.gd-tag svg{width:14px;height:14px;flex:none;display:block;}
+.gd-tag--sel{background:var(--m-white);color:var(--m-orange);}
+.gd-tag--plan{background:var(--m-orange);color:var(--m-white);}
+.gd-tag--date{background:#ffe9e3;color:var(--m-orange-ink);}
+.gd-hint{margin:10px 0 0;font-size:var(--m-fs-base);line-height:1.4;}
+.gd-box{position:relative;flex:none;display:flex;align-items:center;justify-content:space-between;margin:auto 0 var(--gd-gap,24px);}
+.gd-list{flex:none;width:86px;display:flex;flex-direction:column;position:relative;z-index:1;}
+.gd-li{display:flex;flex-direction:column;align-items:flex-start;margin:0;padding:var(--gd-pad,13px) 0;border:0;background:none;color:inherit;font:inherit;text-align:left;}
+.gd-li:first-child{padding-top:0;}.gd-li:last-child{padding-bottom:0;}
+.gd-li + .gd-li{border-top:1px solid var(--l);}
+.gd-li i{font-style:normal;font-size:var(--m-fs-2xs);line-height:14px;font-weight:500;letter-spacing:.1em;text-transform:uppercase;white-space:nowrap;}
+.gd-li-v{display:flex;align-items:baseline;margin-top:3px;white-space:nowrap;}
+.gd-li b{margin-left:-1px;font-size:var(--m-fs-num);line-height:29px;font-weight:200;letter-spacing:-.0385em;}
+.gd-li small{margin-left:4px;font-size:var(--m-fs-xs);font-weight:400;}
+.gd-li em{margin:5px 0 0 -1px;padding:0 9px;border-radius:var(--m-r-pill);background:var(--n);color:var(--m-ink);font-style:normal;font-size:var(--m-fs-2xs);line-height:20px;font-weight:600;white-space:nowrap;}
+.gd-dial{position:relative;flex:none;width:var(--gd-dial,170px);height:var(--gd-dial,170px);}
+.gd-dial:only-child{margin:0 auto;}
+.gd-dial svg{display:block;width:100%;height:100%;overflow:visible;transition:transform var(--m-dur-press-out) var(--m-ease);}
+.gd-dial path{fill:none;stroke-width:2.5;stroke-linecap:round;}
+.gd-dial .p0,.gd-dial .p1,.gd-dial .p2{stroke:none;}
+.gd-fl{position:absolute;inset:0;padding:0;border:0;border-radius:50%;background:none;cursor:pointer;}
+.gd-box.is-down .gd-dial svg{transform:scale(.97);transition-duration:var(--m-dur-press-in);}
+.gd-go{position:relative;flex:none;width:100%;height:59px;padding:0;border:0;border-radius:var(--m-r-pill);background:var(--p);color:var(--q);font-family:inherit;font-size:var(--m-fs-base);font-weight:500;letter-spacing:.12em;text-transform:uppercase;cursor:pointer;transition:transform var(--m-dur-press-out) var(--m-ease);}
+.gd-go.is-down{transform:scale(.97);transition-duration:var(--m-dur-press-in);}
+.gd-go u{position:absolute;right:6px;top:6px;bottom:6px;aspect-ratio:1;border-radius:50%;background:var(--q);color:var(--p);display:flex;align-items:center;justify-content:center;text-decoration:none;}
+.gd-go svg,.gd-ar svg{width:18px;height:18px;display:block;flex:none;}
+.gd-fl:focus-visible,.gd-go:focus-visible,.gd-ar:focus-visible{outline:2px solid currentColor;outline-offset:2px;}
+.gd-dots{position:absolute;left:0;right:0;top:calc(var(--gd-ct) + var(--gd-ch) + 13px);height:7px;display:flex;justify-content:center;gap:5px;pointer-events:none;}
+.gd-dots i{width:7px;height:7px;border-radius:50%;background:var(--c);}
+.gd-ar{position:absolute;z-index:3;top:calc(var(--gd-ct) + var(--gd-ch) / 2 - 22px);width:30px;height:44px;padding:0;border:0;background:none;color:var(--m-ink);display:flex;align-items:center;justify-content:center;cursor:pointer;}
+.gd-ar[hidden]{display:none;}
+.gd-ar--p{left:0;}.gd-ar--n{right:0;}.gd-ar--n svg{transform:scaleX(-1);}
+.gd-alt{position:absolute;z-index:3;left:20px;right:20px;bottom:var(--gd-alt,98px);height:55px;padding:0 30px;border:0;border-radius:var(--m-r-pill);background:rgba(255,255,255,.9);-webkit-backdrop-filter:var(--m-glass-blur);backdrop-filter:var(--m-glass-blur);box-shadow:0 0 0 .5px var(--m-orange-tint),0 6px 24px rgba(52,57,65,.12);color:var(--m-orange);font-family:inherit;font-size:var(--m-fs-base);font-weight:500;letter-spacing:.12em;text-transform:uppercase;cursor:pointer;}
+/* niskie telefony (iPhone SE): mniejsza nazwa, ciaśniejszy środek */
+.gd.is-small .gd-in{padding:18px 20px;}
+.gd.is-small .gd-name{font-size:var(--m-fs-xl);}
+.gd.is-small .gd-tags{margin-top:8px;flex-wrap:nowrap;}
+.gd.is-small .gd-tag{flex:0 1 auto;min-width:0;}.gd.is-small .gd-tag--date{flex:none;}
+.gd.is-small .gd-go{height:50px;}
+.gd.is-small .gd-li b{font-size:var(--m-fs-xl);line-height:26px;}.gd.is-small .gd-li-v{margin-top:1px;}.gd.is-small .gd-li em{margin-top:2px;}
+
+/* Okno ćwiczenia: ten sam kwiatek w powiększeniu, kolor ma tylko wybrany płatek. ✕ po lewej bez koła (reguła ikon w nagłówkach). */
+#gymDeckSheet{z-index:9600;}
+.gds-head{position:relative;flex:none;display:flex;align-items:center;justify-content:center;width:100%;min-height:40px;margin-top:22px;}
+.gds-head h1{margin:0;padding:0 40px;font-size:var(--m-fs-xs);line-height:1.2;font-weight:600;letter-spacing:.0833em;text-transform:uppercase;text-align:center;color:var(--m-ink);}
+.gds-x{position:absolute;left:-10px;top:-2px;width:44px;height:44px;padding:0;border:0;background:none;color:var(--m-ink);display:flex;align-items:center;justify-content:center;cursor:pointer;}
+.gds-x svg{width:22px;height:22px;display:block;}
+.gds-fl{display:block;flex:none;align-self:center;width:264px;height:264px;margin-top:12px;overflow:visible;touch-action:none;cursor:pointer;}
+.gds-fl g{transition:transform var(--m-dur-fade) var(--m-ease);}
+.gds-fl path{fill:var(--m-ink);fill-opacity:.05;transition:fill var(--m-dur-quick) ease,fill-opacity var(--m-dur-quick) ease;}
+.gds-fl .pf{fill-opacity:.13;}
+.gds-fl g.on path{fill:var(--pc);fill-opacity:.14;}
+.gds-fl g.on{transform:translate(var(--dx),var(--dy));}
+.gds-fl g.on .pf{fill-opacity:1;}
+.gds-lg{flex:none;width:100%;margin:10px 0 0;font-size:var(--m-fs-sm);line-height:18px;text-align:center;color:var(--m-ink);}
+.gds-lg span{display:inline-flex;align-items:center;gap:6px;margin:0 8px;}
+.gds-lg i{width:8px;height:8px;border-radius:50%;flex:none;}
+.gds-inf{flex:none;width:100%;display:flex;flex-direction:column;justify-content:flex-end;margin-top:26px;padding-bottom:8px;box-sizing:border-box;color:var(--m-ink);}
+.gds-inf h2{margin:0;font-size:var(--m-fs-2xl);line-height:1.1;font-weight:200;letter-spacing:.04em;text-transform:uppercase;overflow-wrap:anywhere;}
+.gds-chs{display:flex;gap:6px;margin-top:14px;}
+.gds-chs > span{display:inline-flex;align-items:center;gap:10px;height:28px;padding:0 12px;border-radius:var(--m-r-pill);color:var(--m-white);font-size:var(--m-fs-2xs);white-space:nowrap;background:var(--m-plan-hard);}
+.gds-chs > span + span{background:var(--m-reps);}
+.gds-chs .ph,.gds-chs .ph svg{width:16px;height:16px;flex:none;display:block;}
+.gds-goal,.gds-say{margin:24px 0 0;}
+.gds-goal i{display:block;font-style:normal;font-size:var(--m-fs-2xs);line-height:14px;font-weight:500;letter-spacing:.1em;text-transform:uppercase;}
+.gds-num{display:flex;align-items:baseline;margin:6px 0 0 -5px;}
+.gds-num b{font-size:100px;line-height:96px;font-weight:200;letter-spacing:-.025em;white-space:nowrap;}
+.gds-num small{margin-left:8px;font-size:var(--m-fs-headline);line-height:1;font-weight:200;}
+.gds-num em{margin-left:auto;padding:0 12px;border-radius:var(--m-r-pill);background:var(--n);color:var(--m-ink);font-style:normal;font-size:var(--m-fs-sm);line-height:28px;font-weight:600;white-space:nowrap;}
+.gds-num.is-long b{font-size:80px;}
+.gds-goal p{margin:8px 0 0;font-size:var(--m-fs-md);line-height:22px;}
+.gds-say{font-size:var(--m-fs-stat);line-height:32px;font-weight:200;letter-spacing:-.025em;min-height:64px;}
+.gds-inf.has-kg .gds-say{min-height:146px;}
+@media (max-height:740px){ .gds-fl{width:200px;height:200px;margin-top:4px;} .gds-inf{margin-top:16px;} .gds-num b{font-size:72px;line-height:72px;} .gds-inf.has-kg .gds-say{min-height:122px;} }
+@media (prefers-reduced-motion:reduce){ .gds-fl g{transition:none;} .gds-fl g.on{transform:none;} }
 </style>
 <script data-goatcounter="https://thryve.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 <!-- Pinned + SRI: a floating @2 would run any future release with access to the session token. To upgrade: bump the version and recompute the hash (openssl dgst -sha384 -binary supabase.js | openssl base64 -A). -->
@@ -4276,6 +4377,27 @@ function setMekkioPlansOn(on){
   const row = document.getElementById('setMekkioPlansRow');
   if(row){ row.setAttribute('aria-checked', mekkioPlansOn ? 'true' : 'false'); row.querySelector('.acct-toggle').classList.toggle('on', mekkioPlansOn); }
   renderPlansList();   // Trening i „Plan na dziś” malują się przy każdym wejściu
+}
+/* Ustawienia → Wygląd → Trening: nowy wygląd wyboru treningu (karty) albo dotychczasowy (rzędy kafli), na czas testów oba.
+   Ruch kart: 'stack' (stos, góra/dół) albo 'circle' (po okręgu, lewo/prawo). Tylko lokalnie. */
+const LS_GYM_DECK = 'mekkio_gym_deck_v1', LS_GYM_DECK_MOVE = 'mekkio_gym_deck_move_v1';
+let gymDeckOn = (()=>{ try{ return localStorage.getItem(LS_GYM_DECK) !== '0'; }catch(e){ return true; } })();
+let gymDeckMove = (()=>{ try{ return localStorage.getItem(LS_GYM_DECK_MOVE) === 'circle' ? 'circle' : 'stack'; }catch(e){ return 'stack'; } })();
+function setGymDeckRow(id, on){
+  const row = document.getElementById(id);
+  if(row){ row.setAttribute('aria-checked', on ? 'true' : 'false'); row.querySelector('.acct-toggle').classList.toggle('on', on); }
+}
+function setGymDeckOn(on){
+  gymDeckOn = !!on;
+  try{ if(gymDeckOn) localStorage.removeItem(LS_GYM_DECK); else localStorage.setItem(LS_GYM_DECK, '0'); }catch(e){}
+  setGymDeckRow('setGymDeckRow', gymDeckOn);
+  const mv = document.getElementById('setGymDeckMoveRow');
+  if(mv) mv.hidden = !gymDeckOn;   // ekran Trening maluje się przy każdym wejściu
+}
+function setGymDeckMove(m){
+  gymDeckMove = m === 'circle' ? 'circle' : 'stack';
+  try{ if(gymDeckMove === 'circle') localStorage.setItem(LS_GYM_DECK_MOVE, 'circle'); else localStorage.removeItem(LS_GYM_DECK_MOVE); }catch(e){}
+  setGymDeckRow('setGymDeckMoveRow', gymDeckMove === 'circle');
 }
 function setSoundOn(on){
   soundOn = !!on;
@@ -4510,6 +4632,19 @@ document.addEventListener('gesturechange', function(e){ e.preventDefault(); });
 
     <div class="gymv2-save-wrap">
       <button type="button" class="gymv2-save" onclick="gymFinishTapV2()" data-i18n="gymV2FinishWorkout">ZAKOŃCZ TRENING</button>
+    </div>
+
+    <!-- Nowy wygląd wyboru treningu (4.120.0): karty malują się w gymDeck.render(), dotychczasowy wygląd to #gymV2Empty wyżej -->
+    <div class="gd" id="gymDeck" hidden>
+      <div class="gd-top">
+        <span class="gy-title" data-i18n="gymTitleTraining">TRENING</span>
+        <button type="button" class="gymv2-chat-btn gymv2-acct-btn" onclick="openProfileV2()" title="Konto" aria-label="Konto"><span class="ph" data-ph="account"></span></button>
+      </div>
+      <div class="stv2-seg gd-seg" id="gymDeckSeg" role="group"></div>
+      <div class="gd-stage" id="gymDeckStage"></div>
+      <button type="button" class="gd-ar gd-ar--p" id="gymDeckPrev" hidden><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 3.5 5.5 9l5.5 5.5"/></svg></button>
+      <button type="button" class="gd-ar gd-ar--n" id="gymDeckNext" hidden><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 3.5 5.5 9l5.5 5.5"/></svg></button>
+      <button type="button" class="gd-alt m-press" id="gymDeckAlt"></button>
     </div>
   </section>
 
@@ -5454,6 +5589,22 @@ document.addEventListener('gesturechange', function(e){ e.preventDefault(); });
     </div>
     <div class="m2-actions">
       <button type="button" class="m2-btn" id="lngSave" onclick="saveLangSheet()">ZAPISZ</button>
+    </div>
+  </div>
+</div>
+
+<!-- Ćwiczenia treningu z karty na ekranie Trening (4.120.0): stuknięcie w kwiatek, palec po płatkach zmienia ćwiczenie. Malowanie: gymDeck. -->
+<div class="onboard-overlay hidden plansv2-customize-overlay m-sheet2" id="gymDeckSheet" onclick="if(event.target===this) closeGymDeckSheet()">
+  <div class="plansv2-customize-stack" role="dialog" aria-modal="true" aria-labelledby="gdsTitle">
+    <div class="m-sheet-grab" aria-hidden="true"></div>
+    <div class="plansv2-customize-card">
+      <div class="gds-head">
+        <button type="button" class="gds-x m-press" id="gdsClose" aria-label="Zamknij" onclick="closeGymDeckSheet()"><svg viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M3.5 3.5l11 11m0-11l-11 11" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></button>
+        <h1 id="gdsTitle"></h1>
+      </div>
+      <svg class="gds-fl" id="gdsFlower" viewBox="-80 -80 160 160" role="img"></svg>
+      <p class="gds-lg" id="gdsLegend"></p>
+      <div class="gds-inf" id="gdsInfo" aria-live="polite"></div>
     </div>
   </div>
 </div>
@@ -8681,7 +8832,7 @@ function fmtKg(n){ const s = Number(kgToDisp(Number(n))).toFixed(1); return LANG
    Entry point: the account badge top-right of the Dashboard. Header is
    name-driven off profileName — "Gość" until a name is set. No login yet;
    the "Konto w chmurze" card is a teaser for roadmap phase 2. */
-const ACCT_SHEETS = ['unitsSheet','nameEditOverlay','wnameSheet','planTodaySheet','weightListSheet','weightSheet','bodyDataSheet','aiPrefsSheet','aiConsentSheet','editKcalSheet','editTimeSheet','changelogHistorySheet','authSheet','newPasswordSheet','reminderSheet','healthSheet','profileBadgesSheet','profileRecordsSheet','badgeDetailSheet','monthSumSheet','recordDetailSheet','newBadgeSheet','langSheet','statsExSortSheet','statsCustSheet','statsPinSheet','statsShareSheet','palFilterSheet','planImportSheet','planImportConfirmSheet','planShareSheet','planCopySheet','dashCustSheet'];
+const ACCT_SHEETS = ['unitsSheet','gymDeckSheet','nameEditOverlay','wnameSheet','planTodaySheet','weightListSheet','weightSheet','bodyDataSheet','aiPrefsSheet','aiConsentSheet','editKcalSheet','editTimeSheet','changelogHistorySheet','authSheet','newPasswordSheet','reminderSheet','healthSheet','profileBadgesSheet','profileRecordsSheet','badgeDetailSheet','monthSumSheet','recordDetailSheet','newBadgeSheet','langSheet','statsExSortSheet','statsCustSheet','statsPinSheet','statsShareSheet','palFilterSheet','planImportSheet','planImportConfirmSheet','planShareSheet','planCopySheet','dashCustSheet'];
 function acctLockCheck(){
   const anyOpen = ACCT_SHEETS.some(x=>{ const e = document.getElementById(x); return e && !e.classList.contains('hidden'); });
   if(!anyOpen) document.documentElement.classList.remove('modal-lock');
@@ -10826,9 +10977,13 @@ function weightTrend(days){
    PATCH — drobne poprawki, zauważone błędy — NIE dostają wpisu w CHANGELOG,
            popup "co nowego" nie pokazuje się dla wersji bez wpisu (patrz init).
    Dopisz nowy wpis na górze CHANGELOG tylko przy bumpie MAJOR lub MINOR. */
-const APP_VERSION = "4.119.1";
+const APP_VERSION = "4.120.0";
 const LS_LAST_SEEN_VERSION = "fitlog_last_seen_version_v1";
 const CHANGELOG = {
+  "4.120.0": {
+    pl: { headline:'Nowy ekran Trening', added:['Wybierz trening z dużych kart, gdy na dziś nie masz nic w planie: widzisz czas, liczbę ćwiczeń i objętość albo serie, a START od razu zaczyna trening.', 'Stuknij w kwiatek na karcie i sprawdź ćwiczenia: każdy płatek to jedno ćwiczenie z seriami, powtórzeniami i celem na dziś.', 'Wróć do poprzedniego wyglądu, jeśli wolisz listę: w Ustawieniach, w sekcji Wygląd, wyłącz „Nowy ekran Trening”. Tam też zmienisz sposób przesuwania kart.'] },
+    en: { headline:'A new Workout screen', added:['Pick a workout from big cards when nothing is planned for today: see the time, the number of exercises and the volume or sets, and START takes you straight into the workout.', 'Tap the flower on a card to check the exercises: each petal is one exercise with its sets, reps and target for today.', 'Go back to the previous look if you prefer the list: in Settings, under Appearance, turn off “New Workout screen”. You can also change how the cards move there.'] },
+  },
   "4.119.0": {
     pl: { headline:'Tylko Twoje plany', added:['Ukryj gotowe plany Mekkio, jeśli trenujesz według własnych: w Ustawieniach, w sekcji Wygląd, wyłącz „Plany Mekkio”. W każdej chwili włączysz je z powrotem.'] },
     en: { headline:'Just your plans', added:['Hide the ready-made Mekkio plans if you train with your own: in Settings, under Appearance, turn off “Mekkio plans”. You can bring them back at any time.'] },
@@ -11646,7 +11801,7 @@ function renderWhatsNew(){
     const items = sec
       ? [['added','whatsnewAdded','Dodano'],['improved','whatsnewImproved','Ulepszono'],['fixed','whatsnewFixed','Naprawiono']]
           .filter(([k]) => (sec[k]||[]).length)
-          .map(([k, key, pl]) => `<div class="wn-item"><p class="wn-item-title">${t(key, pl)}</p><ul class="wn-list">${sec[k].map(x=>`<li>${x}</li>`).join('')}</ul></div>`).join('')
+          .map(([k, key, pl]) => `<div class="wn-item"><p class="wn-item-title">${t(key, pl)}</p><ul class="wn-list">${sec[k].map(x=>`<li>${plTypo(x)}</li>`).join('')}</ul></div>`).join('')
       : changelogEntries(v).map(i => typeof i === 'string'
           ? `<div class="wn-item"><p class="wn-item-text">${i}</p></div>`
           : `<div class="wn-item"><p class="wn-item-title">${i.title}</p><p class="wn-item-text">${i.text}</p></div>`).join('');
@@ -12829,7 +12984,11 @@ function buildProfileSettingsV2(animate){
     row({ on: 'dashOpenCustomize()', n: t('setLookDash', 'Pulpit'), s: t('setLookDashSub', 'Co widzisz i w jakiej kolejności') }) +
     row({ on: 'statsV2OpenCustomize()', n: t('setLookStats', 'Postępy'), s: t('setLookStatsSub', 'Sekcje ekranu Postępy') }) +
     row({ id: 'setMekkioPlansRow', on: 'setMekkioPlansOn(!mekkioPlansOn)', n: t('plansV2MekkioPlans', 'Plany Mekkio'), s: t('setLookPlansSub', 'Pokazuj gotowe plany obok Twoich'),
-      extra: ` role="switch" aria-checked="${mekkioPlansOn ? 'true' : 'false'}"`, right: `<span class="acct-toggle acct-toggle--s${mekkioPlansOn ? ' on' : ''}"><span class="acct-toggle-knob"></span></span>` }), 0);
+      extra: ` role="switch" aria-checked="${mekkioPlansOn ? 'true' : 'false'}"`, right: `<span class="acct-toggle acct-toggle--s${mekkioPlansOn ? ' on' : ''}"><span class="acct-toggle-knob"></span></span>` }) +
+    row({ id: 'setGymDeckRow', on: "setGymDeckOn(!gymDeckOn)", n: t('setGymDeck', 'Nowy ekran Trening'), s: t('setGymDeckSub', 'Karty zamiast listy treningów'),
+      extra: ` role="switch" aria-checked="${gymDeckOn ? 'true' : 'false'}"`, right: `<span class="acct-toggle acct-toggle--s${gymDeckOn ? ' on' : ''}"><span class="acct-toggle-knob"></span></span>` }) +
+    row({ id: 'setGymDeckMoveRow', on: "setGymDeckMove(gymDeckMove === 'circle' ? 'stack' : 'circle')", n: t('setGymDeckMove', 'Karty po okręgu'), s: t('setGymDeckMoveSub', 'Przesuwasz w\u00a0lewo i\u00a0prawo, nie w\u00a0górę i\u00a0w\u00a0dół'), hidden: !gymDeckOn,
+      extra: ` role="switch" aria-checked="${gymDeckMove === 'circle' ? 'true' : 'false'}"`, right: `<span class="acct-toggle acct-toggle--s${gymDeckMove === 'circle' ? ' on' : ''}"><span class="acct-toggle-knob"></span></span>` }), 0);
   const sec1 = sec('', t('setNotif', 'POWIADOMIENIA I DŹWIĘK'),
     row({ id: 'acctReminderRows', on: 'openReminderSheet()', n: t('setReminder', 'Przypomnienie o treningu'), hidden: !IS_NATIVE, help: true, under: '<span class="pf-pill" id="setReminderV" hidden></span>' }) +
     row({ id: 'setSoundRow', on: 'setSoundOn(!soundOn)', n: t('setSounds', 'Dźwięki'), s: t('setSoundsSub', 'Odliczanie przerwy i koniec treningu'),
@@ -13020,6 +13179,7 @@ function goRoute(route){
   // renderDashboard() re-decides .dashboard-scrollable on every entry;
   // make sure a stale one from a previous visit never lingers off-dashboard.
   if(route!=='dashboard') document.documentElement.classList.remove('dashboard-scrollable');
+  if(route!=='gym-v2') document.documentElement.classList.remove('gymdeck-lock');   // włącza ją syncGymEmptyV2()
   document.body.classList.toggle('dashboard-bg', route==='dashboard');
   // Edytor planu (E7) ma ten sam tryb przewijania i to samo tło co pozostałe ekrany Planów (.plansv2-lock / .plansv2-bg).
   document.documentElement.classList.toggle('profil-lock', isProfileRoute(route));
@@ -22499,10 +22659,15 @@ function syncGymEmptyV2(force){
   if(!root || !box) return;
   const empty = gymEmptyStateV2();
   const was = root.classList.contains('is-empty');
+  // nowy wygląd (karty) albo dotychczasowy (rzędy kafli): Ustawienia → Wygląd; dopisywanie treningu z przeszłości zostaje na dotychczasowym
+  const deck = empty && gymDeckOn && !backfillDate;
   root.classList.toggle('is-empty', empty);
-  box.hidden = !empty;
-  if(!empty) document.getElementById('gymV2PlanTile').hidden = true;
-  if(empty && (force || !was)) renderGymEmptyV2(!was);
+  root.classList.toggle('is-deck', deck);
+  document.documentElement.classList.toggle('gymdeck-lock', deck && currentRoute === 'gym-v2');
+  box.hidden = !empty || deck;
+  if(!empty || deck) document.getElementById('gymV2PlanTile').hidden = true;
+  if(!deck) gymDeck.hide();
+  if(empty && (force || !was)){ if(deck) gymDeck.render(!was); else renderGymEmptyV2(!was); }
 }
 /* Katalog treningów do slidera: dni planów z dniami + sesje planów elastycznych. „Ostatnio” liczone z historii:
    trening z historii pasuje do pozycji, gdy co najmniej połowa ćwiczeń jest wspólna w obie strony. */
@@ -22607,6 +22772,387 @@ function renderGymEmptyV2(animate){
   fill('gymV2WsSec2', 'gymV2WsRow2', 'gymV2WsLabel2', 'gymWsPlans', 'Treningi z planów', fromPlans, own.length);
   gymWsSyncToggleV2();
 }
+/* ============================================================
+   Trening bez planu na dziś, nowy wygląd (4.120.0). Jedna karta = jeden trening do zrobienia:
+     Twoje:  wybrany plan (pomarańczowa), ostatni trening, własne treningi i plany (szkło)
+     Mekkio: gotowe plany w swoim kolorze (planTone). Plany plus odpadają w visiblePlans(), dopóki Mekkio+ jest wyłączone.
+   Plan z dniami to jedna karta: START bierze trening robiony najdawniej, ten sam co startPlanWorkoutV2().
+   Zegar: 60 kresek = godzina, ponad godzinę drugi kolor. Kwiatek: płatek = ćwiczenie, długość = cel na dziś z buildSuggestion().
+   ============================================================ */
+Object.assign(T_EN, {
+  gdYours: 'Yours', gdSegAria: 'Which workouts to show', gdSelected: 'Selected plan', gdTime: 'Time', gdEx: 'Exercises', gdVol: 'Volume', gdSets: 'Sets', gdMin: 'min', gdHour: 'h',
+  gdBlank: 'Empty workout', gdPickPlan: 'Choose a ready plan', gdShowMekkio: 'Show Mekkio plans', gdFirst: 'First workout', gdFirstHint: 'You add exercises as you go',
+  gdStart: 'START', gdStartAria: n => `Start workout: ${n}`, gdShowEx: n => `Show exercises: ${n}`, gdPrev: 'Previous workout', gdNext: 'Next workout',
+  gdLegendKg: 'The longer the petal, the heavier the weight', gdLegendEx: 'Each petal is one exercise', gdMain: 'Main', gdAcc: 'Accessory',
+  gdGoal: 'Target for today', gdLast: (w, u, r) => `Last time ${w} ${u} × ${r}`, gdSetsN: n => `${n} ${n === 1 ? 'set' : 'sets'}`, gdRepsN: r => `${r} reps`,
+  gdSayTime: 'Timed, no weight', gdSayBw: 'With your own body weight', gdSayNew: 'You will pick the weight in your first workout',
+  setGymDeck: 'New Workout screen', setGymDeckSub: 'Cards instead of the list of workouts', setGymDeckMove: 'Cards in a circle', setGymDeckMoveSub: 'Swipe left and right, not up and down',
+});
+const gymDeck = (()=>{
+  const $ = id => document.getElementById(id), TAU = Math.PI * 2, cl = v => Math.max(0, Math.min(1, v)), ss = v => v * v * (3 - 2 * v);
+  const W = 'var(--m-white)', I = 'var(--m-ink)', O = 'var(--m-orange)', A = 'var(--m-amber)', M = 'var(--m-mint)';
+  /* g tło, f tekst, p START, q napis START, k kreski i płatki, n drugi kolor płatka (cięższy niż ostatnio / uzupełniające), x minuty ponad godzinę,
+     h i h2 = te same dwa kolory płatka na białym oknie, l linie listy, t0 puste kreski, b i bo = jasne tło płatka */
+  const dark = {f:W, p:W, k:W, x:A, l:'rgba(255,255,255,.28)', t0:'rgba(255,255,255,.5)', b:W, bo:.16}, lite = {f:I, p:W, q:I, k:I, x:O, l:'rgba(52,57,65,.24)', t0:'rgba(52,57,65,.45)', b:W, bo:.36};
+  const TONE = {
+    sel:       {...dark, g:O, q:O, n:A, h:O, h2:A},
+    own:       {...lite, g:'var(--m-glass-fill)', p:O, q:W, k:O, n:M, x:I, h:O, h2:M, l:'rgba(52,57,65,.14)', t0:'rgba(52,57,65,.28)', b:O, bo:.1},
+    general:   {...lite, g:'var(--m-cat-general-m)', n:O, h:I, h2:O},
+    mass:      {...dark, g:'var(--m-cat-mass-m)', q:'var(--m-plan-hard)', n:M, h:'var(--m-plan-mid)', h2:M},
+    endurance: {...lite, g:'var(--m-cat-endurance-m)', n:W, h:I, h2:M},
+    strength:  {...dark, g:'var(--m-cat-strength-m)', q:'var(--m-cat-strength-m)', n:O, h:'var(--m-cat-strength-m)', h2:O},
+  };
+  const ARROW = '<svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9h12M10 4l5 5-5 5"/></svg>';
+  const CHECK = '<svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 7.5l3 3 6-7"/></svg>';
+
+  /* ---------- dane ---------- */
+  const goalDisp = kg => isImp() ? Math.round(kg / KG_PER_LB / 5) * 5 : Math.round(kg * 100) / 100;   // cele w lb zaokrąglone do 5, jak w podpowiedziach
+  function exercise(name, byLib, prefill){
+    const m = withLibraryTime(byLib.get(name)) || { name, sets:(prefill || []).length || 3, repLow:8, repHigh:12 };   // te same dane co kafel po STARCIE (renderGymGridV2)
+    const time = isTimeEx(m), bw = m.equipment === 'masa ciała', sets = (prefill || []).length || parseInt(m.sets, 10) || 3;
+    const history = time ? [] : lastSessionsFor(name), goal = !time && !bw && history.length ? buildSuggestion(m, history).goal : null;
+    const e = { name, sets, time, bw, acc: !COMPOUND_EXERCISES.has(name), w:0, lw:0, lr:0, up:false, kg:0, was:0,
+      reps: time ? fmtDur(timeDurFor(m), m.perSide) : t('gdRepsN', `${tipRepsRange(m.repLow, m.repHigh)} powt.`, tipRepsRange(m.repLow, m.repHigh)) };
+    const done = (history[0] && history[0].sets || []).filter(s=> s.reps > 0), top = done.reduce((b, s)=> !b || (s.weight || 0) > (b.weight || 0) || ((s.weight || 0) === (b.weight || 0) && s.reps > b.reps) ? s : b, null);
+    const vol = done.reduce((a, s)=> a + setVolumeKg(name, s), 0);   // to, co naprawdę zrobione ostatnio
+    if(goal && goal.w > 0 && top && top.weight > 0){
+      Object.assign(e, { w:goal.w, lw:top.weight, lr:top.reps, up: goalDisp(goal.w) > goalDisp(top.weight), kg: sets * goal.reps * goal.w, was: vol, reps: t('gdRepsN', `${goal.reps} powt.`, goal.reps) });
+    } else if(bw) e.kg = e.was = vol;
+    return e;
+  }
+  // długość płatka: najcięższe ćwiczenie = pełny, każde zmniejszenie ciężaru o połowę skraca o 1/6, najkrótszy ma połowę długości
+  function measure(L, own){
+    const max = Math.max(0, ...L.map(e=> e.w));
+    L.forEach(e=>{ e.len = own ? (e.w ? Math.max(.5, 1 + Math.log2(e.w / max) / 6) : .66) : .74; e.second = own ? e.up : e.acc; });
+  }
+  function items(){
+    const byLib = new Map(orderedExerciseLibrary().map(e=>[e.name, e])), listed = new Set(listedPlans().map(p=> p.id));
+    const planOf = id => trainingPlans.find(p=> p.id === id), catalog = gymWorkoutCatalogV2(), seen = new Set(), yours = [], mekkio = [];
+    const make = (en, o)=>{
+      const pre = {};
+      if(en.lastWorkout) en.lastWorkout.exercises.forEach(x=>{ pre[x.name] = x.sets; });
+      const L = en.names.map(n=> exercise(n, byLib, pre[n])), own = o.tone === 'own' || o.tone === 'sel';
+      measure(L, own);
+      const weighted = L.filter(e=> !e.time && !e.bw), known = own && weighted.length > 0 && weighted.every(e=> e.w);   // objętość tylko wtedy, gdy każdy ciężar jest znany
+      const sum = k => L.reduce((a, e)=> a + e[k], 0);
+      return { key:en.key, name:en.name, en, L, own, n:L.length, min:pdtDayMinutes(en.names.map(n=> withLibraryTime(byLib.get(n)) || { name:n })), sets:sum('sets'),
+        kg: known ? Math.round(kgToDisp(sum('kg'))) : 0, was: Math.round(kgToDisp(sum('was'))), ...o };
+    };
+    const sel = starredPlanId ? visiblePlans().find(p=> p.id === starredPlanId) : null, selEn = sel && catalog.find(e=> e.planId === sel.id);
+    if(selEn){ seen.add(sel.id); yours.push(make(selEn, { key:'sel:' + sel.id, name:dashPlanShortName(planDisplayName(sel)), tone:'sel', selected:true })); }
+    const lw = lastSavedWorkout();
+    if(lw){
+      const names = lw.exercises.map(e=> e.name).filter(n=> !BOOKEND_EX_NAMES.has(n)), plan = lw.planId && planOf(lw.planId), d = new Date(lw.date + 'T12:00:00');
+      const src = lw.name || (plan ? dashPlanShortName(planDisplayName(plan)) : '');
+      const date = LANG === 'en' ? `${GYMV2_DAY_NAMES_PL[d.getDay()]}, ${MONTH_GEN_PL[d.getMonth()]} ${d.getDate()}` : `${GYMV2_DAY_NAMES_PL[d.getDay()]}, ${String(d.getDate()).padStart(2, '0')} ${MONTH_GEN_PL[d.getMonth()]}`;
+      if(names.length) yours.push(make({ key:'last', name:t('gymWsLast', 'Ostatni trening'), label:t('gymWsLast', 'Ostatni trening'), planId:plan ? plan.id : null, names, lastDate:lw.date, lastWorkout:lw },
+        { tone:'own', src, date, ...(lw.durationMin > 0 ? { min:Math.round(lw.durationMin) } : {}) }));
+    }
+    catalog.forEach(en=>{
+      const p = planOf(en.planId);
+      if(!p || !listed.has(p.id)) return;
+      const mk = !planTone(p).own && p.builtin;
+      if(en.session && !mk){ if(!(selEn && selEn.key === en.key)) yours.push(make(en, { tone:'own' })); return; }   // własny trening bez dni: każdy ma swoją nazwę i kartę
+      if(seen.has(p.id)) return;
+      seen.add(p.id);
+      (mk ? mekkio : yours).push(make(en, { key:'plan:' + p.id, name:dashPlanShortName(planDisplayName(p)), tone:mk ? planColorCat(p) : 'own' }));
+    });
+    const order = new Map(visiblePlans().map((p, i)=>['plan:' + p.id, i]));
+    mekkio.sort((a, b)=> order.get(a.key) - order.get(b.key));   // gotowe plany w stałej kolejności, jak w Planach
+    const fresh = !yours.length;
+    if(fresh) yours.push({ key:'first', name:t('gdFirst', 'Pierwszy trening'), tone:'sel', own:true, L:[], n:0, min:0, blank:true });
+    return { fresh, groups: [{ id:'own', label:t('gdYours', 'Twoje'), list:yours, c:O }, { id:'mekkio', label:'Mekkio', list:mekkio, c:'var(--m-plan-mid)' }].filter(g=> g.list.length) };
+  }
+
+  /* ---------- rysowanie ---------- */
+  const pt = (r, g)=> `${(r * Math.sin(g)).toFixed(2)} ${(-r * Math.cos(g)).toFixed(2)}`;
+  const disc = r => `M0 ${-r.toFixed(2)}A${r.toFixed(2)} ${r.toFixed(2)} 0 1 1 0 ${r.toFixed(2)}A${r.toFixed(2)} ${r.toFixed(2)} 0 1 1 0 ${-r.toFixed(2)}Z`;
+  const hole = r => `M0 ${-r.toFixed(2)}A${r.toFixed(2)} ${r.toFixed(2)} 0 1 0 0 ${r.toFixed(2)}A${r.toFixed(2)} ${r.toFixed(2)} 0 1 0 0 ${-r.toFixed(2)}Z`;
+  // płatek: kąt środka g, połowa kąta h, od promienia a do b, zaokrąglone rogi, stały odstęp między płatkami
+  function petal(g, h, a, b){
+    if(h > 3) return disc(b) + hole(a);   // jedno ćwiczenie = pełny krążek
+    const u = r => Math.max(.004, h - Math.asin(Math.min(1, .9 / r))), qa = Math.min(4, a * u(a) * .8, (b - a) / 2.2), qb = Math.min(9, b * u(b) * .8, (b - a) / 2.2), P = u(a), Q = u(b), ia = qa / a, ib = qb / b;
+    const A1 = b.toFixed(2), A2 = a.toFixed(2);
+    return `M${pt(a + qa, g - u(a + qa))}L${pt(b - qb, g - u(b - qb))}Q${pt(b, g - Q)} ${pt(b, g - Q + ib)}A${A1} ${A1} 0 0 1 ${pt(b, g + Q - ib)}Q${pt(b, g + Q)} ${pt(b - qb, g + u(b - qb))}L${pt(a + qa, g + u(a + qa))}Q${pt(a, g + P)} ${pt(a, g + P - ia)}A${A2} ${A2} 0 0 0 ${pt(a, g - P + ia)}Q${pt(a, g - P)} ${pt(a + qa, g - u(a + qa))}Z`;
+  }
+  // 60 kropek po okręgu, kropka rośnie na zewnątrz w kreskę falą jak w odliczaniu przerwy; druga godzina jeszcze raz od góry, dłużej i innym kolorem
+  function drawDial(c){
+    const f = c.f, m = Math.min(120, c.it.min), a = m * f, w = 1 + 4 * cl(Math.abs(c.fv) * 3), P = ['', '', ''];
+    for(let k = 0; k < 60; k++){
+      const lap = z => ss(cl((a - z - k + (w - 1) / 2) / w)), q = c.it.n ? lap(0) : 0, q2 = m > 60 ? lap(60) : 0, g = k / 60 * TAU, big = k % 5 === 0 ? 1 : 0;
+      P[q2 > .02 ? 2 : q > .02 ? 1 : 0] += `M${pt(84, g)}L${pt(84 - (.1 + big * 2.5 * (1 - q) - 15 * q - 2 * q2), g)}`;
+    }
+    const S = ['', '', ''], L = c.it.n ? c.it.L : Array(7).fill(null), n = L.length, h = Math.PI / n;
+    L.forEach((e, i)=>{
+      const g = (i + .5) / n * TAU, v = e ? ss(cl((f * 1.5 - i / n) * 2)) : 0;
+      S[0] += petal(g, h, 12, 71);
+      if(v > .02) S[e.second ? 2 : 1] += petal(g, h, 12, 12 + 59 * e.len * v);
+    });
+    [...P, ...S].forEach((d, i)=> c.paths[i].setAttribute('d', d || 'M0 0'));
+  }
+  const num = v => formatDashNum(v, 0), timeParts = m => m > 60 ? [`${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}`, t('gdHour', 'godz.')] : [m, t('gdMin', 'min')];
+  function cardHtml(it, c){
+    const E = escHtml, nm = E(plTypo(it.name).replace(/ \//g, ' /')), tag = (k, txt, ic)=> `<span class="gd-tag gd-tag--${k}">${ic || ''}<span>${E(txt)}</span></span>`;
+    const tags = it.selected ? tag('sel', t('gdSelected', 'Wybrany plan'), CHECK) : (it.src ? tag('plan', it.src) : '') + (it.date ? tag('date', it.date) : '');
+    const li = (l, v, u, x)=> `<p class="gd-li"><i>${l}</i><span class="gd-li-v"><b>${v}</b>${u ? `<small>${u}</small>` : ''}</span>${x || ''}</p>`, [tv, tu] = timeParts(it.min), gain = it.kg - it.was;
+    const list = it.n ? `<div class="gd-list">${li(t('gdTime', 'Czas'), tv, tu)}${li(t('gdEx', 'Ćwiczenia'), it.n)}${it.kg ? li(t('gdVol', 'Objętość'), num(it.kg), wUnit(), gain > 0 ? `<em>+${num(gain)} ${wUnit()}</em>` : '') : li(t('gdSets', 'Serie'), it.sets)}</div>` : '';
+    const s = (cls, st)=> `<path class="${cls}" style="${st}"/>`;
+    return `<div class="gd-in"><h2 class="gd-name">${nm}</h2><div class="gd-bd">${tags ? `<div class="gd-tags">${tags}</div>` : ''}${it.blank ? `<p class="gd-hint">${t('gdFirstHint', 'Dodajesz ćwiczenia w trakcie')}</p>` : ''}
+      <div class="gd-box">${list}<div class="gd-dial"><svg viewBox="-102 -102 204 204" aria-hidden="true">${s('t0', `stroke:${c.t0}`)}${s('t1', `stroke:${c.k}`)}${s('t2', `stroke:${c.x}`)}${s('p0', `fill:${c.b};opacity:${c.bo}`)}${s('p1', `fill:${c.k}`)}${s('p2', `fill:${c.n}`)}</svg>${it.n ? `<button type="button" class="gd-fl" aria-label="${E(t('gdShowEx', `Pokaż ćwiczenia: ${it.name}`, it.name))}"></button>` : ''}</div></div>
+      <button type="button" class="gd-go" aria-label="${E(t('gdStartAria', `Rozpocznij trening: ${it.name}`, it.name))}"><span>${t('gdStart', 'START')}</span><u>${ARROW}</u></button></div></div><div class="gd-shade"></div>`;
+  }
+
+  /* ---------- ruch: sprężyny liczone co klatkę, zawsze od bieżącej pozycji ---------- */
+  const R = 1400, DEG = 18, SPA = R * DEG * Math.PI / 180;
+  let S = [], y = {x:0, v:0, t:0}, sig = '', fresh = false, CH = 476, VW = 375, VH = 812, d = null, raf = 0, last = 0, shown = '', wired = false;
+  const circle = ()=> gymDeckMove === 'circle', calm = ()=> matchMedia('(prefers-reduced-motion:reduce)').matches;
+  const stepPx = ()=> circle() ? SPA : CH + 30, groupPx = ()=> circle() ? 600 : VW, itemAxis = ()=> circle() ? 'x' : 'y';
+  const cur = ()=> S[Math.max(0, Math.min(S.length - 1, Math.round(y.t)))];
+  // pozycja karty k względem środka, najkrótszą drogą po kole
+  const off = (s, k)=>{ const N = s.C.length; if(N < 2) return 0; const r = k - ((s.g.x % N) + N) % N; return r > N / 2 ? r - N : r <= -N / 2 ? r + N : r; };
+  function spring(o, w, z, dt){ for(let i = 0; i < 4; i++){ const h = dt / 4; o.v += (-w * w * (o.x - o.t) - 2 * z * w * o.v) * h; o.x += o.v * h; } if(Math.abs(o.x - o.t) < .0004 && Math.abs(o.v) < .004){ o.x = o.t; o.v = 0; return false; } return true; }
+  function glide(o, w, dt){ const q = o.x - o.t, m = o.v + w * q, e = Math.exp(-w * dt); o.x = o.t + (q + m * dt) * e; o.v = (o.v - w * m * dt) * e; if(Math.abs(o.x - o.t) < .0003 && Math.abs(o.v) < .004){ o.x = o.t; o.v = 0; return false; } return true; }   // wynik dokładny, niezależny od liczby klatek
+  function grow(c, to, dt){ const w = TAU / (to ? 1.1 : .5), q = c.f - to, m = c.fv + w * q, e = Math.exp(-w * dt); c.f = to + (q + m * dt) * e; c.fv = (c.fv - w * m * dt) * e; if(Math.abs(c.f - to) < .002 && Math.abs(c.fv) < .02){ if(c.f !== to) c.drawn = -1; c.f = to; c.fv = 0; return false; } return true; }
+  // kreski i płatki rosną, gdy karta jest na swoim miejscu; w ruchu po okręgu dopiero, gdy dojeżdża, żeby nie rysować w trakcie obrotu
+  function want(s, i, k){
+    const r = Math.abs(off(s, k)), v = Math.abs(i - y.x), c = s.C[k];
+    if(!circle()) return r < .3 && v < .3 ? 1 : 0;
+    if(r >= .97 || v >= .97){ if(c.f){ c.f = c.fv = 0; c.drawn = -1; } return 0; }
+    return c.f > 0 || (r < .16 && v < .16) ? 1 : 0;
+  }
+  function labels(){
+    const s = cur(), k = s.id + gymDeckMove;
+    if(shown === k) return;
+    shown = k;
+    [...$('gymDeckSeg').children].forEach((b, i)=> b.setAttribute('aria-pressed', S[i] === s ? 'true' : 'false'));
+    $('gymDeckAlt').textContent = fresh && s.id === 'own' ? (S.length > 1 ? t('gdPickPlan', 'Wybierz gotowy plan') : t('gdShowMekkio', 'Pokaż plany Mekkio')) : t('gdBlank', 'Pusty trening');
+    ['gymDeckPrev', 'gymDeckNext'].forEach(id=>{ $(id).hidden = !circle() || s.C.length < 2; });
+  }
+  function paint(){
+    labels();
+    const c0 = cur(), A1 = circle(), rest = cl(1 - Math.abs(c0.g.x - Math.round(c0.g.x)) * 7) * cl(1 - Math.abs(y.x - S.indexOf(c0)) * 7);
+    if(A1) ['gymDeckPrev', 'gymDeckNext'].forEach(id=>{ $(id).style.opacity = rest.toFixed(3); });
+    S.forEach((s, i)=>{
+      const v = i - y.x, near = Math.abs(v) < .98;
+      s.e.style.visibility = near ? 'visible' : 'hidden';
+      s.C.forEach((c, k)=>{ const act = s === c0 && Math.abs(off(s, k)) < .5; if(c.act !== act){ c.act = act; c.e.setAttribute('aria-hidden', act ? 'false' : 'true'); c.e.querySelectorAll('button').forEach(b=>{ b.tabIndex = act ? 0 : -1; }); } });
+      if(!near) return;
+      s.e.style.transform = A1 ? `translateY(${(v * 600).toFixed(2)}px)` : `translateX(${(v * VW).toFixed(2)}px)`;
+      s.e.style.opacity = A1 ? (1 - ss(cl((Math.abs(v) - .5) / .45))).toFixed(3) : '';
+      s.C.forEach((c, k)=>{
+        const r = off(s, k), on = A1 ? Math.abs(r) < 1.5 : r > -1 && r < 1.6, st = c.e.style;
+        st.visibility = on ? 'inherit' : 'hidden';
+        if(!on) return;
+        if(A1){ st.transformOrigin = `50% ${CH / 2 + R}px`; st.transform = `rotate(${(r * DEG).toFixed(3)}deg)`; st.zIndex = 1; st.opacity = ''; c.in.style.transform = ''; c.sh.style.opacity = 0; c.bd.style.opacity = c.nm.style.opacity = ''; }
+        else {   // nowa karta jedzie od dołu 1:1 z palcem, przykrywana maleje, przechyla się, opada i ciemnieje; spod szkła znika
+          const q = cl(-r), z = 1 - .2 * q;
+          st.transformOrigin = '50% 30%'; st.zIndex = Math.round((r + 2) * 100);
+          st.transform = r > 0 ? `translateY(${(r * (CH + 30)).toFixed(2)}px)` : q ? `translateY(${(q * .12 * CH).toFixed(2)}px) rotate(${(2 * q).toFixed(3)}deg) scale(${z.toFixed(4)})` : 'none';
+          c.in.style.transform = q ? `rotate(${(2 * q).toFixed(3)}deg) scale(${((1 + .2 * q) / z).toFixed(4)})` : '';
+          c.sh.style.opacity = (.5 * q).toFixed(3);
+          st.opacity = r < 0 && s.C[(k + 1) % s.C.length].it.tone === 'own' ? (1 - ss(cl((-r - .3) / .55))).toFixed(3) : '';
+          c.bd.style.opacity = ss(cl((.92 - r) / .6)).toFixed(3); c.nm.style.opacity = ss(cl((.96 - r) / .25)).toFixed(3);
+        }
+        if(c.drawn !== c.f){ c.drawn = c.f; drawDial(c); }
+      });
+      const small = s.C.length > 1 ? Math.min(2, 60 / (s.C.length - 1)) / 3.5 : 1;
+      s.d.style.opacity = cl(1 - Math.abs(v) * 5).toFixed(3);
+      s.dt.forEach((e, k)=>{ const q = ss(cl(1 - Math.abs(off(s, k)))); e.style.transform = `scale(${(small + (1 - small) * q).toFixed(3)})`; e.style.background = q > .5 ? '' : '#a09c9e'; });
+    });
+  }
+  function tick(now){
+    raf = 0;
+    if(!S.length || $('gymDeck').hidden) return;
+    const A1 = circle(), dt = Math.max(0, Math.min((now - last) / 1000, A1 ? .064 : .032)), w = TAU / .62, it = itemAxis();
+    last = now;
+    let m = false;
+    if(!d || d.on === it) m = spring(y, w, .95, dt);
+    S.forEach((s, i)=>{
+      if(!d || (d.on && !(d.on === it && d.s === s))) m = (A1 ? glide(s.g, TAU / .58, dt) : spring(s.g, w, 1, dt)) || m;
+      s.C.forEach((c, k)=>{ m = grow(c, want(s, i, k), dt) || m; });
+    });
+    paint();
+    if(m || d) raf = requestAnimationFrame(tick);
+  }
+  function settle(){ if(!d){ y.x = y.t; S.forEach(s=>{ s.g.x = s.g.t; }); } S.forEach((s, i)=> s.C.forEach((c, k)=>{ c.fv = 0; c.f = want(s, i, k); c.drawn = -1; })); paint(); }
+  function run(){ if(!S.length) return; if(calm()){ settle(); return; } if(!raf){ last = performance.now(); raf = requestAnimationFrame(tick); } }
+  function item(n){ const s = cur(); if(s.C.length < 2) return; s.g.t = Math.round(s.g.t) + n; haptic('light'); run(); }
+  function group(i){ const to = Math.max(0, Math.min(S.length - 1, i)); if(to !== y.t) haptic('light'); y.t = to; run(); }
+  function start(c){ haptic('light'); const it = c.it; if(it.blank) openExercisePickerV2(); else startGymEntryV2(it.en); }
+  function alt(){
+    if(fresh && cur().id === 'own'){
+      if(S.length > 1){ group(1); return; }
+      setMekkioPlansOn(true); render(false); group(1); return;
+    }
+    openExercisePickerV2();
+  }
+  const hit = e =>{ const el = e.target.closest('.gd-card'); for(const s of S) for(let k = 0; k < s.C.length; k++) if(s.C[k].e === el) return { s, k, c:s.C[k], go:!!e.target.closest('.gd-go'), fl:e.target.closest('.gd-fl') }; return null; };
+  const press = (h, on)=>{ if(!h) return; if(h.go || !on) h.c.go.classList.toggle('is-down', on); if(h.fl || !on) h.c.box.classList.toggle('is-down', on); };
+  function wire(){
+    wired = true;
+    const st = $('gymDeckStage'), soft = o => .3 * o / (o + .3);
+    st.addEventListener('pointerdown', e=>{
+      if(d || !S.length || e.button > 0) return;
+      try{ st.setPointerCapture(e.pointerId); }catch(_){}
+      const s = cur();
+      d = { id:e.pointerId, x0:e.clientX, y0:e.clientY, x:e.clientX, y:e.clientY, on:'', s, g:s.g.x, gt:s.g.t, h:y.x, v:0, l:0, lt:e.timeStamp, hit:hit(e) };
+      press(d.hit, true); run();
+    });
+    st.addEventListener('pointermove', e=>{
+      if(!d || e.pointerId !== d.id) return;
+      const dx = e.clientX - d.x, dy = e.clientY - d.y, it = itemAxis();
+      if(!d.on){
+        if(Math.hypot(dx, dy) < 8) return;
+        const a = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y';
+        press(d.hit, false); d.hit = null;   // to już przesunięcie, nie stuknięcie
+        if(a === it ? d.s.C.length < 2 : S.length < 2) return;
+        Object.assign(d, { on:a, x:e.clientX, y:e.clientY, l:a === 'x' ? e.clientX : e.clientY, lt:e.timeStamp });
+        return;
+      }
+      const p = d.on === 'x' ? e.clientX : e.clientY, o = d.on === 'x' ? dx : dy;
+      d.v = .6 * d.v + .4 * (p - d.l) / Math.max(1, e.timeStamp - d.lt) * 1000; d.l = p; d.lt = e.timeStamp;
+      if(d.on === it) d.s.g.x = d.g - o / stepPx();
+      else { const q = d.h - o / groupPx(), m = S.length - 1; y.x = q < 0 ? -soft(-q) : q > m ? m + soft(q - m) : q; }
+      if(calm()) settle();
+    });
+    const end = e=>{
+      if(!d || e.pointerId !== d.id) return;
+      const o = d, up = e.type === 'pointerup', D = o.on === 'x' ? e.clientX - o.x : e.clientY - o.y, D0 = o.on === 'x' ? e.clientX - o.x0 : e.clientY - o.y0, A1 = circle();
+      d = null; press(o.hit, false);
+      if(A1 && e.timeStamp - o.lt > 80) o.v = 0;
+      const pr = D + o.v * .15, n = up && Math.abs(D0) > 20 && D0 * D > 0 && Math.abs(pr) > 60 && pr * D > 0 ? -Math.sign(pr) : 0, lim = v => Math.max(-6, Math.min(6, v));
+      if(o.on === itemAxis()){ o.s.g.t = (A1 && n ? o.gt : Math.round(A1 ? o.s.g.x : o.g)) + n; o.s.g.v = lim(-o.v / stepPx()); if(n) haptic('light'); }
+      else if(o.on){ const to = Math.round(o.h) + n, c = Math.max(0, Math.min(S.length - 1, to)); if(c !== y.t) haptic('light'); y.t = c; y.v = to === c ? lim(-o.v / groupPx()) : 0; }
+      else if(up && o.hit && o.hit.s === cur()){
+        const r = off(o.hit.s, o.hit.k);
+        if(r > .5){ item(1); return; }   // wystająca krawędź następnej karty
+        if(Math.abs(r) < .2){ if(o.hit.go){ start(o.hit.c); return; } if(o.hit.fl) openSheet(o.hit.c, e); }
+      }
+      run();
+    };
+    st.addEventListener('pointerup', end); st.addEventListener('pointercancel', end);
+    st.addEventListener('click', e=>{ if(e.detail) return; const h = hit(e); if(!h) return; if(h.go) start(h.c); else if(h.fl) openSheet(h.c, null); });   // klawiatura, VoiceOver; dotyk obsługuje pointerup
+    $('gymDeckPrev').onclick = ()=> item(-1); $('gymDeckNext').onclick = ()=> item(1); $('gymDeckAlt').onclick = alt;
+    window.addEventListener('resize', ()=>{ if(S.length && !$('gymDeck').hidden){ layout(); paint(); } });
+    wireSheet();
+  }
+
+  /* ---------- wymiary: od zakładek do dolnego przycisku, na każdym telefonie ---------- */
+  function layout(){
+    const el = $('gymDeck'), nav = $('bottomNav');
+    VW = el.clientWidth || 375; VH = el.clientHeight || 812;
+    const navH = (nav && nav.offsetHeight) || 62, altB = navH + 36, seg = $('gymDeckSeg'), top = el.querySelector('.gd-top');
+    let ct = (seg.hidden ? top.offsetTop + top.offsetHeight + 12 : seg.offsetTop + seg.offsetHeight + (VH < 740 ? 12 : 24));
+    const room = VH - altB - 55 - 37 - ct;
+    CH = Math.max(300, Math.min(560, room));
+    ct += Math.max(0, room - CH) / 2;   // duży telefon: karta na środku wolnego miejsca
+    const small = CH < 440, P = el.style;
+    el.classList.toggle('is-small', small);
+    P.setProperty('--gd-ct', ct + 'px'); P.setProperty('--gd-ch', CH + 'px'); P.setProperty('--gd-alt', altB + 'px'); P.setProperty('--gd-gap', (small ? 14 : 24) + 'px');
+    const inner = VW - 60 - (small ? 40 : 48);
+    S.forEach(s=> s.C.forEach(c=>{
+      c.box.style.setProperty('--gd-pad', '0px'); c.box.style.setProperty('--gd-dial', '10px');
+      const tags = c.bd.querySelector('.gd-tags, .gd-hint'), used = c.nm.offsetHeight + (tags ? tags.offsetHeight + (small ? 8 : 10) : 0) + c.go.offsetHeight + (small ? 36 + 14 + 12 : 48 + 24 + 16);
+      const free = CH - used, list = c.it.n ? c.box.offsetHeight : 0;
+      c.box.style.setProperty('--gd-pad', Math.max(0, Math.min(S.length > 1 ? 13 : 18, (free - list) / 4)).toFixed(1) + 'px');
+      c.box.style.setProperty('--gd-dial', Math.max(110, Math.min(190, inner - (c.it.n ? 94 : 0), free)).toFixed(0) + 'px');
+    }));
+  }
+  function render(animate){
+    if(!wired) wire();
+    const data = items(), was = S.length ? { g:cur().id, k:S.map(s=> [s.id, s.C[(((Math.round(s.g.t) % s.C.length) + s.C.length) % s.C.length)].it.key]) } : null;
+    fresh = data.fresh;
+    const next = JSON.stringify([LANG, UNITS, data.groups.map(g=> g.list.map(({ en, ...x })=> x))]);
+    $('gymDeck').hidden = false;
+    if(next !== sig || !S.length){
+      sig = next; d = null;
+      const st = $('gymDeckStage'), seg = $('gymDeckSeg');
+      st.innerHTML = '';
+      S = data.groups.map(g=>{
+        const e = document.createElement('div'); e.className = 'gd-row'; st.appendChild(e);
+        const C = g.list.map(it=>{
+          const c = TONE[it.tone] || TONE.mass, el = document.createElement('article');
+          el.className = 'gd-card' + (it.tone === 'own' ? ' is-glass' : '');
+          ['g', 'f', 'p', 'q', 'l', 'n'].forEach(k=> el.style.setProperty('--' + k, c[k]));
+          el.innerHTML = cardHtml(it, c); e.appendChild(el);
+          const q = s => el.querySelector(s);
+          return { it, tone:c, e:el, in:q('.gd-in'), nm:q('.gd-name'), bd:q('.gd-bd'), box:q('.gd-box'), go:q('.gd-go'), sh:q('.gd-shade'), paths:[...el.querySelectorAll('.gd-dial path')], f:0, fv:0, drawn:-1 };
+        });
+        const dots = document.createElement('div'); dots.className = 'gd-dots'; dots.setAttribute('aria-hidden', 'true'); dots.style.setProperty('--c', g.c);
+        if(C.length > 1) dots.innerHTML = '<i></i>'.repeat(C.length);
+        e.appendChild(dots);
+        const keep = was && was.k.find(x=> x[0] === g.id), at = keep ? Math.max(0, g.list.findIndex(it=> it.key === keep[1])) : 0;
+        return { id:g.id, e, C, d:dots, dt:[...dots.children], g:{x:at, v:0, t:at} };
+      });
+      seg.hidden = S.length < 2;
+      seg.setAttribute('aria-label', t('gdSegAria', 'Które treningi pokazać'));
+      seg.innerHTML = data.groups.map(g=> `<button type="button" class="stv2-seg-b" data-g="${g.id}" aria-pressed="false">${escHtml(g.label)}</button>`).join('');
+      [...seg.children].forEach((b, i)=>{ b.onclick = ()=> group(i); });
+      $('gymDeckPrev').setAttribute('aria-label', t('gdPrev', 'Poprzedni trening')); $('gymDeckNext').setAttribute('aria-label', t('gdNext', 'Następny trening'));
+      const gi = was ? Math.max(0, S.findIndex(s=> s.id === was.g)) : 0;
+      y = {x:gi, v:0, t:gi};
+    } else {
+      S.forEach((s, i)=> s.C.forEach((c, k)=>{ c.it.en = data.groups[i].list[k].en; if(animate){ c.f = c.fv = 0; c.drawn = -1; } }));   // START zawsze z najświeższymi ciężarami
+    }
+    shown = '';
+    layout(); paint(); run();
+  }
+  function hide(){ $('gymDeck').hidden = true; d = null; if(raf){ cancelAnimationFrame(raf); raf = 0; } }
+
+  /* ---------- okno ćwiczenia ---------- */
+  let sc = null, si = 0;
+  const angle = (e, el)=>{ const b = el.getBoundingClientRect(), x = e.clientX - b.left - b.width / 2, v = e.clientY - b.top - b.height / 2; return { r:Math.hypot(x, v) / b.width, a:((Math.atan2(x, -v) + TAU) % TAU) / TAU }; };
+  const setsWord = n => n === 1 ? 'seria' : n % 10 > 1 && n % 10 < 5 && (n % 100 < 10 || n % 100 > 20) ? 'serie' : 'serii';
+  function infoHtml(e){
+    const u = wUnit(), say = e.time ? t('gdSayTime', 'Na czas, bez ciężaru') : e.bw ? t('gdSayBw', 'Z masą własnego ciała') : t('gdSayNew', 'Ciężar dobierzesz przy pierwszym treningu');
+    const g = goalDisp(e.w), up = Math.round((g - goalDisp(e.lw)) * 100) / 100, txt = unitsDec(g);
+    return `<h2>${escHtml(e.name)}</h2><div class="gds-chs"><span>${ph('stack')}${t('gdSetsN', `${e.sets} ${setsWord(e.sets)}`, e.sets)}</span><span>${ph(e.time ? 'clock-countdown' : 'arrow-clockwise')}${e.reps}</span></div>`
+      + (e.w ? `<div class="gds-goal"><i>${t('gdGoal', 'Cel na dziś')}</i><div class="gds-num${txt.length > 4 ? ' is-long' : ''}"><b>${txt}</b><small>${u}</small>${e.up ? `<em>+${unitsDec(up)} ${u}</em>` : ''}</div><p>${t('gdLast', `Ostatnio ${fmtGymWeight(e.lw)} ${u} × ${e.lr}`, fmtGymWeight(e.lw), u, e.lr)}</p></div>` : `<p class="gds-say">${say}</p>`);
+  }
+  // miejsce na tekst = najdłuższa nazwa w tym treningu, więc pastylki i liczba nie skaczą przy zmianie ćwiczenia
+  function fit(){ const inf = $('gdsInfo'); inf.style.height = 'auto'; let m = 0; sc.it.L.forEach(e=>{ inf.innerHTML = infoHtml(e); m = Math.max(m, inf.offsetHeight); }); inf.style.height = m + 'px'; }
+  function pick(i, first){
+    if(i === si && !first) return;
+    si = i;
+    if(!first) haptic('select');
+    [...$('gdsFlower').children].forEach((g, k)=> g.classList.toggle('on', k === i));
+    $('gdsInfo').innerHTML = infoHtml(sc.it.L[i]);
+  }
+  function openSheet(c, e){
+    const L = c.it.L, n = L.length, h = Math.PI / n, k = c.tone, q = e && angle(e, c.box.querySelector('.gd-dial'));
+    sc = c;
+    $('gdsTitle').textContent = c.it.name; $('gdsClose').setAttribute('aria-label', t('wsClose', 'Zamknij'));
+    $('gdsFlower').innerHTML = L.map((x, j)=>{ const g = (j + .5) / n * TAU, o = n > 1 ? 4 : 0; return `<g style="--dx:${(o * Math.sin(g)).toFixed(2)}px;--dy:${(-o * Math.cos(g)).toFixed(2)}px;--pc:${x.second ? k.h2 : k.h}"><path fill-rule="nonzero" d="${petal(g, h, 14, 74)}"/><path class="pf" d="${petal(g, h, 14, 14 + 60 * x.len)}"/></g>`; }).join('');
+    $('gdsFlower').setAttribute('aria-label', planExCountText(n));
+    const dot = (col, txt)=> `<span><i style="background:${col}"></i>${txt}</span>`;
+    $('gdsLegend').innerHTML = !c.it.own ? dot(k.h, t('gdMain', 'Główne')) + dot(k.h2, t('gdAcc', 'Uzupełniające')) : L.some(x=> x.w) ? t('gdLegendKg', 'Im dłuższy płatek, tym większy ciężar') : t('gdLegendEx', 'Każdy płatek to jedno ćwiczenie');
+    const inf = $('gdsInfo');
+    inf.classList.toggle('has-kg', L.some(x=> x.w)); inf.style.setProperty('--n', c.it.own ? k.n : M);
+    haptic('light');
+    acctSheetOpen('gymDeckSheet');
+    fit();
+    pick(q && q.r > .07 ? Math.min(n - 1, Math.floor(q.a * n)) : Math.max(0, L.findIndex(x=> x.up)), true);
+    $('gdsClose').focus({ preventScroll:true });
+  }
+  function closeSheet(viaDrag){ acctSheetClose('gymDeckSheet', viaDrag); if(sc){ const b = sc.box.querySelector('.gd-fl'); if(b) b.focus({ preventScroll:true }); } }
+  function wireSheet(){
+    const fl = $('gdsFlower');
+    let id = null;
+    const at = (e, min)=>{ const q = angle(e, fl); if(q.r > min) pick(Math.min(sc.it.n - 1, Math.floor(q.a * sc.it.n))); };
+    fl.addEventListener('touchstart', e=> e.stopPropagation(), { passive:true });   // palec po płatkach zmienia ćwiczenie, nie ściąga okna
+    fl.addEventListener('pointerdown', e=>{ id = e.pointerId; try{ fl.setPointerCapture(id); }catch(_){} at(e, 0); });
+    fl.addEventListener('pointermove', e=>{ if(e.pointerId === id) at(e, .07); });
+    const up = e=>{ if(e.pointerId === id) id = null; };
+    fl.addEventListener('pointerup', up); fl.addEventListener('pointercancel', up);
+    $('gymDeckSheet').addEventListener('keydown', e=>{
+      const k = { ArrowLeft:-1, ArrowUp:-1, ArrowRight:1, ArrowDown:1 }[e.key], n = sc ? sc.it.n : 0;
+      if(e.key === 'Escape') closeSheet(); else if(k && n){ e.preventDefault(); pick((si + k + n) % n); } else if(e.key === 'Tab') e.preventDefault();
+    });
+    mSheetDrag('gymDeckSheet', closeSheet);
+  }
+  return { render, hide, closeSheet, item, group, state:()=>({ group:S.length ? cur().id : '', groups:S.map(s=> s.C.map(c=> c.it)), at:S.map(s=> s.g.x), idle:!raf, CH }) };
+})();
+function closeGymDeckSheet(viaDrag){ gymDeck.closeSheet(viaDrag); }
 /* Treningi z planów są schowane pod przyciskiem (przeglądanie planów jest w Planach); domyślnie zwinięte. */
 let gymWsOpen = false;
 function gymWsSyncToggleV2(){
