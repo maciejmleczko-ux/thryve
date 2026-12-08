@@ -2013,6 +2013,8 @@ button.dash-coach{cursor:pointer;}
 .plansv2-sec-label{margin:0;font-size:var(--m-fs-2xs);font-weight:500;letter-spacing:.0909em;text-transform:uppercase;color:var(--m-ink);}
 .plansv2-sec-links{display:flex;align-items:center;gap:4px;}
 .plansv2-link{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 6px;border:0;background:none;font-family:inherit;font-size:var(--m-fs-2xs);font-weight:500;letter-spacing:.0909em;text-transform:uppercase;color:var(--m-plan-c-hard);cursor:pointer;}   /* #cd1200 zamiast #ff3300: 5,7:1 na jasnym tle */
+.plansv2-showm{display:flex;justify-content:center;}
+.pal-seg[hidden]{display:none;}
 .plansv2-link .ph{width:12px;height:12px;transform:rotate(-90deg);flex:none;}
 .plansv2-link .ph svg{width:12px;height:12px;}
 .plansv2-row{display:flex;align-items:stretch;gap:8px;margin:0 calc(var(--plansv2-gutter) * -1);padding:0 var(--plansv2-gutter);overflow-x:auto;overflow-y:hidden;scroll-snap-type:x proximity;scroll-padding:0 var(--plansv2-gutter);-webkit-overflow-scrolling:touch;scrollbar-width:none;touch-action:pan-x pan-y;}
@@ -4264,6 +4266,17 @@ const SFX = (()=>{
 // first touch unlocks the audio context (iOS requires a user gesture)
 document.addEventListener('touchstart', ()=> SFX.unlock(), {passive:true, once:true});
 document.addEventListener('mousedown', ()=> SFX.unlock(), {once:true});
+/* Ustawienia → Wygląd → Plany Mekkio: gotowe plany można schować z list (nie usuwa planów ani danych). Tylko lokalnie, jak układ Pulpitu.
+   Filtr: planListed() / listedPlans() przy visiblePlans(). Deklaracja tutaj, bo buildProfileSettingsV2() czyta ją już przy starcie. */
+const LS_MEKKIO_PLANS = 'mekkio_show_plans_v1';
+let mekkioPlansOn = (()=>{ try{ return localStorage.getItem(LS_MEKKIO_PLANS) !== '0'; }catch(e){ return true; } })();
+function setMekkioPlansOn(on){
+  mekkioPlansOn = !!on;
+  try{ if(mekkioPlansOn) localStorage.removeItem(LS_MEKKIO_PLANS); else localStorage.setItem(LS_MEKKIO_PLANS, '0'); }catch(e){}
+  const row = document.getElementById('setMekkioPlansRow');
+  if(row){ row.setAttribute('aria-checked', mekkioPlansOn ? 'true' : 'false'); row.querySelector('.acct-toggle').classList.toggle('on', mekkioPlansOn); }
+  renderPlansList();   // Trening i „Plan na dziś” malują się przy każdym wejściu
+}
 function setSoundOn(on){
   soundOn = !!on;
   try{ localStorage.setItem(LS_SOUND, soundOn ? '1' : '0'); }catch(e){}
@@ -10224,7 +10237,7 @@ function kcalPaint(){
 /* ---------- plan na dziś: okno z Pulpitu ---------- */
 function planTodayRowsHtml(){
   const cur = todayPlanId();
-  return visiblePlans().map(p=>{
+  return listedPlans().map(p=>{
     const tn = planTone(p), f = planFacts(p), on = p.id === cur;
     return `<button type="button" class="pt-row ${tn.cls}${on ? ' is-on' : ''}${tn.own ? ' is-own' : ''}" role="radio" aria-checked="${on}" style="--pt-bg:${tn.bg};--pt-fg:${tn.fg}" onclick="planTodayPick('${escHtml(p.id)}')">
       <span class="pt-t"><span>${escHtml(dashPlanShortName(planDisplayName(p)))}</span><span class="plc-stats"><span class="plc-stat">${ph('calendar-dots')}${escHtml(palDaysText(f.daysCount))}</span><span class="plc-stat">${ph('barbell')}${escHtml(planExCountText(plcPerDay(f)))}</span><span class="plc-stat">${ph('clock-countdown')}~${f.minutes} min</span></span></span>
@@ -10813,9 +10826,13 @@ function weightTrend(days){
    PATCH — drobne poprawki, zauważone błędy — NIE dostają wpisu w CHANGELOG,
            popup "co nowego" nie pokazuje się dla wersji bez wpisu (patrz init).
    Dopisz nowy wpis na górze CHANGELOG tylko przy bumpie MAJOR lub MINOR. */
-const APP_VERSION = "4.118.3";
+const APP_VERSION = "4.119.0";
 const LS_LAST_SEEN_VERSION = "fitlog_last_seen_version_v1";
 const CHANGELOG = {
+  "4.119.0": {
+    pl: { headline:'Tylko Twoje plany', added:['Ukryj gotowe plany Mekkio, jeśli trenujesz według własnych: w Ustawieniach, w sekcji Wygląd, wyłącz „Plany Mekkio”. W każdej chwili włączysz je z powrotem.'] },
+    en: { headline:'Just your plans', added:['Hide the ready-made Mekkio plans if you train with your own: in Settings, under Appearance, turn off “Mekkio plans”. You can bring them back at any time.'] },
+  },
   "4.118.0": {
     pl: { headline:'Łydki na suwnicy', added:['Zapisuj wspięcia na palce na suwnicy jako osobne ćwiczenie „Leg Press Calf Raise” z własną historią i rekordami.'] },
     en: { headline:'Calves on the leg press', added:['Log calf raises on the leg press as a separate exercise, Leg Press Calf Raise, with its own history and records.'] },
@@ -12810,7 +12827,9 @@ function buildProfileSettingsV2(animate){
   const showHealth = IS_NATIVE && !!capPlugin('HealthPlugin');
   const sec0 = sec('', t('setLook', 'WYGLĄD'),
     row({ on: 'dashOpenCustomize()', n: t('setLookDash', 'Pulpit'), s: t('setLookDashSub', 'Co widzisz i w jakiej kolejności') }) +
-    row({ on: 'statsV2OpenCustomize()', n: t('setLookStats', 'Postępy'), s: t('setLookStatsSub', 'Sekcje ekranu Postępy') }), 0);
+    row({ on: 'statsV2OpenCustomize()', n: t('setLookStats', 'Postępy'), s: t('setLookStatsSub', 'Sekcje ekranu Postępy') }) +
+    row({ id: 'setMekkioPlansRow', on: 'setMekkioPlansOn(!mekkioPlansOn)', n: t('plansV2MekkioPlans', 'Plany Mekkio'), s: t('setLookPlansSub', 'Pokazuj gotowe plany obok Twoich'),
+      extra: ` role="switch" aria-checked="${mekkioPlansOn ? 'true' : 'false'}"`, right: `<span class="acct-toggle acct-toggle--s${mekkioPlansOn ? ' on' : ''}"><span class="acct-toggle-knob"></span></span>` }), 0);
   const sec1 = sec('', t('setNotif', 'POWIADOMIENIA I DŹWIĘK'),
     row({ id: 'acctReminderRows', on: 'openReminderSheet()', n: t('setReminder', 'Przypomnienie o treningu'), hidden: !IS_NATIVE, help: true, under: '<span class="pf-pill" id="setReminderV" hidden></span>' }) +
     row({ id: 'setSoundRow', on: 'setSoundOn(!soundOn)', n: t('setSounds', 'Dźwięki'), s: t('setSoundsSub', 'Odliczanie przerwy i koniec treningu'),
@@ -17559,7 +17578,7 @@ function saveWorkoutV2(){
    ============================================================ */
 const LS_TRAINING_PLANS = "fitlog_training_plans_v1";
 const LS_STARRED_PLAN = "fitlog_starred_plan_v1";
-/* Plany Mekkio (builtin:true) są na stałe: nie da się ich usunąć ani ukryć (od E1, decyzja P14).
+/* Plany Mekkio (builtin:true) są na stałe: nie da się ich usunąć (od E1, decyzja P14), można je tylko schować z list (mekkioPlansOn, 4.119.0).
    Stary klucz poniżej trzymał listę usuniętych planów Mekkio; dziś jest tylko sprzątany
    (restoreDeletedBuiltinPlansOnce) — brakujące plany wbudowane wracają z definicji. */
 const LS_DELETED_BUILTIN_PLANS = "fitlog_deleted_builtin_plans_v1";
@@ -17888,6 +17907,11 @@ const isPlusPlanId = id => !PLANS_PLUS_ENABLED && NEW_BUILTIN_PLAN_DEFS.some(d=>
 // a plus plan that is on the device (test build, cloud) but not unlocked: kept as data, hidden in every list and picker
 const isPlanHidden = p => !!p && isPlusPlanId(p.id);
 const visiblePlans = () => trainingPlans.filter(p=> !isPlanHidden(p));
+/* Plany na listach do wyboru. Przy wyłączonych planach Mekkio zostają własne oraz plan Mekkio, który jest aktywny albo wybrany na dziś; w onboardingu widać wszystkie.
+   Wejście po id (szczegół, Start, polecany plan) dalej idzie przez visiblePlans(). */
+const mekkioPlansShown = () => mekkioPlansOn || planOnboardingActive;
+const planListed = p => !p.builtin || mekkioPlansShown() || p.id === starredPlanId || p.id === todayPlanId();
+const listedPlans = () => visiblePlans().filter(planListed);
 /* Plan schedule entries are full copies of the exercise object taken at
    the time they were added — renaming/re-iconing an exercise in the
    library doesn't reach copies already baked into someone's saved plan.
@@ -19090,6 +19114,8 @@ function plansV2SectionHtml(seg, label, cardsHtml, rise, extraLinkHtml, noAll){
     <div class="plansv2-row" data-row="${seg}">${cardsHtml}</div>
   </section>`;
 }
+// Powrót planów Mekkio ukrytych w Ustawieniach (Wygląd): link na końcu Planów i Wszystkich planów
+function plansV2ShowMekkioHtml(rise){ return `<div class="plansv2-showm${rise}"><button type="button" class="plansv2-link m-press" data-pa="show-mekkio">${t('plansV2ShowMekkio', 'Pokaż plany Mekkio')}</button></div>`; }
 // Hero: aktywny plan (karta „Twój plan” jak na Pulpicie, plus tydzień) albo stan „brak wybranego planu” (Figma 09).
 function plansV2HeroHtml(animate){
   const rc = i => animate ? ` m-rise-tile" style="--i:${i}` : '';
@@ -19111,7 +19137,7 @@ function plansV2HeroHtml(animate){
       <div class="dash-hero dash-hero--nop">
         <p class="dash-hero-eyebrow">${t('dashNoPlanChosen', 'Brak wybranego planu')}</p>
         <h2 class="dash-hero-title">${t('dashPickPlanTitle', 'Wybierz plan')}</h2>
-        <p class="plansv2-nop-desc">${t('plansV2NoPlanDesc', 'Wybierz jeden z planów poniżej, a pokażemy tu tydzień i dzisiejszy trening.')}</p>
+        <p class="plansv2-nop-desc">${mekkioPlansShown() ? t('plansV2NoPlanDesc', 'Wybierz jeden z planów poniżej, a pokażemy tu tydzień i dzisiejszy trening.') : t('plansV2NoPlanOwnDesc', 'Wybierz albo stwórz własny plan, a pokażemy tu tydzień i dzisiejszy trening.')}</p>
       </div>
       <button type="button" class="dash-tile dash-tile--bot dash-free-solo plansv2-nop-free m-press" data-pa="free">
         <span><span class="dash-free-t">${t('dashFreeT', 'Trenuj po swojemu')}</span><span class="dash-free-d">${t('plansV2FreeD', 'Wybierz ćwiczenia, dodaj własne.')}</span></span><span class="dash-circ">${dashArrowRight()}</span>
@@ -19437,7 +19463,7 @@ function palMatches(f){
 }
 // Plany bieżącego segmentu po filtrach (w „Wszystkie”: najpierw moje, potem Mekkio).
 function palPlans(){
-  const listed = visiblePlans();
+  const listed = listedPlans();
   let pool;
   if(palSeg === 'own') pool = listed.filter(p=> !p.builtin);
   else if(palSeg === 'mekkio') pool = listed.filter(p=> p.builtin);
@@ -19518,6 +19544,9 @@ function renderAllPlansV2(animate){
     root.__wired = true;
   }
   const seg = document.getElementById('palSeg');
+  const shown = mekkioPlansShown();
+  if(!shown) palSeg = 'all';   // bez planów Mekkio nie ma czego dzielić na segmenty
+  seg.hidden = !shown;
   seg.querySelectorAll('.ai-chip').forEach(b=> b.setAttribute('aria-checked', b.dataset.seg === palSeg ? 'true' : 'false'));
   if(animate) seg._segPrev = null;   // wejście na ekran: pigułka segmentu od razu na miejscu
   const rc = i => animate ? ` m-rise" style="--i:${Math.min(i, 7)}` : '';
@@ -19525,9 +19554,9 @@ function renderAllPlansV2(animate){
   let html = '';
   if(palSeg === 'ai'){
     html = palAiHtml(rc(0));
-  } else if(palSeg === 'own' && !list.length && !palFilterOn()){
+  } else if((palSeg === 'own' || !shown) && !list.length && !palFilterOn()){
     // Figma 620:20381: pusta karta, pod nią rząd Mekkio i miejsce na Mekkio+ (bez filtrów, bo nie ma czego filtrować)
-    const mekkio = visiblePlans().filter(p=> p.builtin);
+    const mekkio = shown ? visiblePlans().filter(p=> p.builtin) : [];
     html = palEmptyHtml('own', rc(0)) + `<div class="pal-more">`
       + (mekkio.length ? plansV2SectionHtml('mekkio', t('plansV2MekkioPlans', 'Plany Mekkio'), mekkio.map(buildPlanCardV2).join(''), rc(1)) : '')
       + plansV2AiSectionHtml(rc(2)) + `</div>`;
@@ -19539,8 +19568,9 @@ function renderAllPlansV2(animate){
       html += `<div class="pal-list">${list.map((p, i)=> buildPlanListRowV2(p, rc(i + 2))).join('')}${palSeg === 'all' && !palFilterOn() ? palAiHtml(rc(list.length + 2)) : ''}</div>`;
     }
   }
+  if(!shown) html += plansV2ShowMekkioHtml(rc(list.length + 2));
   body.innerHTML = html;
-  segGlide(seg, !animate);
+  if(shown) segGlide(seg, !animate);
   palRefreshScroll();
 }
 // Jak w renderPlansListV2(): przewijanie strony tylko, gdy lista naprawdę nie mieści się nad pływającym menu (scrollHeight, nie rect.bottom).
@@ -19573,6 +19603,7 @@ function palAct(e){
     case 'new': openPlanEditorV2(null); break;
     case 'import': openImportPlanCodeModal(); break;
     case 'all': palSetSeg(el.dataset.seg); break;
+    case 'show-mekkio': setMekkioPlansOn(true); break;
     case 'ai': toast(t('plansV2Soon', 'Wkrótce')); break;
   }
 }
@@ -19600,7 +19631,7 @@ function palFilterOptions(k){
   if(k === 'level') return ['easy', 'mid', 'hard'].map(v=> ({ v, label: plcLevelText(v) }));
   if(k === 'goal'){
     const seen = [];
-    visiblePlans().forEach(p=>{ const f = planFacts(p), g = f && plcGoalShort(f.goal); if(g && seen.indexOf(g) < 0) seen.push(g); });
+    listedPlans().forEach(p=>{ const f = planFacts(p), g = f && plcGoalShort(f.goal); if(g && seen.indexOf(g) < 0) seen.push(g); });
     return seen.map(v=> ({ v, label: v }));
   }
   if(k === 'days') return ['2', '3', '4', '5'].map(v=> ({ v, label: v === '5' ? '5+' : v }));
@@ -19661,6 +19692,7 @@ function plansV2Act(e){
     case 'new': openPlanEditorV2(null); break;
     case 'import': openImportPlanCodeModal(); break;
     case 'all': openAllPlansV2(el.dataset.seg); break;
+    case 'show-mekkio': setMekkioPlansOn(true); break;
     case 'ai': toast(t('plansV2Soon', 'Wkrótce')); break;
     case 'menu': plansV2OpenCardMenu(el, id); break;
   }
@@ -19690,7 +19722,8 @@ function renderPlansListV2(animate){
   const importCard = !PLAN_SHARE_ENABLED ? '' : `<div class="plc plc--new plc--import m-press" role="button" tabindex="0" data-pa="import" aria-label="${t('plansV2ImportTitle', 'Importuj plan')}">${ph('download-simple')}<span class="plc-newl">${t('plansV2Import', 'Importuj')}</span></div>`;
   let html = plansV2SectionHtml('own', t('plansV2MyPlans', 'Moje plany'), own.map(buildPlanCardV2).join('') + newCard + importCard, rc(1));
   if(trainings.length) html += plansV2SectionHtml('trainings', t('plansV2MyTrainings', 'Moje treningi'), trainings.map(buildPlanCardV2).join(''), rc(2), '', true);
-  if(mekkio.length) html += plansV2SectionHtml('mekkio', t('plansV2MekkioPlans', 'Plany Mekkio'), mekkio.map(buildPlanCardV2).join(''), rc(2));
+  if(!mekkioPlansShown()) html += plansV2ShowMekkioHtml(rc(2));   // aktywny plan Mekkio i tak jest w dużej karcie u góry
+  else if(mekkio.length) html += plansV2SectionHtml('mekkio', t('plansV2MekkioPlans', 'Plany Mekkio'), mekkio.map(buildPlanCardV2).join(''), rc(2));
   html += plansV2AiSectionHtml(rc(3));
   rowsEl.innerHTML = html;
   if(!animate) rowsEl.querySelectorAll('[data-row]').forEach(r=>{ if(kept[r.dataset.row]) r.scrollLeft = kept[r.dataset.row]; });
@@ -22549,7 +22582,8 @@ function renderGymPlanTileV2(animate){
 }
 function renderGymEmptyV2(animate){
   renderGymPlanTileV2(animate);
-  const all = gymWorkoutCatalogV2();
+  const listedIds = new Set(listedPlans().map(p=> p.id));
+  const all = gymWorkoutCatalogV2().filter(e=> listedIds.has(e.planId));   // filtr tutaj, nie w katalogu: Start ze szczegółu planu szuka w całym katalogu
   const own = all.filter(e=> e.session), fromPlans = all.filter(e=> !e.session);
   // „Ostatni trening”: zwykła karta na początku pierwszego widocznego rzędu (powtórka z ostatnimi ciężarami, także treningu spoza planów)
   const lw = lastSavedWorkout();
@@ -25189,7 +25223,7 @@ const STATSD_MAX_PINS = 5;
 const STATSD_SECTIONS = ['chart', 'records', 'stalled', 'muscles', 'cardio', 'body'];   // kolejność domyślna wg listy w Figmie 04: ..., Rozkład mięśni, Kardio, Ciało
 const STATSD_LABELS = { chart: ['stDSecChart', 'Wykres główny'], records: ['stDSecRecords', 'Rekordy'], stalled: ['stDSecStalled', 'Bez postępu'], muscles: ['stDSecMuscles', 'Rozkład mięśni'], body: ['stDSecBody', 'Ciało'], cardio: ['stDSecCardio', 'Kardio'] };
 Object.assign(T_EN, {
-  setLook: 'APPEARANCE', setLookDash: 'Dashboard', setLookDashSub: 'What you see and in which order', setLookStats: 'Progress', setLookStatsSub: 'Sections of the Progress screen',
+  setLook: 'APPEARANCE', setLookDash: 'Dashboard', setLookDashSub: 'What you see and in which order', setLookStats: 'Progress', setLookStatsSub: 'Sections of the Progress screen', setLookPlansSub: 'Show ready-made plans next to yours', plansV2ShowMekkio: 'Show Mekkio plans', plansV2NoPlanOwnDesc: 'Choose or create your own plan, and your week and today’s workout will show up here.',
   dashCustTitle: 'CUSTOMIZE DASHBOARD', dashCustSub: 'Your plan and the START button always stay on top. For the rest, drag to reorder and choose what you see.', dashCustReset: 'Restore defaults', dashBlkWeek: 'This week', dashBlkCoach: 'Coach',
   stDCustTitle: 'CUSTOMIZE SCREEN', stDCustSub: 'Choose what you see in Progress. Drag to change the order.',
   stDSecChart: 'Main chart', stDSecRecords: 'Records', stDSecStalled: 'No progress', stDSecMuscles: 'Muscle split', stDSecBody: 'Body', stDSecCardio: 'Cardio',
