@@ -2,8 +2,8 @@
 
 Pełna historia aplikacji od pierwszego commita (2026-08-21) do teraz: każda wersja, data, co się zmieniło i który commit to zrobił. Służy do szybkiego odnalezienia, **kiedy i dlaczego** coś się zmieniło, oraz do cofnięcia zmiany, jeśli coś się zepsuje.
 
-- **Aktualna wersja:** 4.120.0 (2026-12-09)
-- **Liczba wersji:** 283 · **commitów:** 658
+- **Aktualna wersja:** 4.121.0 (2026-12-09)
+- **Liczba wersji:** 284 · **commitów:** 660
 - Wpisy są ułożone od najnowszego. Nowy wpis dopisuje się na górze sekcji „Dziennik wersji” przy każdym bumpie `APP_VERSION`.
 
 ## Spis treści
@@ -118,6 +118,19 @@ Stan na 4.44.0.
 Każdy wpis: numer wersji, typ (MAJOR/MINOR/PATCH), daty, opis dla użytkownika (jeśli wersja go ma), lista commitów od najnowszego. Pełne uzasadnienie zmian jest w opisie commita (`git show <hash>`).
 
 <!-- NOWE WPISY DOPISUJ PONIŻEJ TEJ LINII (najnowszy na górze) -->
+
+### 4.121.0 · MINOR · 2026-12-09
+
+**Dla użytkownika (wpis „Co nowego”):**
+
+> **Triceps na leżąco.** Dodano: Zapisuj wyciskanie francuskie leżąc z hantlami jako osobne ćwiczenie „Dumbbell Skull Crusher” z własną historią i rekordami. Dodaj do planu prostowanie ramion leżąc na wyciągu: „Lying Cable Triceps Extension”.
+
+**Zakres techniczny:** nowe ćwiczenia „Lying Cable Triceps Extension” (Triceps, maszyny/wyciąg, 3×10–15, 60 s, `lying_ext`, import `lying triceps extension (cable)`, własne ikony M/K `lying_cable_triceps_extension.png` z Weave: ławka ze „Skull Crusher” + wyciąg z „Cable Overhead Triceps Extension”) oraz „Dumbbell Skull Crusher” (Triceps, hantle, 3×10–12, 60 s), wzorzec `lying_ext` w `EXERCISE_META`, opisy PL/EN, słowa do wyszukiwania (`EX_SEARCH_PL` + `scripts/exercise-names-pl.json`). Import Strong/Hevy: `skullcrusher (dumbbell)`, `skull crusher (dumbbell)` i `lying triceps extension (dumbbell)` trafiają teraz do nowego ćwiczenia zamiast do „Skull Crusher”. Własne ikony M/K `icons/exercises/dumbbell_skull_crusher.png` i `female/` (Weave GPT Image 2.5, przeróbka ikon „Skull Crusher”: dwa hantle zamiast łamanej sztangi).
+
+**Commity (2):**
+
+- `610a651` 2026-12-09 — 4.120.0: nowy wygląd wyboru treningu (karty) obok dotychczasowego, przełączniki w Ustawieniach
+- (ten commit) 2026-12-09 — nowe ćwiczenia Dumbbell Skull Crusher i Lying Cable Triceps Extension
 
 ### 4.120.0 · MINOR · 2026-12-09
 
