@@ -4288,13 +4288,13 @@ html.gymdeck-lock, html.gymdeck-lock body{overflow:hidden;height:100dvh;touch-ac
 .wr-stage{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;gap:14px;}
 .wr-stage p{margin:0;}
 .wr-eye{font-size:13px;font-weight:500;letter-spacing:.0884em;text-transform:uppercase;}
-/* plakat: gwiazdka + wąskie wersaliki (Geist 900 ściśnięty transformem, WR_SX w JS), kremowe koło, słowo za krawędzią */
+/* plakat: gwiazdka + duże wersaliki (zwykły Geist 800, ciasne odstępy), kremowe koło, słowo za krawędzią */
 .wr-head{display:flex;align-items:center;gap:10px;}
 .wr-star{flex:none;width:26px;height:26px;}
 .wr-s--light .wr-star,.wr-s--light .wr-eye{color:var(--m-orange);}
-.wr-cond{font-weight:900;text-transform:uppercase;line-height:.86;letter-spacing:-.01em;font-size:84px;}
-.wr-cond > span{display:block;width:max-content;white-space:nowrap;transform:scaleX(.56);transform-origin:left top;}
-.wr-cond--xl{font-size:clamp(180px,64vw,300px);line-height:.8;font-variant-numeric:tabular-nums;}
+.wr-cond{font-weight:800;text-transform:uppercase;line-height:.9;letter-spacing:-.045em;font-size:64px;}
+.wr-cond > span{display:block;width:max-content;white-space:nowrap;}
+.wr-cond--xl{font-size:clamp(120px,44vw,200px);line-height:.82;font-variant-numeric:tabular-nums;}
 .wr-cond--or{color:var(--m-orange);}
 .wr-bleed{position:absolute;left:-.02em;right:0;bottom:-.14em;z-index:1;font-size:300px;line-height:1;pointer-events:none;}
 .wr-tap{font-size:12px;font-weight:600;letter-spacing:.0884em;text-transform:uppercase;opacity:.8;}
@@ -22827,13 +22827,12 @@ function wrapSlides(m){
       `<button type="button" class="wr-btn wr-btn--ghost m-press" onclick="wrapExport('save')">${E(t('wrSave', 'Zapisz obraz'))}</button></div>`) });
   return S;
 }
-// dopasowanie wąskich wersalików do szerokości: linia ściśnięta transformem (WR_SX) nie może wyjść poza slajd; .wr-bleed celowo wychodzi o 3%
-const WR_SX = .56;
+// dopasowanie wersalików do szerokości: linia nie może wyjść poza slajd; .wr-bleed celowo wychodzi o 3%
 function wrapFit(root){
   root.querySelectorAll('.wr-cond > span').forEach(sp=>{
     const box = sp.parentElement, target = box.clientWidth * (box.classList.contains('wr-bleed') ? 1.03 : 1);
     sp.style.fontSize = '';
-    const fs = parseFloat(getComputedStyle(sp).fontSize), w = sp.offsetWidth * WR_SX;
+    const fs = parseFloat(getComputedStyle(sp).fontSize), w = sp.offsetWidth;
     if(w > target && target > 0) sp.style.fontSize = (fs * target / w).toFixed(1) + 'px';
   });
 }
@@ -22966,27 +22965,27 @@ function wrapWire(){
 }
 // zdjęcie maskotki do karty PNG; null = brak pliku albo błąd (karta bez zdjęcia)
 function wrapImg(src){ return new Promise(res=>{ const im = new Image(); im.onload = ()=> res(im); im.onerror = ()=> res(null); im.src = src; }); }
-// karta PNG 1080×1920 (9:16, stories) w stylu plakatu: pomarańcz, wąskie wersaliki (Geist 900 ściśnięty w poziomie),
+// karta PNG 1080×1920 (9:16, stories) w stylu plakatu: pomarańcz, duże wersaliki (zwykły Geist 800),
 // gwiazdka, drobny tekst wersalikami, kremowe koło, ogromny rok wychodzący poza dolną krawędź na yeti. Bez wagi ciała i kcal.
 async function wrapBlob(m, noImg){
   await scEnsureFonts();
-  try{ await document.fonts.load('900 40px Geist'); }catch(e){}
+  try{ await document.fonts.load('800 40px Geist'); }catch(e){}
   const d = wrapCardData(m), W = 1080, H = 1920, c = document.createElement('canvas');
   c.width = W; c.height = H;
   const ctx = c.getContext('2d'), orange = steTok('--m-orange', '#ff3300'), cream = steTok('--m-page-top', '#fbece3'), ink = steTok('--m-ink', '#343941');
   ctx.fillStyle = orange; ctx.fillRect(0, 0, W, H);
   const img = noImg ? null : await wrapImg('icons/wrap/wrap-final.webp');
   if(img){
-    const ih = img.height * W / img.width, y0 = 580;   // okulary yeti ok. 45% wysokości zdjęcia, czyli ~y 1310
+    const ih = img.height * W / img.width, y0 = 540;   // okulary yeti ok. 45% wysokości zdjęcia, czyli ~y 1310
     ctx.drawImage(img, 0, y0, W, ih);
     const g = ctx.createLinearGradient(0, y0, 0, y0 + 320); g.addColorStop(0, orange); g.addColorStop(1, 'rgba(255,51,0,0)');
     ctx.fillStyle = g; ctx.fillRect(0, y0 - 2, W, 322);
   }
-  const SX = .56;   // ściśnięcie w poziomie = krój wąski
-  const condW = (s, px)=>{ ctx.font = scFont(900, px); scLetterSpacing(ctx, 0); return ctx.measureText(s).width * SX; };
+  const SX = 1;   // zwykły Geist, bez ściskania
+  const condW = (s, px)=>{ ctx.font = scFont(800, px); scLetterSpacing(ctx, -px * .045); const w = ctx.measureText(s).width * SX; scLetterSpacing(ctx, 0); return w; };
   const cond = (s, x, y, px, color, align)=>{
     const w = condW(s, px), x0 = align === 'right' ? x - w : align === 'center' ? x - w / 2 : x;
-    ctx.save(); ctx.translate(x0, y); ctx.scale(SX, 1); ctx.fillStyle = color; ctx.textAlign = 'left'; ctx.fillText(s, 0, 0); ctx.restore();
+    ctx.save(); ctx.translate(x0, y); ctx.scale(SX, 1); ctx.font = scFont(800, px); scLetterSpacing(ctx, -px * .045); ctx.fillStyle = color; ctx.textAlign = 'left'; ctx.fillText(s, 0, 0); scLetterSpacing(ctx, 0); ctx.restore();
   };
   const condFit = (s, maxW, px)=>{ const w = condW(s, px); return w > maxW ? px * maxW / w : px; };
   const small = (lines, x, y, align, color)=> lines.forEach((l, i)=>{ ctx.font = scFont(500, 26); ctx.fillStyle = color; ctx.textAlign = align; scLetterSpacing(ctx, 1.5); ctx.fillText(String(l).toUpperCase(), x, y + i * 34); scLetterSpacing(ctx, 0); });
@@ -22998,7 +22997,10 @@ async function wrapBlob(m, noImg){
   small([t('wrIntroEye', 'Podsumowanie roku'), 'Mekkio · ' + d.y], W - 64, 110, 'right', cream);
   // nagłówek: liczby roku jako jeden blok wąskich wersalików
   let y = 420;
-  d.tiles.forEach(([v, l])=>{ const s = (v + ' ' + l).toUpperCase(), px = condFit(s, W - 128, 172); cond(s, 64, y, px, cream); y += 156; });
+  const rows = d.tiles.map(([v, l])=> (v + ' ' + l).toUpperCase()), rpx = Math.min(...rows.map(r=> condFit(r, W - 128, 150)));   // jeden rozmiar dla wszystkich linii = równy blok
+  y = 420 + rpx * .2;
+  rows.forEach(r=>{ cond(r, 64, y, rpx, cream); y += Math.round(rpx * .96); });
+  y += 40;
   if(d.ex) small([t('wrCardEx', 'Ćwiczenie roku'), d.ex], 64, y - 50, 'left', cream);
   small(['Every rep counts.', 'Literally.'], W - 64, y - 50, 'right', cream);
   // kremowe koło jak przycisk na plakacie
