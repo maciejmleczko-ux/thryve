@@ -4298,6 +4298,20 @@ html.gymdeck-lock, html.gymdeck-lock body{overflow:hidden;height:100dvh;touch-ac
 .wr-tb-r{display:flex;gap:8px;}
 .wr-ov.wr-s--light .wr-sh{background:var(--m-orange);border-color:var(--m-orange);color:#fff;}   /* udostępnij = przycisk główny; na kolorze i na zdjęciu biała ramka jak ✕ */
 .wr-ov.wr-vplay .wr-sh{visibility:hidden;}
+/* bębny cyfr: każda cyfra dużej liczby to pasek 0–9 przewijany w pionie (tylko transform), znaki inne niż cyfry stoją */
+.wr-a-slam{position:relative;}
+.is-reel{display:inline-flex;align-items:center;height:1lh;vertical-align:top;}
+.wr-reel,.wr-reel-x{display:block;height:1em;line-height:1em;white-space:pre;}
+.wr-reel{position:relative;overflow:hidden;overflow:clip;}
+.wr-reel-w{visibility:hidden;}   /* szerokość komórki = szerokość docelowej cyfry (jedynka jest węższa) */
+.wr-reel-s{position:absolute;top:-.2em;left:-50%;right:-50%;text-align:center;transform:translateY(var(--y));}
+.wr-reel-s > i{display:block;height:1.4em;line-height:1.4em;font-style:normal;}   /* odstęp między cyframi na pasku: w okienku 1em nie widać ścinków sąsiednich cyfr */
+/* rozbłysk: krótkie kreski wylatują z liczby, kiedy ostatnia cyfra stanie */
+.wr-burst{position:absolute;left:50%;top:50%;width:0;height:0;pointer-events:none;}
+.wr-burst i{position:absolute;left:0;top:-2px;width:44px;height:4px;border-radius:2px;background:currentColor;opacity:0;transform-origin:0 50%;}
+/* wyjście slajdu: treść gaśnie i lekko rośnie, zanim wejdzie następny */
+.wr-stage.wr-leaving{opacity:0;transition:opacity var(--m-dur-quick) ease;}
+.wr-stage.wr-leaving > :not(.wr-vid):not(.wr-photo){scale:1.05;transition:scale var(--m-dur-quick) var(--m-ease-exit);}
 .wr-s--light .wr-x{border-color:var(--m-orange);background:rgba(255,255,255,.6);}
 .wr-stage{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;gap:14px;}
 .wr-stage p{margin:0;}
@@ -4412,6 +4426,11 @@ html.gymdeck-lock, html.gymdeck-lock body{overflow:hidden;height:100dvh;touch-ac
   .wr-a-up,.wr-a-pop,.wr-a-zoom,.wr-a-spin,.wr-a-ch .wr-c{animation-fill-mode:backwards;animation-delay:calc(var(--wr-base,0s) + var(--i,0) * var(--wr-step));}
   .wr-a-up{animation:wrUp var(--m-dur-pop) var(--m-ease) backwards;animation-delay:calc(var(--wr-base,0s) + var(--i,0) * var(--wr-step));}
   .wr-a-pop{animation:wrPop var(--m-dur-tile) var(--m-ease-spring) backwards;animation-delay:calc(var(--wr-base,0s) + var(--i,0) * var(--wr-step));}
+  .wr-a-slam{animation:wrSlam var(--m-dur-pop) linear backwards;animation-delay:calc(var(--wr-base,0s) + var(--i,0) * var(--wr-step));}
+  .wr-reel-s{animation:wrReel calc(var(--m-dur-draw) * var(--r,1.4)) var(--m-ease) backwards;animation-delay:calc(var(--wr-base,0s) + var(--i,0) * var(--wr-step));}
+  .wr-burst i{animation:wrBurst var(--m-dur-tile) var(--m-ease) backwards;animation-delay:var(--d,0s);}
+  .wr-cam.wr-cam--pan{animation-name:wrPan;}
+  .wr-cam--pan .wr-weeks i{animation-delay:calc(var(--k,0) * 12ms);}   /* słupki rosną falą tuż za kamerą */
   .wr-a-zoom{animation:wrZoom var(--m-dur-draw) var(--m-ease) backwards;animation-delay:calc(var(--wr-base,0s) + var(--i,0) * var(--wr-step));}
   .wr-a-spin{animation:wrSpin var(--m-dur-tile) var(--m-ease-spring) backwards;animation-delay:calc(var(--wr-base,0s) + var(--i,0) * var(--wr-step));}
   .wr-a-ch .wr-c{animation:wrCh var(--m-dur-pop) var(--m-ease-spring) backwards;animation-delay:calc(var(--wr-base,0s) + var(--i,0) * var(--wr-step) + var(--c,0) * 40ms);}
@@ -4427,6 +4446,12 @@ html.gymdeck-lock, html.gymdeck-lock body{overflow:hidden;height:100dvh;touch-ac
   .wr-a-card::after{content:'';position:absolute;inset:-20% -60%;background:linear-gradient(105deg,transparent 40%,rgba(255,255,255,.55) 50%,transparent 60%);transform:translateX(100%);animation:wrShine var(--m-dur-draw) var(--m-ease) backwards;animation-delay:var(--m-dur-draw);pointer-events:none;}
   @keyframes wrUp{from{opacity:0;transform:translateY(24px)}}
   @keyframes wrPop{from{opacity:0;transform:scale(.55)}}
+  /* uderzenie: liczba spada z 1,8× i ląduje w 55% (dźwięk + drgnięcie ekranu w tym momencie), potem lekko się odbija */
+  @keyframes wrSlam{0%{opacity:0;transform:scale(1.8);animation-timing-function:var(--m-ease-exit)} 55%{opacity:1;transform:scale(.97);animation-timing-function:var(--m-ease)} 100%{transform:none}}
+  @keyframes wrReel{from{transform:translateY(0)}}
+  @keyframes wrBurst{0%{opacity:0;transform:rotate(var(--a)) translateX(var(--s)) scaleX(.2)} 12%{opacity:1} 100%{opacity:0;transform:rotate(var(--a)) translateX(var(--e)) scaleX(1)}}
+  /* kamera po wykresie tygodni: z bliska od stycznia do grudnia, potem odjazd */
+  @keyframes wrPan{0%,15%{transform:translate(var(--cam-x,0px),var(--cam-y,0px)) scale(2.4)} 62%{transform:translate(calc(var(--cam-x,0px) * -1),var(--cam-y,0px)) scale(2.4)}}
   @keyframes wrZoom{from{opacity:0;transform:scale(1.6)}}
   @keyframes wrSpin{from{opacity:0;transform:rotate(-120deg) scale(.3)}}
   @keyframes wrCh{from{opacity:0;transform:translateY(.55em) rotate(8deg)}}
@@ -4630,7 +4655,7 @@ function haptic(kind){
   }
   (kind === 'success' ? H.notification({ type: 'SUCCESS' })
     : kind === 'warning' ? H.notification({ type: 'WARNING' })
-    : H.impact({ style: kind === 'medium' ? 'MEDIUM' : 'LIGHT' })).catch(()=>{});
+    : H.impact({ style: kind === 'heavy' ? 'HEAVY' : kind === 'medium' ? 'MEDIUM' : 'LIGHT' })).catch(()=>{});
 }
 /* Mekkio motion tokens for JS (WAAPI can't read var()): pulled from the
    :root --m-ease-* custom properties so CSS stays the single source. */
@@ -5703,7 +5728,7 @@ document.addEventListener('gesturechange', function(e){ e.preventDefault(); });
 <!-- Mekkio Wrap: podsumowanie roku (wrapOpen / wrapShow / wrapClose). Treść slajdów renderuje wrapSlides(). -->
 <div class="wr-ov hidden" id="wrapOverlay" role="dialog" aria-modal="true" aria-label="Mekkio Wrap">
   <div class="wr-prog" id="wrapBars" aria-hidden="true"></div>
-  <div class="wr-topbar"><span class="wr-brand" id="wrapBrand" role="img" aria-label="Mekkio"></span><span class="wr-tb-r"><button type="button" class="wr-x wr-sh" id="wrapShareBtn" onclick="wrapShareSlide()" aria-label="Udostępnij"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M7.5 7.5 12 3l4.5 4.5M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg></button><button type="button" class="wr-x" id="wrapClose" onclick="wrapClose()" aria-label="Zamknij"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></span></div>
+  <div class="wr-topbar"><span class="wr-brand" id="wrapBrand" role="img" aria-label="Mekkio"></span><span class="wr-tb-r"><button type="button" class="wr-x wr-snd" id="wrapSndBtn" onclick="wrapSnd()" aria-label="Wycisz"></button><button type="button" class="wr-x wr-sh" id="wrapShareBtn" onclick="wrapShareSlide()" aria-label="Udostępnij"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M7.5 7.5 12 3l4.5 4.5M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg></button><button type="button" class="wr-x" id="wrapClose" onclick="wrapClose()" aria-label="Zamknij"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></span></div>
   <div class="wr-stage" id="wrapStage" aria-live="polite"></div>
 </div>
 <div class="onboard-overlay hidden plansv2-customize-overlay m-sheet2" id="monthSumSheet" onclick="if(event.target===this) msCloseSheet()">
@@ -22775,7 +22800,7 @@ Object.assign(T_EN, {
   wrRgEye: 'Consistency', wrRgT: n => `${n} ${n === 1 ? 'week' : 'weeks'} in a row`, wrRgD: 'Your longest run without a week off.',
   wrRgWord: n => `${n === 1 ? 'week' : 'weeks'} in a row`, wrGrLeastA: g => `Least attention: ${g}.`, wrGrLeastB: y => `Maybe in ${y}?`,
   wrRgBest: 'Best month', wrFinEye: y => `Your ${y}`, wrFinT: 'My year at the gym', wrCardHours: 'at the gym', wrCardVol: 'lifted', wrCardEx: 'Exercise of the year',
-  wrShare: 'Share', wrShareSlide: 'Share this slide', wrSave: 'Save image', wrShareText: y => `My ${y} in Mekkio 💪`, wrFile: 'year', wrClose: 'Close',
+  wrShare: 'Share', wrShareSlide: 'Share this slide', wrSndOn: 'Turn sound on', wrSndOff: 'Mute', wrSave: 'Save image', wrShareText: y => `My ${y} in Mekkio 💪`, wrFile: 'year', wrClose: 'Close',
   wrMonthsShort: ['Jan', 'Apr', 'Jul', 'Oct', 'Dec'],
 });
 const WRAP_MIN_WORKOUTS = 5;
@@ -22879,7 +22904,7 @@ function wrapSlides(m){
   const h = Math.round(m.durationMin / 60);
   const wkWord = LANG === 'en' ? t('wrWkWord', '', m.workouts) : plTreningWord(m.workouts);
   S.push({ sh: { k: 'wk', lead: t('wrWkLead', 'Za Tobą'), n: m.workouts, word: wkWord, p: t('wrHoursD', `Średnio ${Math.round(m.durationMin / m.workouts)} min na trening.`, Math.round(m.durationMin / m.workouts)), h }, cls: 'wr-s--blue wr-ctr', html: photo('treningi') + A('up', 0, `<p class="wr-lead">${E(t('wrWkLead', 'Za Tobą'))}</p>`) +
-    cond('pop', 1, [num(m.workouts, 0)], 'wr-cond--xl') + cond('ch', 2, [E(wkWord)], 'wr-cond--wk') +
+    cond('slam', 1, [num(m.workouts, 0)], 'wr-cond--xl') + cond('ch', 2, [E(wkWord)], 'wr-cond--wk') +
     A('up', 4, `<p class="wr-p">${E(t('wrHoursD', `Średnio ${Math.round(m.durationMin / m.workouts)} min na trening.`, Math.round(m.durationMin / m.workouts)))}</p>`) +
     (h > 0 ? A('spin', 6, `<b>${formatDashNum(h, 0)} h</b><span>${E(t('wrCardHours', 'na siłowni'))}</span>`, 'div', 'wr-dot') : '') });
   if(m.volumeKg > 0){
@@ -22890,7 +22915,7 @@ function wrapSlides(m){
     const box = (i, v, l) => A('up', i, `<p class="wr-box-big">${v}</p><p class="wr-box-l">${E(l)}</p>`, 'div', 'wr-box wr-box--glass');
     S.push({ sh: { k: 'vol', lead: t('wrVolLead', 'Łącznie podniesione'), big: `${vn} ${vu}`, p: t('wrCmp', `To mniej więcej ${n} ${thing}.`, n, k),
       boxes: [[m.sets, LANG === 'en' ? t('wrSets', 'sets') : plPlural(m.sets, 'seria', 'serie', 'serii')], [m.reps, LANG === 'en' ? t('wrReps', 'reps') : plPlural(m.reps, 'powtórzenie', 'powtórzenia', 'powtórzeń')]] }, cls: 'wr-s--mascot wr-ctr', vid: 'ciezar', html: vid('ciezar'), after: A('up', 0, `<p class="wr-lead">${E(t('wrVolLead', 'Łącznie podniesione'))}</p>`) +
-      cond('pop', 1, [`${E(vn)} ${E(vu)}`], 'wr-cond--vol') + A('up', 2, `<p class="wr-p">${E(t('wrCmp', `To mniej więcej ${n} ${thing}.`, n, k))}</p>`) +
+      cond('slam', 1, [`<span class="wr-num">${E(vn)}</span> ${E(vu)}`], 'wr-cond--vol') + A('up', 2, `<p class="wr-p">${E(t('wrCmp', `To mniej więcej ${n} ${thing}.`, n, k))}</p>`) +
       `<div class="wr-stack wr-bottom">${box(4, num(m.sets, 0), LANG === 'en' ? t('wrSets', 'sets') : plPlural(m.sets, 'seria', 'serie', 'serii'))}` +
         `${box(5, num(m.reps, 0), LANG === 'en' ? t('wrReps', 'reps') : plPlural(m.reps, 'powtórzenie', 'powtórzenia', 'powtórzeń'))}</div>` });
   }
@@ -22910,7 +22935,7 @@ function wrapSlides(m){
   }
   if(m.records > 0 || m.jump){
     const j = m.jump;
-    S.push({ sh: { k: 'pr', n: m.records, word: LANG === 'en' ? t('wrPrWord', '', m.records) : plRekordWord(m.records), best: t('wrPrBest', 'Największy postęp'), j }, cls: 'wr-s--mascot wr-ctr wr-s--pr', vid: 'rekordy', html: vid('rekordy'), after: cond('pop', 0, [num(m.records, 0)], 'wr-cond--xl') +
+    S.push({ sh: { k: 'pr', n: m.records, word: LANG === 'en' ? t('wrPrWord', '', m.records) : plRekordWord(m.records), best: t('wrPrBest', 'Największy postęp'), j }, cls: 'wr-s--mascot wr-ctr wr-s--pr', vid: 'rekordy', html: vid('rekordy'), after: cond('slam', 0, [num(m.records, 0)], 'wr-cond--xl') +
       cond('ch', 1, [E(LANG === 'en' ? t('wrPrWord', '', m.records) : plRekordWord(m.records))], 'wr-cond--pr') +
       (j ? A('up', 3, `<p class="wr-box-l">${E(t('wrPrBest', 'Największy postęp'))}</p><p class="wr-cond wr-cond--name"><span>${escHtml(j.name)}</span></p>` +
         wrapLine(j.pts) + `<p class="wr-line-l"><span class="wr-a-pop" style="--i:6">${fmtW0(j.fromKg)} ${wUnit()}</span><span class="wr-a-pop" style="--i:8">${fmtW0(j.toKg)} ${wUnit()}</span></p>`, 'div', 'wr-box wr-box--glass wr-bottom wr-box--pr') : '') });
@@ -22919,9 +22944,9 @@ function wrapSlides(m){
   const mlab = LANG === 'en' ? t('wrMonthsShort') : ['sty', 'kwi', 'lip', 'paź', 'gru'];
   const bmN = m.bestMonthN, bmWord = LANG === 'en' ? t('wrWkWord', '', bmN) : plTreningWord(bmN);
   S.push({ sh: { k: 'rg', n: m.streak, word: t('wrRgWord', `${plPlural(m.streak, 'tydzień', 'tygodnie', 'tygodni')} z rzędu`, m.streak), p: t('wrRgD', 'Twoja najdłuższa seria bez tygodnia przerwy.'), weeks: m.weeks, mlab, best: t('wrRgBest', 'Najlepszy miesiąc'), month: MONTH_NAMES[m.bestMonth], sub: `${bmN} ${bmWord}` }, cls: 'wr-s--plum wr-ctr wr-camslide wr-s--rg', html: photo('regularnosc') +
-    `<div>${cond('pop', 0, [num(m.streak, 0)], 'wr-cond--streak')}${cond('ch', 1, split2(t('wrRgWord', `${plPlural(m.streak, 'tydzień', 'tygodnie', 'tygodni')} z rzędu`, m.streak)))}</div>` +
+    `<div>${cond('slam', 0, [num(m.streak, 0)], 'wr-cond--streak')}${cond('ch', 1, split2(t('wrRgWord', `${plPlural(m.streak, 'tydzień', 'tygodnie', 'tygodni')} z rzędu`, m.streak)))}</div>` +
     A('up', 3, `<p class="wr-p wr-p--rg">${E(t('wrRgD', 'Twoja najdłuższa seria bez tygodnia przerwy.'))}</p>`) +
-    `<div class="wr-cam"><div class="wr-weeks" aria-hidden="true">${m.weeks.map((v, k)=> `<i class="${v ? '' : 'is-0'}" style="--k:${k};transform:scaleY(${v ? (0.15 + 0.85 * v / wmax).toFixed(3) : 0.05})"></i>`).join('')}</div><p class="wr-mon">${mlab.map(x=> `<span>${E(x)}</span>`).join('')}</p></div>` +
+    `<div class="wr-cam wr-cam--pan"><div class="wr-weeks" aria-hidden="true">${m.weeks.map((v, k)=> `<i class="${v ? '' : 'is-0'}" style="--k:${k};transform:scaleY(${v ? (0.15 + 0.85 * v / wmax).toFixed(3) : 0.05})"></i>`).join('')}</div><p class="wr-mon">${mlab.map(x=> `<span>${E(x)}</span>`).join('')}</p></div>` +
     A('up', 5, `<p class="wr-box-l">${E(t('wrRgBest', 'Najlepszy miesiąc'))}</p><p class="wr-box-m">${E(MONTH_NAMES[m.bestMonth])}</p><p class="wr-box-s">${bmN} ${E(bmWord)}</p>`, 'div', 'wr-box wr-box--glass') });
   S.push({ sh: { k: 'fin' }, cls: 'wr-s--light', fin: true, vid: 'final', html: vid('final'), after: `<div class="wr-card-wrap"><div class="wr-card-box wr-a-card"><img class="wr-card-img" id="wrapCardImg" alt="${E(t('wrFinT', 'Mój rok na siłowni'))}"></div></div>` +
     A('up', 4, `<button type="button" class="wr-btn wr-btn--main m-press" onclick="wrapExport('share')">${E(t('wrShare', 'Udostępnij'))}</button>` +
@@ -22949,12 +22974,121 @@ function wrapPrep(stage){
       sp.innerHTML = Array.from(sp.textContent).map(ch=> ch === ' ' ? '<i class="wr-sp"> </i>' : `<i class="wr-c" style="--c:${c++}">${escHtml(ch)}</i>`).join('');
     });
   }
+  const cues = reduce ? [] : wrapReelify(stage);
   wrapFit(stage);
   if(!reduce){
     const sr = stage.getBoundingClientRect();
-    stage.querySelectorAll('.wr-cam').forEach(el=>{ const r = el.getBoundingClientRect(); el.style.setProperty('--cam-y', ((sr.top + sr.height / 2) - (r.top + r.height / 2)).toFixed(0) + 'px'); });
+    stage.querySelectorAll('.wr-cam').forEach(el=>{ const r = el.getBoundingClientRect(); el.style.setProperty('--cam-y', ((sr.top + sr.height / 2) - (r.top + r.height / 2)).toFixed(0) + 'px');
+      if(el.classList.contains('wr-cam--pan')) el.style.setProperty('--cam-x', (el.offsetWidth * .7).toFixed(0) + 'px'); });   // przy 2,4× lewa krawędź wykresu na lewej krawędzi ekranu
   }
   wrapCountUp(stage);
+  if(!reduce) wrapFx(stage, cues);
+}
+const WR_STEP = 90;   // = --wr-step w CSS (kolejność wejść)
+function wrapBase(){ return document.getElementById('wrapOverlay').classList.contains('wr-camslide') ? MOTION.dur.cam * .72 : 0; }
+// bębny: każda cyfra dużej liczby kręci się jak w automacie i staje po kolei od lewej; zwraca znaczniki czasu dźwięków
+function wrapReelify(stage){
+  const cues = [], base = wrapBase();
+  stage.querySelectorAll('.wr-a-slam .wr-count, .wr-a-slam .wr-num').forEach(el=>{
+    const host = el.closest('.wr-a-slam'), t0 = base + (+(host.style.getPropertyValue('--i') || 0)) * WR_STEP;
+    const ch = Array.from(el.textContent), nd = ch.filter(c=> c >= '0' && c <= '9').length;
+    if(!nd) return;
+    let k = 0, end = 0;
+    el.className = 'is-reel';
+    el.innerHTML = ch.map(c=>{
+      if(c < '0' || c > '9') return `<span class="wr-reel-x">${escHtml(c)}</span>`;
+      const F = (1 + k) * 10 + (+c), r = .9 + .5 * (nd > 1 ? k / (nd - 1) : 1), stop = t0 + r * MOTION.dur.draw;
+      end = Math.max(end, stop); k++;
+      cues.push([stop, ()=>{ WRS.play('tick', .55); haptic('tick'); }]);
+      return `<span class="wr-reel"><span class="wr-reel-w">${c}</span><span class="wr-reel-s" style="--r:${r.toFixed(2)};--y:${(-F / (F + 1) * 100).toFixed(4)}%">${Array.from({ length: F + 1 }, (_, n)=> `<i>${n % 10}</i>`).join('')}</span></span>`;
+    }).join('');
+    for(let j = 1; j <= 9; j++) cues.push([t0 + 30 * j * (1 + j * .18), ()=> WRS.play('tick', .14)]);   // szum kręcenia: coraz rzadsze tyknięcia
+    host.dataset.end = Math.round(end);
+  });
+  return cues;
+}
+// rytm slajdu: dźwięki i wibracje w momentach, w których coś ląduje, powolny dryf treści (głębia), drgnięcie ekranu przy uderzeniu liczby
+function wrapFx(stage, cues){
+  const w = wrap; if(!w) return;
+  const s = w.slides[w.i], ov = document.getElementById('wrapOverlay'), base = wrapBase();
+  const at = el => base + (+(el.style.getPropertyValue('--i') || 0)) * WR_STEP;
+  const shake = ()=>{ if(wrap === w) w.fx.push(ov.animate([{ translate: '0 0' }, { translate: '0 7px' }, { translate: '0 -4px' }, { translate: '0 2px' }, { translate: '0 0' }], { duration: MOTION.dur.snap, easing: 'linear' })); };
+  stage.querySelectorAll('.wr-a-slam').forEach(el=>{
+    cues.push([at(el) + MOTION.dur.pop * .55, ()=>{ WRS.play('hit', .9); haptic('heavy'); shake(); }]);
+    const n = el.querySelector('.is-reel'), end = +el.dataset.end;
+    if(!n || !end || !ov.matches('.wr-s--pr, .wr-s--rg')) return;
+    // rozbłysk po zatrzymaniu ostatniej cyfry: kreski startują tuż za obrysem liczby (elipsa), lecą 70 px dalej
+    const rx = n.offsetWidth / 2 + 10, ry = n.offsetHeight / 2;
+    el.insertAdjacentHTML('beforeend', `<i class="wr-burst" style="--d:${(end / 1000).toFixed(3)}s" aria-hidden="true">${Array.from({ length: 10 }, (_, k)=>{ const a = k * 36 + 18, c = Math.cos(a * Math.PI / 180), si = Math.sin(a * Math.PI / 180), r0 = rx * ry / Math.hypot(ry * c, rx * si);
+      return `<i style="--a:${a}deg;--s:${r0.toFixed(0)}px;--e:${(r0 + 70).toFixed(0)}px"></i>`; }).join('')}</i>`);
+    cues.push([end, ()=>{ WRS.play('sparkle', .5); haptic('success'); }]);
+  });
+  stage.querySelectorAll('.wr-bleed').forEach(el=> cues.push([at(el) + MOTION.dur.tile * .5, ()=>{ WRS.play('hit', .55); haptic('medium'); }]));
+  stage.querySelectorAll('.wr-box--glass, .wr-dot').forEach(el=> cues.push([at(el) + MOTION.dur.pop * .3, ()=> WRS.play('pop', .35)]));
+  stage.querySelectorAll('.wr-a-zoom').forEach(el=> cues.push([at(el), ()=> WRS.play('whoosh', .35)]));
+  const pan = stage.querySelector('.wr-cam--pan');
+  if(pan){
+    cues.push([0, ()=> WRS.play('whoosh', .3)]);
+    pan.querySelectorAll('.wr-weeks i:not(.is-0)').forEach((b, n)=>{ if(n % 3) return; cues.push([(+b.style.getPropertyValue('--k')) * 12, ()=>{ WRS.play('tick', .15); haptic('tick'); }]); });
+    cues.push([MOTION.dur.cam * .62, ()=> WRS.play('whoosh', .3)]);
+  } else if(stage.querySelector('.wr-cam')) cues.push([MOTION.dur.cam * .5, ()=> WRS.play('whoosh', .3)]);
+  if(s.fin) cues.push([MOTION.dur.draw, ()=> WRS.play('sparkle', .45)]);
+  else stage.querySelectorAll(':scope > :not(.wr-vid):not(.wr-photo)').forEach(el=>{
+    // dryf przez cały slajd: duże liczby bliżej (szybciej w górę), tło dalej; liniowo, żeby ekran nigdy nie stał
+    const dy = el.classList.contains('wr-bleed') ? -6 : (el.matches('.wr-a-slam') || el.querySelector('.wr-a-slam')) ? -22 : -10;
+    w.fx.push(el.animate([{ translate: '0 0' }, { translate: `0 ${dy}px` }], { duration: MOTION_STORY_MS(), easing: 'linear' }));
+  });
+  if(w.paused) w.fx.forEach(a=> a.pause());
+  wrapCues(cues);
+}
+// zegar slajdu dla dźwięków: stoi razem z pauzą (przytrzymanie, aplikacja w tle), nowy slajd kasuje poprzednie
+function wrapCues(list){
+  const w = wrap; if(!w) return;
+  const id = w.cueId = (w.cueId || 0) + 1, q = list.slice().sort((a, b)=> a[0] - b[0]);
+  if(!q.length) return;
+  let el = 0, last = performance.now();
+  const step = now=>{ if(wrap !== w || w.cueId !== id) return; if(!w.paused) el += now - last; last = now;
+    while(q.length && q[0][0] <= el) q.shift()[1](); if(q.length) requestAnimationFrame(step); };
+  requestAnimationFrame(step);
+}
+// dźwięki Wrap: krótkie efekty z AI (ElevenLabs przez Magnific), Web Audio w trybie „ambient”: cichy przełącznik iPhone'a wycisza, muzyka użytkownika gra dalej
+const WRAP_SND_KEY = 'mekkio_wrap_sound';
+const WRS = (()=>{
+  let ctx = null, loading = null; const buf = {};
+  const on = ()=>{ try{ const v = localStorage.getItem(WRAP_SND_KEY); return v === null ? !!soundOn : v === '1'; }catch(e){ return !!soundOn; } };
+  return {
+    on,
+    set(v){ try{ localStorage.setItem(WRAP_SND_KEY, v ? '1' : '0'); }catch(e){} },
+    init(){   // wywołane z dotknięcia (otwarcie Wrap), inaczej Safari nie odblokuje dźwięku
+      const AC = window.AudioContext || window.webkitAudioContext; if(!AC) return;
+      if(!ctx){ try{ if(navigator.audioSession) navigator.audioSession.type = 'ambient'; }catch(e){} try{ ctx = new AC(); }catch(e){ return; } }
+      if(ctx.state === 'suspended') ctx.resume().catch(()=>{});
+      if(!loading) loading = Promise.all(['hit', 'whoosh', 'tick', 'sparkle', 'success', 'pop'].map(n=> fetch(`icons/wrap/sfx/${n}.m4a`).then(r=> r.ok ? r.arrayBuffer() : Promise.reject(r.status))
+        .then(a=> new Promise((res, rej)=> ctx.decodeAudioData(a, res, rej))).then(b=>{ buf[n] = b; }).catch(()=>{})));
+    },
+    play(n, vol){
+      if(!ctx || !buf[n] || !on()) return;
+      try{ const src = ctx.createBufferSource(), g = ctx.createGain(); src.buffer = buf[n]; g.gain.value = vol == null ? 1 : vol; src.connect(g); g.connect(ctx.destination); src.start(); }catch(e){}
+    },
+  };
+})();
+function wrapSndIcon(){
+  const b = document.getElementById('wrapSndBtn'); if(!b) return;
+  const on = WRS.on();
+  b.innerHTML = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/>${on ? '<path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/>' : '<path d="m22 9-6 6M16 9l6 6"/>'}</svg>`;
+  b.setAttribute('aria-label', on ? t('wrSndOff', 'Wycisz') : t('wrSndOn', 'Włącz dźwięk'));
+}
+function wrapSnd(){ WRS.set(!WRS.on()); WRS.init(); wrapSndIcon(); haptic('light'); }
+// przejście: whoosh, stara treść gaśnie (--m-dur-quick), dopiero potem nowy slajd; szybkie tapnięcia liczą się od celu, nie od starego slajdu
+function wrapGo(i){
+  if(!wrap) return;
+  const n = Math.max(0, Math.min(wrap.slides.length - 1, i)), stage = document.getElementById('wrapStage');
+  WRS.play('whoosh', .3);
+  if(window.matchMedia('(prefers-reduced-motion: reduce)').matches){ wrapShow(n); return; }
+  wrap.goTo = n;
+  stage.classList.add('wr-leaving');
+  clearTimeout(wrap.goT);
+  wrap.goT = setTimeout(()=>{ if(!wrap || wrap.goTo == null) return; const to = wrap.goTo; wrap.goTo = null; wrapShow(to); }, MOTION.dur.quick);
 }
 // dopasowanie wersalików do szerokości: linia nie może wyjść poza slajd; .wr-bleed celowo wychodzi o 3%
 function wrapFit(root){
@@ -22984,7 +23118,8 @@ function wrapOpen(){
   let m = null; try{ m = y ? wrapModel(y) : null; }catch(e){ console.error('wrap model', e); }
   if(!m) return;
   const ov = document.getElementById('wrapOverlay');
-  wrap = { model: m, slides: wrapSlides(m), i: 0, anim: null, paused: false, holdT: 0, held: false, drag: null, busy: false };
+  wrap = { model: m, slides: wrapSlides(m), i: 0, anim: null, paused: false, holdT: 0, held: false, drag: null, busy: false, fx: [], cueId: 0, goTo: null, goT: 0 };
+  WRS.init(); wrapSndIcon();
   document.getElementById('wrapBars').innerHTML = wrap.slides.map(()=> '<i><b></b></i>').join('');
   document.getElementById('wrapClose').setAttribute('aria-label', t('wrClose', 'Zamknij'));
   document.getElementById('wrapShareBtn').setAttribute('aria-label', t('wrShareSlide', 'Udostępnij ten slajd'));
@@ -22998,6 +23133,9 @@ function wrapShow(i){
   if(!wrap) return;
   wrap.i = Math.max(0, Math.min(wrap.slides.length - 1, i));
   const s = wrap.slides[wrap.i], stage = document.getElementById('wrapStage');
+  stage.classList.remove('wr-leaving');
+  wrap.fx.forEach(a=> a.cancel()); wrap.fx = []; wrap.cueId = (wrap.cueId || 0) + 1;
+  clearTimeout(wrap.goT); wrap.goTo = null;
   document.getElementById('wrapOverlay').className = 'wr-ov ' + s.cls + (s.vid ? ' wr-vplay' : '');
   stage.innerHTML = s.html;
   wrap.revealed = !s.vid;
@@ -23009,7 +23147,7 @@ function wrapShow(i){
   const cur = bars[wrap.i];
   if(s.fin){ cur.style.transform = 'scaleX(1)'; if(s.vid) wrapVideo(s, stage, wrap.i); else { haptic('success'); wrapCardPreview(); } return; }
   wrap.anim = cur.animate([{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }], { duration: MOTION_STORY_MS() + lead, easing: 'linear' });
-  wrap.anim.onfinish = ()=>{ if(wrap && !wrap.paused) wrapShow(wrap.i + 1); };
+  wrap.anim.onfinish = ()=>{ if(wrap && !wrap.paused) wrapGo(wrap.i + 1); };
   if(wrap.paused) wrap.anim.pause();
   if(s.vid) wrapVideo(s, stage, wrap.i);
 }
@@ -23034,7 +23172,7 @@ function wrapReveal(idx, skip){
   stage.insertAdjacentHTML('beforeend', s.after || '');
   wrapPrep(stage);
   if(skip && wrap.anim && wrap.anim.currentTime < WR_VID_MS) wrap.anim.currentTime = WR_VID_MS;
-  if(s.fin){ haptic('success'); wrapCardPreview(); }
+  if(s.fin){ haptic('success'); WRS.play('success', .8); wrapCardPreview(); }
 }
 // podgląd na ostatnim slajdzie = dokładnie ta grafika, która pójdzie do udostępnienia (liczona raz, potem z pamięci)
 async function wrapCardPreview(){
@@ -23064,12 +23202,14 @@ function wrapPause(on){
   wrap.paused = on;
   document.getElementById('wrapOverlay').classList.toggle('is-paused', !!on);
   if(wrap.anim){ if(on) wrap.anim.pause(); else wrap.anim.play(); }
+  wrap.fx.forEach(a=>{ if(a.playState === 'finished') return; if(on) a.pause(); else a.play(); });
   const v = !wrap.revealed && document.querySelector('#wrapStage video.wr-vid');
   if(v && !v.ended){ if(on) v.pause(); else v.play().catch(()=>{}); }
 }
 function wrapClose(viaDrag){
   if(!wrap) return;
   if(wrap.anim){ wrap.anim.cancel(); }
+  wrap.fx.forEach(a=> a.cancel()); clearTimeout(wrap.goT);
   if(wrap.cardUrl) URL.revokeObjectURL(wrap.cardUrl);
   wrap = null;
   const ov = document.getElementById('wrapOverlay');
@@ -23119,8 +23259,9 @@ function wrapWire(){
     if(wrap.held){ wrap.held = false; wrapPause(false); return; }
     if(e.type === 'pointercancel') return;
     const back = e.clientX < window.innerWidth / 3;
-    if(back){ if(wrap.i > 0){ haptic('select'); wrapShow(wrap.i - 1); } else wrapShow(0); }
-    else if(wrap.i < wrap.slides.length - 1){ haptic('select'); wrapShow(wrap.i + 1); }
+    const cur = wrap.goTo != null ? wrap.goTo : wrap.i;
+    if(back){ if(cur > 0){ haptic('select'); wrapGo(cur - 1); } else wrapShow(0); }
+    else if(cur < wrap.slides.length - 1){ haptic('select'); wrapGo(cur + 1); }
   };
   ov.addEventListener('pointerup', up);
   ov.addEventListener('pointercancel', up);
