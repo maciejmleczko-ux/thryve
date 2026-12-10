@@ -69,6 +69,7 @@
   --m-dur-draw:.9s;        /* chart line draw */
   --m-dur-fill:.7s;        /* rozlew zieleni po zapisie serii */
   --m-dur-auto:3s;         /* odliczanie do automatycznego zapisu serii (== LG_COMMIT_MS) */
+  --m-dur-story:7s;        /* jeden slajd podsumowania roku (Mekkio Wrap), potem automatycznie następny */
   /* top inset + 5px extra so headers sit clear of the iOS 27 status-bar blur band (one knob) */
   --top-inset:calc(env(safe-area-inset-top, 0px) + 5px);
   --bg:#2c2727;
@@ -3759,7 +3760,7 @@ input,textarea,[contenteditable="true"]{-webkit-user-select:text;user-select:tex
 .opk-col .onb-equip-row{gap:4px;}
 .opk-col .onb-equip{flex:1 1 0;min-width:0;width:auto;max-width:46px;height:auto;aspect-ratio:1/1;}   /* 7 kółek mieści się też na 320 px */
 /* ---- Szkło iOS na białych kaflach (4.80.0): jedna lista, trzy tokeny w :root. Tło musi mieć co rozmywać, na jednolitym jasnym tle efekt jest subtelny. ---- */
-.dash-tile,.dash-card:not(.dash-cons),.dash-step,.dash-steps-h,
+.dash-tile,.dash-card:not(.dash-cons):not(.wr-dash),.dash-step,.dash-steps-h,
 .pf-card,.pf-stats,.pf-bcard,.pf-rm-card,.pf-rm-empty,
 .gymfin-record,.gymv2-done-row,.lg-ov-tiles,
 #view-gym-v2 .gymv2-tile,
@@ -4264,6 +4265,78 @@ html.gymdeck-lock, html.gymdeck-lock body{overflow:hidden;height:100dvh;touch-ac
 .gds-inf.has-kg .gds-say{min-height:146px;}
 @media (max-height:740px){ .gds-fl{width:200px;height:200px;margin-top:4px;} .gds-inf{margin-top:16px;} .gds-num b{font-size:72px;line-height:72px;} .gds-inf.has-kg .gds-say{min-height:122px;} }
 @media (prefers-reduced-motion:reduce){ .gds-fl g{transition:none;} .gds-fl g.on{transform:none;} }
+
+/* ---- Mekkio Wrap (#wrapOverlay): podsumowanie roku, pełny ekran w stylu stories. Kolor tła zmienia klasa slajdu (.wr-s--*) ---- */
+.wr-ov{position:fixed;inset:0;z-index:9700;display:flex;flex-direction:column;gap:14px;box-sizing:border-box;padding:calc(env(safe-area-inset-top) + 10px) 20px calc(env(safe-area-inset-bottom) + 28px);touch-action:none;-webkit-user-select:none;user-select:none;color:#fff;background:var(--wr-bg,#17181b);transition:background-color var(--m-dur-fade) ease;font-family:var(--m-font);overflow:hidden;}
+.wr-ov.hidden{display:none;}
+.wr-s--dark{--wr-bg:#17181b;} .wr-s--orange{--wr-bg:var(--m-orange);} .wr-s--plum{--wr-bg:var(--m-plum);} .wr-s--fin{--wr-bg:#2b2d31;}
+.wr-s--cream{--wr-bg:var(--m-page-top);color:var(--m-ink);} .wr-s--lilac{--wr-bg:var(--m-lilac-wash);color:var(--m-ink);}
+.wr-prog{display:flex;gap:4px;}
+.wr-prog i{flex:1;height:3px;border-radius:2px;background:color-mix(in srgb,currentColor 25%,transparent);overflow:hidden;}
+.wr-prog b{display:block;height:100%;background:currentColor;transform-origin:left;transform:scaleX(0);}
+.wr-topbar{display:flex;justify-content:space-between;align-items:center;}
+.wr-brand{font-size:13px;font-weight:700;letter-spacing:.1em;}
+.wr-x{width:40px;height:40px;border-radius:50%;border:1px solid currentColor;background:transparent;color:inherit;display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer;transition:transform var(--m-dur-press-out) var(--m-ease);}
+.wr-x:active{transform:scale(.92);transition-duration:var(--m-dur-press-in);}
+.wr-s--cream .wr-x,.wr-s--lilac .wr-x{border-color:var(--m-orange);background:rgba(255,255,255,.6);}
+.wr-stage{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;gap:14px;}
+.wr-stage p{margin:0;}
+.wr-eye{font-size:13px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;}
+.wr-eye--or{color:var(--m-orange);} .wr-eye--plum{color:var(--m-plum);}
+.wr-year{font-size:clamp(96px,32vw,150px);line-height:.85;font-weight:800;letter-spacing:-.05em;}
+.wr-h{font-size:26px;line-height:1.15;font-weight:700;} .wr-h--lg{font-size:32px;font-weight:800;} .wr-h--xl{font-size:52px;line-height:1;font-weight:800;}
+.wr-p{font-size:18px;line-height:1.4;font-weight:500;max-width:32ch;}
+.wr-lead{font-size:20px;font-weight:600;}
+.wr-big{font-size:clamp(104px,36vw,168px);line-height:.85;font-weight:800;letter-spacing:-.05em;font-variant-numeric:tabular-nums;}
+.wr-big--u span{font-size:.34em;margin-left:8px;letter-spacing:0;}
+.wr-big--or{color:var(--m-orange);}
+.wr-unit{margin-top:4px !important;font-size:32px;font-weight:700;}
+.wr-box{background:rgba(255,255,255,.16);border-radius:var(--m-r-sm);padding:16px;display:flex;flex-direction:column;gap:4px;}
+.wr-box--dark{background:#26282d;} .wr-box--white{background:#fff;}
+.wr-box-v{font-size:28px;font-weight:800;} .wr-box-l{font-size:14px;line-height:1.4;opacity:.85;} .wr-box-n{font-size:20px;font-weight:700;} .wr-box-pct{font-size:28px;font-weight:800;color:var(--m-orange);}
+.wr-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--m-gap-card);}
+.wr-ico{width:120px;height:120px;border-radius:28px;background:#fff;display:flex;align-items:center;justify-content:center;color:var(--m-orange);}
+.wr-ico img{width:104px;height:104px;object-fit:contain;}
+.wr-top{list-style:none;margin:4px 0 0;padding:0;display:flex;flex-direction:column;gap:10px;font-size:16px;}
+.wr-top li{display:flex;gap:12px;align-items:baseline;} .wr-top b{color:var(--m-orange);width:18px;} .wr-top span{flex:1;min-width:0;} .wr-top em{font-style:normal;opacity:.7;font-variant-numeric:tabular-nums;}
+.wr-bars{display:flex;flex-direction:column;gap:10px;}
+.wr-bar p{display:flex;justify-content:space-between;font-size:14px;font-weight:600;margin-bottom:4px !important;}
+.wr-bar i{display:block;height:12px;border-radius:6px;background:rgba(142,0,69,.12);overflow:hidden;}
+.wr-bar b{display:block;height:100%;border-radius:6px;background:var(--m-plum);transform-origin:left;}
+.wr-weeks{display:flex;align-items:flex-end;gap:2px;height:110px;}
+.wr-weeks i{flex:1;height:100%;border-radius:2px;background:var(--m-orange);transform-origin:bottom;}
+.wr-weeks i.is-0{background:rgba(52,57,65,.15);}
+.wr-mon{display:flex;justify-content:space-between;font-size:12px;opacity:.7;margin-top:6px !important;}
+.wr-hint{position:absolute;left:20px;right:20px;bottom:calc(env(safe-area-inset-bottom) + 24px);font-size:13px;opacity:.6;}
+.wr-s--fin .wr-stage{align-items:center;}
+.wr-s--fin .wr-stage > div{width:100%;max-width:340px;}
+.wr-card{background:var(--m-orange);color:#fff;border-radius:24px;padding:20px;display:flex;flex-direction:column;gap:8px;}
+.wr-card-hd{display:flex;justify-content:space-between;font-size:12px;font-weight:800;letter-spacing:.1em;}
+.wr-card-t{font-size:30px;line-height:1.05;font-weight:800;margin-top:4px !important;}
+.wr-card-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--m-gap-card);margin-top:6px;}
+.wr-card-grid div{background:rgba(255,255,255,.16);border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;}
+.wr-card-grid b{font-size:24px;font-weight:800;} .wr-card-grid span{font-size:12px;}
+.wr-card-l{font-size:12px;opacity:.85;text-transform:uppercase;letter-spacing:.08em;margin-top:6px !important;}
+.wr-card-ex{font-size:18px;line-height:1.15;font-weight:800;} .wr-card-ft{font-size:12px;font-weight:700;margin-top:8px !important;}
+.wr-actions{display:flex;flex-direction:column;gap:var(--m-gap-card);}
+.wr-btn{min-height:52px;border-radius:26px;border:1px solid currentColor;background:transparent;color:inherit;font:inherit;font-size:16px;font-weight:700;width:100%;cursor:pointer;}
+.wr-btn--main{background:#fff;border-color:#fff;color:var(--m-ink);}
+.dash-card.wr-dash{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;padding:16px;background:#17181b;color:#fff;}
+.wr-dash-eye{width:100%;font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--m-orange);}
+.wr-dash-t{flex:1;min-width:0;font-size:18px;font-weight:700;}
+.wr-dash .dash-caret{color:#fff;opacity:.7;}
+.wr-ov.wr-closing{opacity:0;transition:opacity var(--m-dur-exit) ease;}
+@media (prefers-reduced-motion:reduce){ .wr-ov:not(.hidden){animation:wrFade var(--m-dur-fade) ease backwards;} }
+@keyframes wrFade{from{opacity:0}}
+@media (prefers-reduced-motion:no-preference){
+  .wr-ov:not(.hidden){animation:wrIn var(--m-dur-in) var(--m-ease-sheet) backwards;}
+  .wr-ov.wr-closing{transform:translateY(24px);transition:opacity var(--m-dur-exit) ease,transform var(--m-dur-exit) var(--m-ease-exit);}
+  .wr-bar b{animation:wrGrowX var(--m-dur-tile) var(--m-ease) backwards;animation-delay:calc(var(--m-dur-fade) + var(--m-dur-quick));}
+  .wr-weeks i{animation:wrGrowY var(--m-dur-tile) var(--m-ease) backwards;animation-delay:calc(var(--m-dur-fade) + var(--m-dur-quick));}
+  @keyframes wrIn{from{opacity:0;transform:translateY(24px)}}
+  @keyframes wrGrowX{from{transform:scaleX(0)}}
+  @keyframes wrGrowY{from{transform:scaleY(0)}}
+}
 </style>
 <script data-goatcounter="https://thryve.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 <!-- Pinned + SRI: a floating @2 would run any future release with access to the session token. To upgrade: bump the version and recompute the hash (openssl dgst -sha384 -binary supabase.js | openssl base64 -A). -->
@@ -5517,6 +5590,12 @@ document.addEventListener('gesturechange', function(e){ e.preventDefault(); });
 </div>
 
 <!-- Szczegół odznaki (Figma 08 / 09): wejście z kafla w arkuszu Odznaki i z ikon w sekcji Odznaki; tylko odczyt, bez zapisu stanu -->
+<!-- Mekkio Wrap: podsumowanie roku (wrapOpen / wrapShow / wrapClose). Treść slajdów renderuje wrapSlides(). -->
+<div class="wr-ov hidden" id="wrapOverlay" role="dialog" aria-modal="true" aria-label="Mekkio Wrap">
+  <div class="wr-prog" id="wrapBars" aria-hidden="true"></div>
+  <div class="wr-topbar"><span class="wr-brand">MEKKIO</span><button type="button" class="wr-x" id="wrapClose" onclick="wrapClose()" aria-label="Zamknij"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="wr-stage" id="wrapStage" aria-live="polite"></div>
+</div>
 <div class="onboard-overlay hidden plansv2-customize-overlay m-sheet2" id="monthSumSheet" onclick="if(event.target===this) msCloseSheet()">
   <div class="plansv2-customize-stack">
     <div class="m-sheet-grab" aria-hidden="true"></div>
@@ -10981,9 +11060,13 @@ function weightTrend(days){
    PATCH — drobne poprawki, zauważone błędy — NIE dostają wpisu w CHANGELOG,
            popup "co nowego" nie pokazuje się dla wersji bez wpisu (patrz init).
    Dopisz nowy wpis na górze CHANGELOG tylko przy bumpie MAJOR lub MINOR. */
-const APP_VERSION = "4.121.1";
+const APP_VERSION = "4.122.0";
 const LS_LAST_SEEN_VERSION = "fitlog_last_seen_version_v1";
 const CHANGELOG = {
+  "4.122.0": {
+    pl: { headline:'Twój rok 2026', added:['Zobacz swój rok w Mekkio: treningi, godziny na siłowni, podniesiony ciężar, ćwiczenie i partię roku, rekordy i najdłuższą serię tygodni.','Udostępnij kartę z podsumowaniem albo zapisz ją jako obraz. Podsumowanie znajdziesz na Pulpicie do 15 stycznia.'] },
+    en: { headline:'Your 2026', added:['See your year in Mekkio: workouts, hours at the gym, weight lifted, your exercise and muscle group of the year, records and your longest run of weeks.','Share a card with your year or save it as an image. You\'ll find the summary on the Dashboard until January 15.'] },
+  },
   "4.121.0": {
     pl: { headline:'Triceps na leżąco', added:['Zapisuj wyciskanie francuskie leżąc z hantlami jako osobne ćwiczenie „Dumbbell Skull Crusher” z własną historią i rekordami.','Dodaj do planu prostowanie ramion leżąc na wyciągu: „Lying Cable Triceps Extension”.'] },
     en: { headline:'Lying triceps work', added:['Log lying triceps extensions with dumbbells as a separate exercise, Dumbbell Skull Crusher, with its own history and records.','Add lying cable triceps extensions to your plan: Lying Cable Triceps Extension.'] },
@@ -22004,7 +22087,8 @@ function renderDashCards(m, animate){
   }
   const lay = dashLayout();
   const host = document.getElementById('dashBlocks');
-  if(host) host.innerHTML = dashComposeBlocks(by, lay.order.filter(id=> lay.hidden.indexOf(id) < 0));
+  let wrapCard = ''; try{ wrapCard = rich ? wrapDashCardHtml(animate) : ''; }catch(e){}   // Mekkio Wrap: grudzień i 1–15 stycznia, nad kartami z układu
+  if(host) host.innerHTML = wrapCard + dashComposeBlocks(by, lay.order.filter(id=> lay.hidden.indexOf(id) < 0));
   if(animate) dashStartCardFx(document.getElementById('dashCol'));
 }
 
@@ -22560,6 +22644,329 @@ async function msBannerTap(ym){
   if(currentRoute === 'history' || currentRoute === 'history-v2') renderCalendarV2(false);   // baner pokazuje już nagłówek z cache
 }
 function msCloseSheet(viaDrag){ acctSheetClose('monthSumSheet', viaDrag); }
+
+/* ============================================================
+   MEKKIO WRAP: podsumowanie roku w formie stories (4.122.0, wersja okrojona na 2026)
+   Wszystko liczone lokalnie z zapisanych treningów, nic nie idzie na serwer ani do AI.
+   Okno: cały grudzień (bieżący rok) i 1–15 stycznia (poprzedni rok); próg WRAP_MIN_WORKOUTS treningów.
+   8 slajdów: intro, treningi i czas, ciężar, ćwiczenie roku, partia roku, rekordy, regularność, karta do udostępnienia.
+   Slajd bez danych (np. zero rekordów) jest pomijany. Karta PNG 1080×1920 bez wagi ciała i kcal.
+   ============================================================ */
+Object.assign(T_EN, {
+  wrDashEye: y => `Your ${y}`, wrDashT: 'See your year in Mekkio', wrTap: 'Tap to continue',
+  wrIntroT: 'Your year at the gym', wrIntroD: (d, ex) => `It all started on ${d} with ${ex}. Here's what came next.`, wrIntroD0: d => `It all started on ${d}. Here's what came next.`,
+  wrWkEye: 'Workouts', wrWkLead: 'Behind you', wrWkWord: n => n === 1 ? 'workout' : 'workouts', wrHours: 'h at the gym',
+  wrIntroEye: 'Year in review', wrHoursD: avg => `${avg} min per workout on average.`,
+  wrVolEye: 'Weight', wrVolLead: 'Lifted in total', wrSets: 'sets', wrReps: 'reps',
+  wrCmp: (n, k) => `That's about ${n} ${k === 'el' ? (n === 1 ? 'African elephant' : 'African elephants') : k === 'car' ? (n === 1 ? 'car' : 'cars') : (n === 1 ? 'piano' : 'pianos')}.`,
+  wrExEye: 'Exercise of the year', wrExSets: n => `${n} ${n === 1 ? 'set' : 'sets'} this year`,
+  wrGrEye: 'Muscle group of the year', wrGrLeast: (g, y) => `Least attention: ${g}. Maybe in ${y}?`,
+  wrPrEye: 'Records broken', wrPrWord: n => n === 1 ? 'record' : 'records', wrPrBest: 'Biggest progress', wrPrEst: 'estimated max (1RM)',
+  wrRgEye: 'Consistency', wrRgT: n => `${n} ${n === 1 ? 'week' : 'weeks'} in a row`, wrRgD: 'Your longest run without a week off.',
+  wrRgBest: 'Best month', wrFinEye: y => `Your ${y}`, wrFinT: 'My year at the gym', wrCardHours: 'at the gym', wrCardVol: 'lifted', wrCardEx: 'Exercise of the year',
+  wrShare: 'Share', wrSave: 'Save image', wrShareText: y => `My ${y} in Mekkio 💪`, wrFile: 'year', wrClose: 'Close',
+  wrMonthsShort: ['Jan', 'Apr', 'Jul', 'Oct', 'Dec'],
+});
+const WRAP_MIN_WORKOUTS = 5;
+const WRAP_MONTH_GEN_PL = ['stycznia','lutego','marca','kwietnia','maja','czerwca','lipca','sierpnia','września','października','listopada','grudnia'];
+// rok podsumowania albo null poza oknem; ?wrap=2026 w adresie wymusza rok (podgląd i testy)
+function wrapYear(){
+  try{ const f = new URLSearchParams(location.search).get('wrap'); if(f && /^\d{4}$/.test(f)) return +f; }catch(e){}
+  const d = todayStr(), y = +d.slice(0, 4), m = +d.slice(5, 7), day = +d.slice(8, 10);
+  if(m === 12) return y;
+  if(m === 1 && day <= 15) return y - 1;
+  return null;
+}
+function wrapGroupLabel(key){ const g = PLAN_EX_GROUPS.find(x=> x.key === key); return g ? (LANG === 'en' ? g.en : g.pl) : key; }
+function wrapFmtDate(iso){
+  const m = +iso.slice(5, 7), d = +iso.slice(8, 10);
+  return LANG === 'en' ? `${MONTH_NAMES[m - 1]} ${d}` : `${d} ${WRAP_MONTH_GEN_PL[m - 1]}`;
+}
+// ciężar do dużej liczby: [liczba, jednostka]
+function wrapVol(kg){
+  if(isImp()) return [formatDashNum(kgToDisp(kg), 0), 'lb'];
+  return kg >= 1000 ? [formatDashNum(kg / 1000, kg >= 100000 ? 0 : 1), 't'] : [formatDashNum(kg, 0), 'kg'];
+}
+// dane roku; null = za mało treningów. Czyste: nic nie zapisuje.
+function wrapModel(year){
+  const from = year + '-01-01', to = year + '-12-31';
+  const order = statsV2Order().filter(w=> w && w.date >= from && w.date <= to).slice().sort((a, b)=> a.date < b.date ? -1 : a.date > b.date ? 1 : 0);
+  if(order.length < WRAP_MIN_WORKOUTS) return null;
+  const agg = statsV2Agg(order, from, to);
+  let reps = 0, groupTot = 0, firstEx = '';
+  const exSets = {}, groupSets = {}, e1 = {};
+  order.forEach(w=> w.exercises.forEach(ex=>{
+    if(!statsV2IsStrengthEx(ex)) return;
+    const sets = exSetsView(ex).filter(s=> s.reps > 0);
+    if(!sets.length) return;
+    if(!firstEx && w === order[0]) firstEx = ex.name;
+    sets.forEach(s=>{ reps += s.reps; });
+    exSets[ex.name] = (exSets[ex.name] || 0) + sets.length;
+    const g = muscleGroupBucket(ex.group).key;
+    if(g !== 'Wlasne'){ groupSets[g] = (groupSets[g] || 0) + sets.length; groupTot += sets.length; }
+    let best = 0;
+    sets.forEach(s=>{ if(statsV2E1rmEligible(s)) best = Math.max(best, statsV2Epley(s.weight, s.reps)); });
+    if(best > 0) (e1[ex.name] = e1[ex.name] || []).push({ date: w.date, e: best });
+  }));
+  const top = Object.entries(exSets).sort((a, b)=> b[1] - a[1]).slice(0, 5).map(([name, sets])=>{
+    const lib = BUILTIN_EXERCISES_BY_NAME.get(name);
+    return { name, sets, icon: lib && lib.icon ? iconPngUrl(lib.icon) : '' };
+  });
+  const groups = groupTot ? Object.entries(groupSets).map(([key, n])=> ({ key, label: wrapGroupLabel(key), pct: Math.round(n / groupTot * 100) })).sort((a, b)=> b.pct - a.pct) : [];
+  // rekordy: zdarzenia silnika (ciężar, powtórzenia, czas) w tym roku, bez kardio
+  let records = 0;
+  try{ recordTimeline().forEach(ev=>{ if(ev && (ev.kind === 'weight' || ev.kind === 'reps' || ev.kind === 'time') && ev.date >= from && ev.date <= to && !isCardioName(ev.name)) records++; }); }catch(e){}
+  // największy postęp: szacowany max (Epley) z pierwszej sesji roku vs najlepszy w roku, min. 3 sesje i +5%
+  let jump = null;
+  Object.entries(e1).forEach(([name, list])=>{
+    if(list.length < 3) return;
+    const a = list[0].e, b = Math.max(...list.map(x=> x.e)), pct = Math.round((b / a - 1) * 100);
+    if(pct >= 5 && (!jump || pct > jump.pct)) jump = { name, fromKg: a, toKg: b, pct };
+  });
+  // tygodnie (od 1 stycznia co 7 dni) i najdłuższa seria tygodni kalendarzowych z treningiem
+  const weeks = new Array(53).fill(0), months = new Array(12).fill(0);
+  order.forEach(w=>{ weeks[Math.min(52, Math.floor(dashDaysBetween(from, w.date) / 7))]++; months[+w.date.slice(5, 7) - 1]++; });
+  const wkStarts = [...new Set(order.map(w=> dashWeekStartIso(w.date)))].sort();
+  let streak = wkStarts.length ? 1 : 0, run = streak;
+  for(let i = 1; i < wkStarts.length; i++){ run = dashDaysBetween(wkStarts[i - 1], wkStarts[i]) === 7 ? run + 1 : 1; streak = Math.max(streak, run); }
+  const bestMonth = months.indexOf(Math.max(...months));
+  const days = new Set(order.map(w=> w.date)).size;
+  return { year, workouts: order.length, durationMin: agg.durationMin, volumeKg: agg.volumeKg, sets: agg.sets, reps, days,
+    firstDate: order[0].date, firstEx, top, groups, records, jump, weeks, streak, bestMonth, bestMonthN: months[bestMonth] };
+}
+let wrap = null;   // { model, slides, i, anim, paused, holdT, drag } dopóki ekran jest otwarty
+function wrapDashCardHtml(animate){
+  const y = wrapYear();
+  if(!y) return '';
+  let m = null; try{ m = wrapModel(y); }catch(e){}
+  if(!m) return '';
+  const rc = animate ? ' m-rise-tile" style="--i:0' : '';
+  return `<button type="button" class="dash-card wr-dash m-press${rc}" onclick="wrapOpen()" aria-haspopup="dialog">` +
+    `<span class="wr-dash-eye">${escHtml(t('wrDashEye', `Twój rok ${y}`, y))}</span>` +
+    `<span class="wr-dash-t">${escHtml(plTypo(t('wrDashT', 'Zobacz swój rok w Mekkio')))}</span>${dashCaret()}</button>`;
+}
+// treść slajdów; każdy slajd = { cls, html }. Elementy z .m-rise wchodzą po kolei (--i)
+function wrapSlides(m){
+  const E = s => escHtml(plTypo(String(s))), y = m.year, S = [];
+  const rise = (i, inner, extra) => `<div class="m-rise ${extra || ''}" style="--i:${i}">${inner}</div>`;
+  const num = (v, dec, cls) => `<span class="wr-count ${cls || ''}" data-v="${v}" data-d="${dec}">${formatDashNum(v, dec)}</span>`;
+  const intro = m.firstEx ? t('wrIntroD', `Wszystko zaczęło się ${wrapFmtDate(m.firstDate)} od ćwiczenia ${m.firstEx}. Zobacz, co było dalej.`, wrapFmtDate(m.firstDate), m.firstEx)
+    : t('wrIntroD0', `Wszystko zaczęło się ${wrapFmtDate(m.firstDate)}. Zobacz, co było dalej.`, wrapFmtDate(m.firstDate));
+  S.push({ cls: 'wr-s--dark', html: rise(0, `<p class="wr-eye wr-eye--or">${E(t('wrIntroEye', 'Podsumowanie roku'))}</p>`) + rise(1, `<p class="wr-year">${y}</p>`) +
+    rise(2, `<p class="wr-h">${E(t('wrIntroT', 'Twój rok na siłowni'))}</p>`) + rise(3, `<p class="wr-p">${E(intro)}</p>`) +
+    `<p class="wr-hint">${E(t('wrTap', 'Dotknij, aby przejść dalej'))}</p>` });
+  const h = Math.round(m.durationMin / 60);
+  const wkWord = LANG === 'en' ? t('wrWkWord', '', m.workouts) : plTreningWord(m.workouts);
+  S.push({ cls: 'wr-s--orange', html: rise(0, `<p class="wr-eye">${E(t('wrWkEye', 'Treningi'))}</p>`) + rise(1, `<p class="wr-lead">${E(t('wrWkLead', 'Za Tobą'))}</p>`) +
+    rise(2, `<p class="wr-big">${num(m.workouts, 0)}</p><p class="wr-unit">${E(wkWord)}</p>`) +
+    (h > 0 ? rise(4, `<div class="wr-box"><p class="wr-box-v">${num(h, 0)} h</p><p class="wr-box-l">${E(t('wrHoursD', `Średnio ${Math.round(m.durationMin / m.workouts)} min na trening.`, Math.round(m.durationMin / m.workouts)))}</p></div>`) : '') });
+  if(m.volumeKg > 0){
+    const [vn, vu] = wrapVol(m.volumeKg);
+    const k = m.volumeKg >= 6000 ? 'el' : m.volumeKg >= 1500 ? 'car' : 'pi', per = k === 'el' ? 6000 : k === 'car' ? 1500 : 300;
+    const n = Math.max(1, Math.round(m.volumeKg / per));
+    const thing = k === 'el' ? plPlural(n, 'słoń afrykański', 'słonie afrykańskie', 'słoni afrykańskich') : k === 'car' ? plPlural(n, 'samochód osobowy', 'samochody osobowe', 'samochodów osobowych') : plPlural(n, 'pianino', 'pianina', 'pianin');
+    S.push({ cls: 'wr-s--plum', html: rise(0, `<p class="wr-eye">${E(t('wrVolEye', 'Ciężar'))}</p>`) + rise(1, `<p class="wr-lead">${E(t('wrVolLead', 'Łącznie podniesione'))}</p>`) +
+      rise(2, `<p class="wr-big wr-big--u">${E(vn)}<span>${E(vu)}</span></p>`) + rise(3, `<p class="wr-p">${E(t('wrCmp', `To mniej więcej ${n} ${thing}.`, n, k))}</p>`) +
+      rise(4, `<div class="wr-grid"><div class="wr-box"><p class="wr-box-v">${num(m.sets, 0)}</p><p class="wr-box-l">${E(LANG === 'en' ? t('wrSets', 'sets') : plPlural(m.sets, 'seria', 'serie', 'serii'))}</p></div>` +
+        `<div class="wr-box"><p class="wr-box-v">${num(m.reps, 0)}</p><p class="wr-box-l">${E(LANG === 'en' ? t('wrReps', 'reps') : plPlural(m.reps, 'powtórzenie', 'powtórzenia', 'powtórzeń'))}</p></div></div>`) });
+  }
+  if(m.top.length){
+    const a = m.top[0];
+    const setsTxt = t('wrExSets', `${a.sets} ${plPlural(a.sets, 'seria', 'serie', 'serii')} w tym roku`, a.sets);
+    S.push({ cls: 'wr-s--cream', html: rise(0, `<p class="wr-eye wr-eye--or">${E(t('wrExEye', 'Ćwiczenie roku'))}</p>`) +
+      rise(1, `<div class="wr-ico">${a.icon ? `<img src="${a.icon}" alt="">` : PH_ICON_DUMBBELL()}</div>`) +
+      rise(2, `<p class="wr-h wr-h--lg">${escHtml(a.name)}</p><p class="wr-p">${E(setsTxt)}</p>`) +
+      (m.top.length > 1 ? rise(3, `<ol class="wr-top">${m.top.slice(1).map((x, i)=> `<li><b>${i + 2}</b><span>${escHtml(x.name)}</span><em>${formatDashNum(x.sets, 0)}</em></li>`).join('')}</ol>`) : '') });
+  }
+  if(m.groups.length >= 2){
+    const g0 = m.groups[0], max = g0.pct || 1, least = m.groups[m.groups.length - 1];
+    S.push({ cls: 'wr-s--lilac', html: rise(0, `<p class="wr-eye wr-eye--plum">${E(t('wrGrEye', 'Partia roku'))}</p>`) + rise(1, `<p class="wr-h wr-h--xl">${E(g0.label)}</p>`) +
+      rise(2, `<div class="wr-bars">${m.groups.slice(0, 6).map(g=> `<div class="wr-bar"><p><span>${E(g.label)}</span><span>${g.pct}%</span></p><i><b style="transform:scaleX(${(g.pct / max).toFixed(3)})"></b></i></div>`).join('')}</div>`) +
+      rise(3, `<p class="wr-p">${E(t('wrGrLeast', `Najrzadziej: ${least.label.toLowerCase()}. Może w ${y + 1}?`, least.label.toLowerCase(), y + 1))}</p>`) });
+  }
+  if(m.records > 0 || m.jump){
+    const j = m.jump;
+    S.push({ cls: 'wr-s--dark', html: rise(0, `<p class="wr-eye wr-eye--or">${E(t('wrPrEye', 'Pobite rekordy'))}</p>`) +
+      rise(1, `<p class="wr-big wr-big--or">${num(m.records, 0)}</p><p class="wr-unit">${E(LANG === 'en' ? t('wrPrWord', '', m.records) : plRekordWord(m.records))}</p>`) +
+      (j ? rise(3, `<div class="wr-box wr-box--dark"><p class="wr-box-l">${E(t('wrPrBest', 'Największy postęp'))}</p><p class="wr-box-n">${escHtml(j.name)}</p>` +
+        `<p class="wr-box-v">${fmtW0(j.fromKg)} → ${fmtW0(j.toKg)} ${wUnit()}</p><p class="wr-box-pct">+${j.pct}%</p><p class="wr-box-l">${E(t('wrPrEst', 'szacowany max (1RM)'))}</p></div>`) : '') });
+  }
+  const wmax = Math.max(1, ...m.weeks);
+  const mlab = LANG === 'en' ? t('wrMonthsShort') : ['sty', 'kwi', 'lip', 'paź', 'gru'];
+  const bmN = m.bestMonthN, bmWord = LANG === 'en' ? t('wrWkWord', '', bmN) : plTreningWord(bmN);
+  S.push({ cls: 'wr-s--cream', html: rise(0, `<p class="wr-eye wr-eye--or">${E(t('wrRgEye', 'Regularność'))}</p>`) +
+    rise(1, `<p class="wr-h wr-h--lg">${E(t('wrRgT', `${m.streak} ${plPlural(m.streak, 'tydzień', 'tygodnie', 'tygodni')} z rzędu`, m.streak))}</p><p class="wr-p">${E(t('wrRgD', 'Twoja najdłuższa seria bez tygodnia przerwy.'))}</p>`) +
+    rise(2, `<div class="wr-weeks" aria-hidden="true">${m.weeks.map(v=> `<i class="${v ? '' : 'is-0'}" style="transform:scaleY(${v ? (0.15 + 0.85 * v / wmax).toFixed(3) : 0.05})"></i>`).join('')}</div><p class="wr-mon">${mlab.map(x=> `<span>${E(x)}</span>`).join('')}</p>`) +
+    rise(3, `<div class="wr-box wr-box--white"><p class="wr-box-l">${E(t('wrRgBest', 'Najlepszy miesiąc'))}</p><p class="wr-box-v">${E(MONTH_NAMES[m.bestMonth])} · ${bmN} ${E(bmWord)}</p></div>`) });
+  S.push({ cls: 'wr-s--fin', fin: true, html: rise(0, `<p class="wr-eye wr-eye--or">${E(t('wrFinEye', `Twój rok ${y}`, y))}</p>`) + rise(1, wrapCardHtml(m), 'wr-card-wrap') +
+    rise(2, `<div class="wr-actions"><button type="button" class="wr-btn wr-btn--main m-press" onclick="wrapExport('share')">${E(t('wrShare', 'Udostępnij'))}</button>` +
+      `<button type="button" class="wr-btn m-press" onclick="wrapExport('save')">${E(t('wrSave', 'Zapisz obraz'))}</button></div>`) });
+  return S;
+}
+function PH_ICON_DUMBBELL(){ return `<svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M3 12h18M6 8v8M18 8v8M3.5 10v4M20.5 10v4"/></svg>`; }
+// podgląd karty na ostatnim slajdzie (te same liczby co PNG)
+function wrapCardData(m){
+  const [vn, vu] = wrapVol(m.volumeKg);
+  return { y: m.year, tiles: [
+    [formatDashNum(m.workouts, 0), LANG === 'en' ? t('wrWkWord', '', m.workouts) : plTreningWord(m.workouts)],
+    [formatDashNum(Math.round(m.durationMin / 60), 0) + ' h', t('wrCardHours', 'na siłowni')],
+    [vn + ' ' + vu, t('wrCardVol', 'podniesione')],
+    [formatDashNum(m.records, 0), LANG === 'en' ? t('wrPrWord', '', m.records) : plRekordWord(m.records)],
+  ], ex: m.top.length ? m.top[0].name : '' };
+}
+function wrapCardHtml(m){
+  const d = wrapCardData(m), E = escHtml;
+  return `<div class="wr-card"><p class="wr-card-hd"><span>MEKKIO</span><span>${d.y}</span></p><p class="wr-card-t">${E(plTypo(t('wrFinT', 'Mój rok na siłowni')))}</p>` +
+    `<div class="wr-card-grid">${d.tiles.map(([v, l])=> `<div><b>${E(v)}</b><span>${E(l)}</span></div>`).join('')}</div>` +
+    (d.ex ? `<p class="wr-card-l">${E(t('wrCardEx', 'Ćwiczenie roku'))}</p><p class="wr-card-ex">${E(d.ex)}</p>` : '') + `<p class="wr-card-ft">mekkio.app</p></div>`;
+}
+function wrapOpen(){
+  wrapWire();
+  const y = wrapYear();
+  let m = null; try{ m = y ? wrapModel(y) : null; }catch(e){ console.error('wrap model', e); }
+  if(!m) return;
+  const ov = document.getElementById('wrapOverlay');
+  wrap = { model: m, slides: wrapSlides(m), i: 0, anim: null, paused: false, holdT: 0, held: false, drag: null, busy: false };
+  document.getElementById('wrapBars').innerHTML = wrap.slides.map(()=> '<i><b></b></i>').join('');
+  document.getElementById('wrapClose').setAttribute('aria-label', t('wrClose', 'Zamknij'));
+  ov.style.transform = ''; ov.style.opacity = '';
+  ov.classList.remove('hidden', 'wr-closing');
+  document.documentElement.classList.add('modal-lock');
+  haptic('light');
+  wrapShow(0);
+}
+function wrapShow(i){
+  if(!wrap) return;
+  wrap.i = Math.max(0, Math.min(wrap.slides.length - 1, i));
+  const s = wrap.slides[wrap.i], stage = document.getElementById('wrapStage');
+  document.getElementById('wrapOverlay').className = 'wr-ov ' + s.cls;
+  stage.innerHTML = s.html;
+  wrapCountUp(stage);
+  const bars = document.querySelectorAll('#wrapBars b');
+  if(wrap.anim){ wrap.anim.cancel(); wrap.anim = null; }
+  bars.forEach((b, k)=>{ b.style.transform = k < wrap.i ? 'scaleX(1)' : 'scaleX(0)'; });
+  const cur = bars[wrap.i];
+  if(s.fin){ cur.style.transform = 'scaleX(1)'; haptic('success'); return; }
+  wrap.anim = cur.animate([{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }], { duration: MOTION_STORY_MS(), easing: 'linear' });
+  wrap.anim.onfinish = ()=>{ if(wrap && !wrap.paused) wrapShow(wrap.i + 1); };
+  if(wrap.paused) wrap.anim.pause();
+}
+function MOTION_STORY_MS(){ const x = getComputedStyle(document.documentElement).getPropertyValue('--m-dur-story').trim(); return Math.round(parseFloat(x) * (/ms$/.test(x) ? 1 : 1000)) || 7000; }
+function wrapCountUp(root){
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  root.querySelectorAll('.wr-count').forEach(el=>{
+    const v = +el.dataset.v, dec = +el.dataset.d;
+    if(reduce || !(v > 0)) return;
+    const dur = MOTION.dur.tile, t0 = performance.now() + MOTION.dur.fade;
+    el.textContent = formatDashNum(0, dec);
+    const frame = now=>{ const p = Math.min(1, Math.max(0, (now - t0) / dur)); el.textContent = formatDashNum(v * (1 - Math.pow(1 - p, 3)), dec); if(p < 1 && el.isConnected) requestAnimationFrame(frame); };
+    requestAnimationFrame(frame);
+  });
+}
+function wrapPause(on){
+  if(!wrap) return;
+  wrap.paused = on;
+  if(wrap.anim){ if(on) wrap.anim.pause(); else wrap.anim.play(); }
+}
+function wrapClose(viaDrag){
+  if(!wrap) return;
+  if(wrap.anim){ wrap.anim.cancel(); }
+  wrap = null;
+  const ov = document.getElementById('wrapOverlay');
+  const finish = ()=>{ ov.classList.add('hidden'); ov.classList.remove('wr-closing'); ov.style.transform = ''; ov.style.opacity = ''; ov.style.transition = '';
+    document.getElementById('wrapStage').innerHTML = ''; if(!document.querySelector('.plansv2-customize-overlay:not(.hidden)')) document.documentElement.classList.remove('modal-lock'); };
+  if(viaDrag || window.matchMedia('(prefers-reduced-motion: reduce)').matches){ finish(); return; }
+  ov.classList.add('wr-closing');
+  setTimeout(finish, MOTION.dur.exit);
+}
+// dotyk: krótki tap = dalej / wstecz (lewa 1/3), przytrzymanie = pauza, ściągnięcie w dół = zamknięcie
+function wrapWire(){
+  const ov = document.getElementById('wrapOverlay');
+  if(!ov || ov._wired) return;
+  ov._wired = true;
+  ov.addEventListener('pointerdown', e=>{
+    if(!wrap || e.target.closest('button, a')) return;
+    wrap.drag = { x: e.clientX, y: e.clientY, t: performance.now(), dy: 0, on: false };
+    wrap.held = false;
+    clearTimeout(wrap.holdT);
+    wrap.holdT = setTimeout(()=>{ if(wrap && wrap.drag && !wrap.drag.on){ wrap.held = true; wrapPause(true); } }, 220);
+  });
+  ov.addEventListener('pointermove', e=>{
+    const d = wrap && wrap.drag;
+    if(!d) return;
+    const dx = e.clientX - d.x, dy = e.clientY - d.y;
+    if(!d.on && dy > 10 && Math.abs(dy) > Math.abs(dx)){ d.on = true; clearTimeout(wrap.holdT); wrapPause(true); ov.style.transition = 'none'; }
+    if(d.on){ d.dy = Math.max(0, dy); ov.style.transform = `translateY(${d.dy}px)`; ov.style.opacity = String(Math.max(.4, 1 - d.dy / 900)); }
+  });
+  const up = e=>{
+    const d = wrap && wrap.drag;
+    if(!d) return;
+    clearTimeout(wrap.holdT);
+    wrap.drag = null;
+    if(d.on){
+      const v = d.dy / Math.max(1, performance.now() - d.t);
+      if(d.dy > 140 || v > .8){
+        ov.style.transition = `transform var(--m-dur-exit) var(--m-ease-throw), opacity var(--m-dur-exit) ease`;
+        ov.style.transform = `translateY(${window.innerHeight}px)`; ov.style.opacity = '0';
+        setTimeout(()=> wrapClose(true), MOTION.dur.exit);
+      } else {
+        ov.style.transition = `transform var(--m-dur-snap) var(--m-ease-sheet), opacity var(--m-dur-snap) ease`;
+        ov.style.transform = ''; ov.style.opacity = '';
+        wrapPause(false);
+      }
+      return;
+    }
+    if(wrap.held){ wrap.held = false; wrapPause(false); return; }
+    if(e.type === 'pointercancel') return;
+    const back = e.clientX < window.innerWidth / 3;
+    if(back){ if(wrap.i > 0){ haptic('select'); wrapShow(wrap.i - 1); } else wrapShow(0); }
+    else if(wrap.i < wrap.slides.length - 1){ haptic('select'); wrapShow(wrap.i + 1); }
+  };
+  ov.addEventListener('pointerup', up);
+  ov.addEventListener('pointercancel', up);
+  document.addEventListener('visibilitychange', ()=>{ if(wrap) wrapPause(document.hidden); });
+}
+// karta PNG 1080×1920 (9:16, stories): pomarańczowe tło, 4 kafle, ćwiczenie roku, znak Mekkio. Bez wagi ciała i kcal.
+async function wrapBlob(m){
+  await scEnsureFonts();
+  const d = wrapCardData(m), W = 1080, H = 1920, c = document.createElement('canvas');
+  c.width = W; c.height = H;
+  const ctx = c.getContext('2d'), orange = steTok('--m-orange', '#ff3300'), white = '#ffffff';
+  ctx.fillStyle = orange; ctx.fillRect(0, 0, W, H);
+  const text = (s, x, y, wt, px, color, align, ls)=>{ ctx.font = scFont(wt, px); ctx.fillStyle = color; ctx.textAlign = align || 'left'; scLetterSpacing(ctx, ls || 0); ctx.fillText(s, x, y); scLetterSpacing(ctx, 0); };
+  const fit = (s, maxW, wt, px)=>{ ctx.font = scFont(wt, px); const w = ctx.measureText(s).width; return w > maxW ? px * maxW / w : px; };
+  scDrawWordmark(ctx, 96, 150, 220, white);
+  text(String(d.y), W - 96, 200, 700, 64, white, 'right');
+  const title = plTypo(t('wrFinT', 'Mój rok na siłowni'));
+  text(title, 96, 560, 800, fit(title, W - 192, 800, 104), white);
+  const tw = (W - 192 - 32) / 2, th = 300;
+  d.tiles.forEach(([v, l], i)=>{
+    const x = 96 + (i % 2) * (tw + 32), yy = 660 + Math.floor(i / 2) * (th + 32);
+    ctx.fillStyle = 'rgba(255,255,255,.16)'; roundRect(ctx, x, yy, tw, th, 48); ctx.fill();
+    text(v, x + 48, yy + 170, 800, fit(v, tw - 96, 800, 120), white);
+    text(l, x + 48, yy + 240, 500, 44, white);
+  });
+  if(d.ex){
+    text(t('wrCardEx', 'Ćwiczenie roku').toUpperCase(), 96, 1470, 600, 38, 'rgba(255,255,255,.85)', 'left', 4);
+    text(d.ex, 96, 1560, 800, fit(d.ex, W - 192, 800, 76), white);
+  }
+  text('mekkio.app', 96, H - 140, 700, 48, white);
+  text('EVERY REP COUNTS. LITERALLY.', W - 96, H - 140, 600, 32, white, 'right', 3);
+  return new Promise(res=> c.toBlob(res, 'image/png'));
+}
+async function wrapExport(kind){
+  if(!wrap || wrap.busy) return;
+  const m = wrap.model, name = `mekkio-${t('wrFile', 'rok')}-${m.year}.png`;
+  wrap.busy = true;
+  try{
+    const blob = await wrapBlob(m);
+    if(!blob) throw new Error('empty blob');
+    if(kind === 'save'){ await scSaveBlob(blob, name); haptic('success'); }
+    else await shareBlob(blob, name, t('wrShareText', `Mój rok ${m.year} w Mekkio 💪`, m.year));
+  }catch(err){ console.error('wrap share', err); toast(t('imageGenFailed', 'Nie udało się wygenerować grafiki')); haptic('warning'); }
+  if(wrap) wrap.busy = false;
+}
+wrapWire();
 
 /* ============================================================
    GYM v2 — second screen of the "v3" preview (see [[project_thryve_roadmap]]).

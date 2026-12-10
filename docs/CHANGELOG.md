@@ -2,7 +2,7 @@
 
 Pełna historia aplikacji od pierwszego commita (2026-08-21) do teraz: każda wersja, data, co się zmieniło i który commit to zrobił. Służy do szybkiego odnalezienia, **kiedy i dlaczego** coś się zmieniło, oraz do cofnięcia zmiany, jeśli coś się zepsuje.
 
-- **Aktualna wersja:** 4.121.1 (2026-12-10)
+- **Aktualna wersja:** 4.122.0 (2026-12-10)
 - **Liczba wersji:** 285 · **commitów:** 661
 - Wpisy są ułożone od najnowszego. Nowy wpis dopisuje się na górze sekcji „Dziennik wersji” przy każdym bumpie `APP_VERSION`.
 
@@ -110,6 +110,7 @@ Stan na 4.44.0.
 | 22–24.09 | 4.42.0 → 4.43.0 | **Periodyzacja falująca** w Kreatorze, kolejność antagonistyczna, system ruchu Mekkio + `CLAUDE.md`, sheety nad klawiaturą, **ikony ćwiczeń 3D** |
 | 25.09 | 4.43.1 → 4.44.0 | Audyt: sync edycji, XSS, service worker, limit AI. **Sync własnych ćwiczeń i notatek**, scalanie danych gościa przy logowaniu |
 | 14.10 | 4.67.0 | **Profil v2** wg Figmy: osobny ekran (push z awatara), arkusze Rekordy i Odznaki, Ustawienia, wspólny silnik odznak, koniec starego panelu konta |
+| 10.12 | 4.122.0 | **Mekkio Wrap**: podsumowanie roku w formie stories (8 slajdów) z kartą 9:16 do udostępnienia, liczone lokalnie |
 
 ---
 
@@ -118,6 +119,18 @@ Stan na 4.44.0.
 Każdy wpis: numer wersji, typ (MAJOR/MINOR/PATCH), daty, opis dla użytkownika (jeśli wersja go ma), lista commitów od najnowszego. Pełne uzasadnienie zmian jest w opisie commita (`git show <hash>`).
 
 <!-- NOWE WPISY DOPISUJ PONIŻEJ TEJ LINII (najnowszy na górze) -->
+
+### 4.122.0 · MINOR · 2026-12-10
+
+**Dla użytkownika (wpis „Co nowego”):**
+
+> **Twój rok 2026.** Dodano: Zobacz swój rok w Mekkio: treningi, godziny na siłowni, podniesiony ciężar, ćwiczenie i partię roku, rekordy i najdłuższą serię tygodni. Udostępnij kartę z podsumowaniem albo zapisz ją jako obraz. Podsumowanie znajdziesz na Pulpicie do 15 stycznia.
+
+**Zakres techniczny:** Mekkio Wrap, wersja okrojona na 2026 (decyzja 2026-12-10, werdykt roadmapy: free, tylko lokalnie). Pełnoekranowe stories `#wrapOverlay` (CSS `.wr-*`, JS `wrapModel` / `wrapSlides` / `wrapOpen` / `wrapShow` / `wrapClose` / `wrapWire`): intro, treningi i czas, ciężar (porównanie: słonie / samochody / pianina), ćwiczenie roku + top 5, partia roku, rekordy (zdarzenia `recordTimeline()` w roku) i największy postęp szacowanego maksa (Epley, min. 3 sesje, +5%), regularność (53 słupki tygodni, najdłuższa seria tygodni, najlepszy miesiąc), karta 9:16 (`wrapBlob`, PNG 1080×1920, bez wagi ciała i kcal) przez `shareBlob` / `scSaveBlob`. Slajd bez danych jest pomijany. Tap w prawo/lewo, przytrzymanie = pauza, ściągnięcie w dół = zamknięcie, automatyczne przejście po `--m-dur-story` (nowy token, 7 s). Wejście: ciemna karta na górze Pulpitu (`wrapDashCardHtml` w `renderDashCards`), grudzień i 1–15 stycznia, min. 5 treningów w roku; `?wrap=RRRR` w adresie wymusza rok (podgląd). Karta wyłączona z reguły szkła `.dash-card:not(.dash-cons)`. Bez nowych kluczy localStorage, bez Supabase i AI.
+
+**Commity (1):**
+
+- `335845b` 2026-12-10 — 4.121.1: ptaszek zapisuje domyślne wartości przy pierwszej serii nowego ćwiczenia
 
 ### 4.121.1 · PATCH · 2026-12-10
 

@@ -122,6 +122,7 @@ Wszystkie krzywe i czasy siedzą w `:root` w `index.html` (blok „Mekkio motion
 | `--m-dur-draw` | .9s | rysowanie linii wykresu |
 | `--m-dur-fill` | .7s | rozlew zieleni po zapisie serii (koło spod ptaszka zalewa wiersz) |
 | `--m-dur-auto` | 3s | odliczanie do automatycznego zapisu serii (obrys wokół wiersza; równe `LG_COMMIT_MS`) |
+| `--m-dur-story` | 7s | jeden slajd podsumowania roku (Mekkio Wrap), potem automatycznie następny |
 
 Potrzebujesz innej wartości? Najpierw zapytaj, czy na pewno. Jeśli tak, dodaj nowy token do `:root` i do tej tabeli, nigdy lokalnej liczby.
 
