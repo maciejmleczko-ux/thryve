@@ -23025,13 +23025,10 @@ function wrapFx(stage, cues){
   });
   stage.querySelectorAll('.wr-bleed').forEach(el=> cues.push([at(el) + MOTION.dur.tile * .5, ()=>{ WRS.play('hit', .55); haptic('medium'); }]));
   stage.querySelectorAll('.wr-box--glass, .wr-dot').forEach(el=> cues.push([at(el) + MOTION.dur.pop * .3, ()=> WRS.play('pop', .35)]));
-  stage.querySelectorAll('.wr-a-zoom').forEach(el=> cues.push([at(el), ()=> WRS.play('whoosh', .35)]));
   const pan = stage.querySelector('.wr-cam--pan');
   if(pan){
-    cues.push([0, ()=> WRS.play('whoosh', .3)]);
     pan.querySelectorAll('.wr-weeks i:not(.is-0)').forEach((b, n)=>{ if(n % 3) return; cues.push([(+b.style.getPropertyValue('--k')) * 12, ()=>{ WRS.play('tick', .15); haptic('tick'); }]); });
-    cues.push([MOTION.dur.cam * .62, ()=> WRS.play('whoosh', .3)]);
-  } else if(stage.querySelector('.wr-cam')) cues.push([MOTION.dur.cam * .5, ()=> WRS.play('whoosh', .3)]);
+  }
   if(s.fin) cues.push([MOTION.dur.draw, ()=> WRS.play('sparkle', .45)]);
   else stage.querySelectorAll(':scope > :not(.wr-vid):not(.wr-photo)').forEach(el=>{
     // dryf przez cały slajd: duże liczby bliżej (szybciej w górę), tło dalej; liniowo, żeby ekran nigdy nie stał
@@ -23080,7 +23077,7 @@ const WRS = (()=>{
       const AC = window.AudioContext || window.webkitAudioContext; if(!AC) return;
       if(!ctx){ try{ if(navigator.audioSession) navigator.audioSession.type = 'ambient'; }catch(e){} try{ ctx = new AC(); }catch(e){ return; } }
       if(ctx.state === 'suspended') ctx.resume().catch(()=>{});
-      if(!loading) loading = Promise.all(['hit', 'whoosh', 'tick', 'sparkle', 'success', 'pop', 'music'].map(n=> fetch(`icons/wrap/sfx/${n}.m4a`).then(r=> r.ok ? r.arrayBuffer() : Promise.reject(r.status))
+      if(!loading) loading = Promise.all(['hit', 'tick', 'sparkle', 'success', 'pop', 'music'].map(n=> fetch(`icons/wrap/sfx/${n}.m4a`).then(r=> r.ok ? r.arrayBuffer() : Promise.reject(r.status))
         .then(a=> new Promise((res, rej)=> ctx.decodeAudioData(a, res, rej))).then(b=>{ buf[n] = b; if(n === 'music') musStart(); }).catch(()=>{})));
     },
     play(n, vol){
@@ -23097,11 +23094,10 @@ function wrapSndIcon(){
   b.setAttribute('aria-label', on ? t('wrSndOff', 'Wycisz') : t('wrSndOn', 'Włącz dźwięk'));
 }
 function wrapSnd(){ WRS.set(!WRS.on()); WRS.init(); wrapSndIcon(); haptic('light'); }
-// przejście: whoosh, stara treść gaśnie (--m-dur-quick), dopiero potem nowy slajd; szybkie tapnięcia liczą się od celu, nie od starego slajdu
+// przejście: stara treść gaśnie (--m-dur-quick), dopiero potem nowy slajd; szybkie tapnięcia liczą się od celu, nie od starego slajdu
 function wrapGo(i){
   if(!wrap) return;
   const n = Math.max(0, Math.min(wrap.slides.length - 1, i)), stage = document.getElementById('wrapStage');
-  WRS.play('whoosh', .3);
   if(window.matchMedia('(prefers-reduced-motion: reduce)').matches){ wrapShow(n); return; }
   wrap.goTo = n;
   stage.classList.add('wr-leaving');
