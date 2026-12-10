@@ -4282,7 +4282,8 @@ html.gymdeck-lock, html.gymdeck-lock body{overflow:hidden;height:100dvh;touch-ac
 .wr-prog i{flex:1;height:3px;border-radius:2px;background:color-mix(in srgb,currentColor 25%,transparent);overflow:hidden;}
 .wr-prog b{display:block;height:100%;background:currentColor;transform-origin:left;transform:scaleX(0);}
 .wr-topbar{display:flex;justify-content:space-between;align-items:center;}
-.wr-brand{font-size:13px;font-weight:700;letter-spacing:.1em;}
+.wr-brand{display:block;width:88px;height:22px;}   /* logo Mekkio w kolorze tekstu slajdu */
+.wr-brand svg{display:block;width:88px;height:22px;}
 .wr-x{width:40px;height:40px;border-radius:50%;border:1px solid currentColor;background:transparent;color:inherit;display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer;transition:transform var(--m-dur-press-out) var(--m-ease);}
 .wr-x:active{transform:scale(.92);transition-duration:var(--m-dur-press-in);}
 .wr-s--light .wr-x{border-color:var(--m-orange);background:rgba(255,255,255,.6);}
@@ -5610,7 +5611,7 @@ document.addEventListener('gesturechange', function(e){ e.preventDefault(); });
 <!-- Mekkio Wrap: podsumowanie roku (wrapOpen / wrapShow / wrapClose). Treść slajdów renderuje wrapSlides(). -->
 <div class="wr-ov hidden" id="wrapOverlay" role="dialog" aria-modal="true" aria-label="Mekkio Wrap">
   <div class="wr-prog" id="wrapBars" aria-hidden="true"></div>
-  <div class="wr-topbar"><span class="wr-brand">MEKKIO</span><button type="button" class="wr-x" id="wrapClose" onclick="wrapClose()" aria-label="Zamknij"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="wr-topbar"><span class="wr-brand" id="wrapBrand" role="img" aria-label="Mekkio"></span><button type="button" class="wr-x" id="wrapClose" onclick="wrapClose()" aria-label="Zamknij"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <div class="wr-stage" id="wrapStage" aria-live="polite"></div>
 </div>
 <div class="onboard-overlay hidden plansv2-customize-overlay m-sheet2" id="monthSumSheet" onclick="if(event.target===this) msCloseSheet()">
@@ -22851,6 +22852,8 @@ function wrapCardData(m){
 }
 function wrapOpen(){
   wrapWire();
+  const br = document.getElementById('wrapBrand');   // logo z tych samych ścieżek co ekran ładowania (SC_WORDMARK_D)
+  if(br && !br.firstChild) br.innerHTML = `<svg viewBox="0 0 ${SC_WORDMARK_VB[0]} ${SC_WORDMARK_VB[1]}" fill="currentColor" aria-hidden="true">${SC_WORDMARK_D.map(d=> `<path d="${d}"/>`).join('')}</svg>`;
   const y = wrapYear();
   let m = null; try{ m = y ? wrapModel(y) : null; }catch(e){ console.error('wrap model', e); }
   if(!m) return;
