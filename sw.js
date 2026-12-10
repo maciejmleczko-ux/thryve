@@ -24,6 +24,8 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
+  // Range requests (Safari plays <video> in byte ranges): Cache.put rejects 206 partial responses, so let the browser handle them
+  if (event.request.headers.has('range')) return;
   // Only the app's own files. Cross-origin GETs (Supabase REST = the user's
   // workouts/plans, CDN, analytics) go straight to the network: user data
   // must never sit in Cache Storage, where it would outlive sign-out.

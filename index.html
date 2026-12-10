@@ -4273,10 +4273,18 @@ html.gymdeck-lock, html.gymdeck-lock body{overflow:hidden;height:100dvh;touch-ac
 .wr-s--mascot{--wr-bg:var(--m-orange);} .wr-s--blue{--wr-bg:var(--m-plan-hard);} .wr-s--plum{--wr-bg:var(--m-plum);}
 .wr-s--mascot,.wr-s--blue,.wr-s--plum{color:var(--m-page-top);}   /* kremowy jak na plakacie, nie czysta biel */
 .wr-ov.wr-s--light{--wr-bg:var(--m-page-edge);background:linear-gradient(180deg,var(--m-page-top),var(--m-page-bot));color:var(--m-ink);}
-.wr-mascot{position:absolute;left:-12%;bottom:0;width:124%;height:86%;object-fit:cover;object-position:center 30%;pointer-events:none;-webkit-mask-image:linear-gradient(to bottom,transparent,#000 10%);mask-image:linear-gradient(to bottom,transparent,#000 10%);}   /* duże zdjęcie: yeti wchodzi pod tekst i za krawędzie */
-.wr-mascot--intro{left:-18%;width:136%;height:70%;object-position:center 90%;}   /* w tym ujęciu yeti stoi nisko w kadrze */
 .wr-s--mascot .wr-stage{justify-content:flex-start;padding-top:12px;}
-.wr-stage > :not(.wr-mascot):not(.wr-bleed):not(.wr-dot){position:relative;z-index:1;}
+/* wideo yeti na cały ekran pod treścią; po filmie przyciemnienie u góry i u dołu, żeby tekst był czytelny na ostatniej klatce */
+.wr-prog,.wr-topbar{position:relative;z-index:3;}
+.wr-vid{position:absolute;inset:0;z-index:0;width:100%;height:100%;object-fit:cover;object-position:center 40%;pointer-events:none;background:var(--m-orange);transition:opacity var(--m-dur-fade) ease;}
+.wr-vid.is-out{opacity:0;}
+.wr-vid--intro{-webkit-mask-image:linear-gradient(to bottom,transparent,#000 14%);mask-image:linear-gradient(to bottom,transparent,#000 14%);}
+.wr-ov:not(.wr-vplay) .wr-vid--intro{transform:translateY(18%);}   /* intro: po filmie yeti zjeżdża w dół i robi miejsce na nagłówek (hantla „2026” jest wysoko w kadrze) */
+@media (prefers-reduced-motion:no-preference){ .wr-vid{transition:opacity var(--m-dur-fade) ease,transform var(--m-dur-in) var(--m-ease-sheet);} }
+.wr-ov.wr-vplay{color:var(--m-page-top);} .wr-ov.wr-vplay .wr-x{border-color:currentColor;background:transparent;}
+.wr-ov.wr-s--mascot::before{content:'';position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(180deg,rgba(128,26,0,.45),rgba(128,26,0,0) 50%,rgba(128,26,0,0) 72%,rgba(128,26,0,.3));opacity:0;transition:opacity var(--m-dur-fade) ease;}
+.wr-ov.wr-s--mascot:not(.wr-vplay)::before{opacity:1;}
+.wr-stage > :not(.wr-vid):not(.wr-bleed):not(.wr-dot){position:relative;z-index:1;}
 .wr-bottom{margin-top:auto;}
 .wr-prog{display:flex;gap:4px;}
 .wr-prog i{flex:1;height:3px;border-radius:2px;background:color-mix(in srgb,currentColor 25%,transparent);overflow:hidden;}
@@ -22769,7 +22777,8 @@ function wrapDashCardHtml(animate){
 function wrapSlides(m){
   const E = s => escHtml(plTypo(String(s))), y = m.year, S = [];
   const rise = (i, inner, extra) => `<div class="m-rise ${extra || ''}" style="--i:${i}">${inner}</div>`;
-  const mascot = n => `<img class="wr-mascot wr-mascot--${n}" src="icons/wrap/wrap-${n}.webp" alt="" onerror="this.remove()">`;   // zdjęcie maskotki na pomarańczowym tle; brak pliku = slajd bez zdjęcia
+  // wideo yeti (Kive, 4 s): gra raz, zatrzymuje się na ostatniej klatce, dopiero potem wchodzi tekst (s.after, wrapReveal)
+  const vid = n => `<video class="wr-vid wr-vid--${n}" src="icons/wrap/wrap-${n}.mp4" poster="icons/wrap/wrap-${n}-start.webp" muted playsinline preload="auto" disablepictureinpicture aria-hidden="true"></video>`;
   const num = (v, dec, cls) => `<span class="wr-count ${cls || ''}" data-v="${v}" data-d="${dec}">${formatDashNum(v, dec)}</span>`;
   const head = eye => rise(0, `<div class="wr-head"><svg class="wr-star" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.5v21M2.9 6.75l18.2 10.5M2.9 17.25l18.2-10.5" stroke="currentColor" stroke-width="4.4"/></svg><p class="wr-eye">${E(eye)}</p></div>`);
   // wąskie wersaliki: każda linia osobno, szerokość dopasowuje wrapFit()
@@ -22779,7 +22788,7 @@ function wrapSlides(m){
   const bleed = (i, txt) => `<p class="wr-cond wr-bleed m-rise" style="--i:${i}" aria-hidden="true"><span>${E(txt)}</span></p>`;
   const intro = m.firstEx ? t('wrIntroD', `Wszystko zaczęło się ${wrapFmtDate(m.firstDate)} od ćwiczenia ${m.firstEx}. Zobacz, co było dalej.`, wrapFmtDate(m.firstDate), m.firstEx)
     : t('wrIntroD0', `Wszystko zaczęło się ${wrapFmtDate(m.firstDate)}. Zobacz, co było dalej.`, wrapFmtDate(m.firstDate));
-  S.push({ cls: 'wr-s--mascot', html: mascot('intro') + head(t('wrIntroEye', 'Podsumowanie roku')) + cond(1, split2(t('wrIntroT', 'Twój rok na siłowni'))) +
+  S.push({ cls: 'wr-s--mascot', vid: 'intro', html: vid('intro'), after: head(t('wrIntroEye', 'Podsumowanie roku')) + cond(1, split2(t('wrIntroT', 'Twój rok na siłowni'))) +
     rise(2, `<p class="wr-p">${E(intro)}</p>`) + rise(3, `<p class="wr-tap">${E(t('wrTap', 'Dotknij, aby przejść dalej'))} →</p>`) + bleed(2, y) });
   const h = Math.round(m.durationMin / 60);
   const wkWord = LANG === 'en' ? t('wrWkWord', '', m.workouts) : plTreningWord(m.workouts);
@@ -22792,7 +22801,7 @@ function wrapSlides(m){
     const k = m.volumeKg >= 6000 ? 'el' : m.volumeKg >= 1500 ? 'car' : 'pi', per = k === 'el' ? 6000 : k === 'car' ? 1500 : 300;
     const n = Math.max(1, Math.round(m.volumeKg / per));
     const thing = k === 'el' ? plPlural(n, 'słoń afrykański', 'słonie afrykańskie', 'słoni afrykańskich') : k === 'car' ? plPlural(n, 'samochód osobowy', 'samochody osobowe', 'samochodów osobowych') : plPlural(n, 'pianino', 'pianina', 'pianin');
-    S.push({ cls: 'wr-s--mascot', html: mascot('ciezar') + head(t('wrVolEye', 'Ciężar')) + rise(1, `<p class="wr-lead">${E(t('wrVolLead', 'Łącznie podniesione'))}</p>`) +
+    S.push({ cls: 'wr-s--mascot', vid: 'ciezar', html: vid('ciezar'), after: head(t('wrVolEye', 'Ciężar')) + rise(1, `<p class="wr-lead">${E(t('wrVolLead', 'Łącznie podniesione'))}</p>`) +
       cond(2, [`${E(vn)} ${E(vu)}`], 'wr-cond--xl') + rise(3, `<p class="wr-p">${E(t('wrCmp', `To mniej więcej ${n} ${thing}.`, n, k))}</p>`) +
       rise(4, `<div class="wr-grid"><div class="wr-box wr-box--glass"><p class="wr-box-v">${num(m.sets, 0)}</p><p class="wr-box-l">${E(LANG === 'en' ? t('wrSets', 'sets') : plPlural(m.sets, 'seria', 'serie', 'serii'))}</p></div>` +
         `<div class="wr-box wr-box--glass"><p class="wr-box-v">${num(m.reps, 0)}</p><p class="wr-box-l">${E(LANG === 'en' ? t('wrReps', 'reps') : plPlural(m.reps, 'powtórzenie', 'powtórzenia', 'powtórzeń'))}</p></div></div>`, 'wr-bottom') });
@@ -22813,7 +22822,7 @@ function wrapSlides(m){
   }
   if(m.records > 0 || m.jump){
     const j = m.jump;
-    S.push({ cls: 'wr-s--mascot', html: mascot('rekordy') + head(t('wrPrEye', 'Pobite rekordy')) +
+    S.push({ cls: 'wr-s--mascot', vid: 'rekordy', html: vid('rekordy'), after: head(t('wrPrEye', 'Pobite rekordy')) +
       cond(1, [num(m.records, 0)], 'wr-cond--xl') + cond(2, [E(LANG === 'en' ? t('wrPrWord', '', m.records) : plRekordWord(m.records))]) +
       (j ? rise(3, `<div class="wr-box wr-box--glass"><p class="wr-box-l">${E(t('wrPrBest', 'Największy postęp'))}</p><p class="wr-box-n">${escHtml(j.name)}</p>` +
         `<p class="wr-box-v">${fmtW0(j.fromKg)} → ${fmtW0(j.toKg)} ${wUnit()}</p><p class="wr-box-pct">+${j.pct}%</p><p class="wr-box-l">${E(t('wrPrEst', 'szacowany max (1RM)'))}</p></div>`, 'wr-bottom') : '') });
@@ -22825,7 +22834,7 @@ function wrapSlides(m){
     cond(1, split2(t('wrRgT', `${m.streak} ${plPlural(m.streak, 'tydzień', 'tygodnie', 'tygodni')} z rzędu`, m.streak))) + rise(2, `<p class="wr-p">${E(t('wrRgD', 'Twoja najdłuższa seria bez tygodnia przerwy.'))}</p>`) +
     rise(3, `<div class="wr-weeks" aria-hidden="true">${m.weeks.map(v=> `<i class="${v ? '' : 'is-0'}" style="transform:scaleY(${v ? (0.15 + 0.85 * v / wmax).toFixed(3) : 0.05})"></i>`).join('')}</div><p class="wr-mon">${mlab.map(x=> `<span>${E(x)}</span>`).join('')}</p>`) +
     rise(4, `<div class="wr-box wr-box--glass"><p class="wr-box-l">${E(t('wrRgBest', 'Najlepszy miesiąc'))}</p><p class="wr-box-v">${E(MONTH_NAMES[m.bestMonth])} · ${bmN} ${E(bmWord)}</p></div>`) });
-  S.push({ cls: 'wr-s--light', fin: true, html: head(t('wrFinEye', `Twój rok ${y}`, y)) + rise(1, `<img class="wr-card-img" id="wrapCardImg" alt="${E(t('wrFinT', 'Mój rok na siłowni'))}">`, 'wr-card-wrap') +
+  S.push({ cls: 'wr-s--light', fin: true, vid: 'final', html: vid('final'), after: head(t('wrFinEye', `Twój rok ${y}`, y)) + rise(1, `<img class="wr-card-img" id="wrapCardImg" alt="${E(t('wrFinT', 'Mój rok na siłowni'))}">`, 'wr-card-wrap') +
     rise(2, `<div class="wr-actions"><button type="button" class="wr-btn wr-btn--main m-press" onclick="wrapExport('share')">${E(t('wrShare', 'Udostępnij'))}</button>` +
       `<button type="button" class="wr-btn wr-btn--ghost m-press" onclick="wrapExport('save')">${E(t('wrSave', 'Zapisz obraz'))}</button></div>`) });
   return S;
@@ -22871,18 +22880,43 @@ function wrapShow(i){
   if(!wrap) return;
   wrap.i = Math.max(0, Math.min(wrap.slides.length - 1, i));
   const s = wrap.slides[wrap.i], stage = document.getElementById('wrapStage');
-  document.getElementById('wrapOverlay').className = 'wr-ov ' + s.cls;
+  document.getElementById('wrapOverlay').className = 'wr-ov ' + s.cls + (s.vid ? ' wr-vplay' : '');
   stage.innerHTML = s.html;
-  wrapFit(stage);
-  wrapCountUp(stage);
+  wrap.revealed = !s.vid;
+  if(!s.vid){ wrapFit(stage); wrapCountUp(stage); }
+  const lead = s.vid && !window.matchMedia('(prefers-reduced-motion: reduce)').matches ? WR_VID_MS : 0;   // pasek postępu liczy też czas wideo
   const bars = document.querySelectorAll('#wrapBars b');
   if(wrap.anim){ wrap.anim.cancel(); wrap.anim = null; }
   bars.forEach((b, k)=>{ b.style.transform = k < wrap.i ? 'scaleX(1)' : 'scaleX(0)'; });
   const cur = bars[wrap.i];
-  if(s.fin){ cur.style.transform = 'scaleX(1)'; haptic('success'); wrapCardPreview(); return; }
-  wrap.anim = cur.animate([{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }], { duration: MOTION_STORY_MS(), easing: 'linear' });
+  if(s.fin){ cur.style.transform = 'scaleX(1)'; if(s.vid) wrapVideo(s, stage, wrap.i); else { haptic('success'); wrapCardPreview(); } return; }
+  wrap.anim = cur.animate([{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }], { duration: MOTION_STORY_MS() + lead, easing: 'linear' });
   wrap.anim.onfinish = ()=>{ if(wrap && !wrap.paused) wrapShow(wrap.i + 1); };
   if(wrap.paused) wrap.anim.pause();
+  if(s.vid) wrapVideo(s, stage, wrap.i);
+}
+const WR_VID_MS = 4040;   // długość filmów yeti z Kive (4 s, 24 kl./s)
+// odtwarza wideo slajdu; tekst wchodzi po końcu filmu. Ograniczony ruch, brak autoodtwarzania (np. tryb oszczędzania energii) albo błąd: od razu ostatnia klatka + tekst
+function wrapVideo(s, stage, idx){
+  const v = stage.querySelector('video.wr-vid'), end = `icons/wrap/wrap-${s.vid}-end.webp`;
+  const still = ()=>{ const im = document.createElement('img'); im.className = `wr-vid wr-vid--${s.vid}`; im.alt = ''; im.src = end; if(v && v.isConnected) v.replaceWith(im); wrapReveal(idx, true); };
+  if(!v || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return still();
+  v.addEventListener('ended', ()=> wrapReveal(idx), { once: true });
+  v.addEventListener('error', still, { once: true });
+  const p = v.play();
+  if(p && p.catch) p.catch(e=>{ if(e && e.name === 'AbortError') return; still(); });
+  if(wrap.paused) v.pause();
+}
+function wrapReveal(idx, skip){
+  if(!wrap || wrap.i !== idx || wrap.revealed) return;
+  wrap.revealed = true;
+  const s = wrap.slides[idx], stage = document.getElementById('wrapStage');
+  document.getElementById('wrapOverlay').classList.remove('wr-vplay');
+  if(s.fin){ const v = stage.querySelector('.wr-vid'); if(v) v.classList.add('is-out'); }   // na finale film znika, zostaje karta
+  stage.insertAdjacentHTML('beforeend', s.after || '');
+  wrapFit(stage); wrapCountUp(stage);
+  if(skip && wrap.anim && wrap.anim.currentTime < WR_VID_MS) wrap.anim.currentTime = WR_VID_MS;
+  if(s.fin){ haptic('success'); wrapCardPreview(); }
 }
 // podgląd na ostatnim slajdzie = dokładnie ta grafika, która pójdzie do udostępnienia (liczona raz, potem z pamięci)
 async function wrapCardPreview(){
@@ -22908,6 +22942,8 @@ function wrapPause(on){
   if(!wrap) return;
   wrap.paused = on;
   if(wrap.anim){ if(on) wrap.anim.pause(); else wrap.anim.play(); }
+  const v = !wrap.revealed && document.querySelector('#wrapStage video.wr-vid');
+  if(v && !v.ended){ if(on) v.pause(); else v.play().catch(()=>{}); }
 }
 function wrapClose(viaDrag){
   if(!wrap) return;
