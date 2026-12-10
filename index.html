@@ -4269,8 +4269,14 @@ html.gymdeck-lock, html.gymdeck-lock body{overflow:hidden;height:100dvh;touch-ac
 /* ---- Mekkio Wrap (#wrapOverlay): podsumowanie roku, pełny ekran w stylu stories. Kolor tła zmienia klasa slajdu (.wr-s--*) ---- */
 .wr-ov{position:fixed;inset:0;z-index:9700;display:flex;flex-direction:column;gap:14px;box-sizing:border-box;padding:calc(env(safe-area-inset-top) + 10px) 20px calc(env(safe-area-inset-bottom) + 28px);touch-action:none;-webkit-user-select:none;user-select:none;color:#fff;background:var(--wr-bg,#17181b);transition:background-color var(--m-dur-fade) ease;font-family:var(--m-font);overflow:hidden;}
 .wr-ov.hidden{display:none;}
-.wr-s--dark{--wr-bg:#17181b;} .wr-s--orange{--wr-bg:var(--m-orange);} .wr-s--plum{--wr-bg:var(--m-plum);} .wr-s--fin{--wr-bg:#2b2d31;}
-.wr-s--cream{--wr-bg:var(--m-page-top);color:var(--m-ink);} .wr-s--lilac{--wr-bg:var(--m-lilac-wash);color:var(--m-ink);}
+/* trzy motywy jak w aplikacji: pomarańcz z maskotką (karta wydania v4), niebieski karty „Ten tydzień”, jasny ekran ze szkłem (Pulpit) */
+.wr-s--mascot{--wr-bg:var(--m-orange);} .wr-s--blue{--wr-bg:var(--m-plan-hard);}
+.wr-ov.wr-s--light{--wr-bg:var(--m-page-edge);background:linear-gradient(180deg,var(--m-page-top),var(--m-page-bot));color:var(--m-ink);}
+.wr-mascot{position:absolute;left:0;bottom:0;width:100%;height:58%;object-fit:cover;object-position:center bottom;pointer-events:none;-webkit-mask-image:linear-gradient(to bottom,transparent,#000 22%);mask-image:linear-gradient(to bottom,transparent,#000 22%);}
+.wr-s--mascot .wr-stage{justify-content:flex-start;padding-top:12px;}
+.wr-stage > :not(.wr-mascot):not(.wr-hint){position:relative;z-index:1;}
+.wr-hint{z-index:1;}
+.wr-bottom{margin-top:auto;}
 .wr-prog{display:flex;gap:4px;}
 .wr-prog i{flex:1;height:3px;border-radius:2px;background:color-mix(in srgb,currentColor 25%,transparent);overflow:hidden;}
 .wr-prog b{display:block;height:100%;background:currentColor;transform-origin:left;transform:scaleX(0);}
@@ -4278,31 +4284,32 @@ html.gymdeck-lock, html.gymdeck-lock body{overflow:hidden;height:100dvh;touch-ac
 .wr-brand{font-size:13px;font-weight:700;letter-spacing:.1em;}
 .wr-x{width:40px;height:40px;border-radius:50%;border:1px solid currentColor;background:transparent;color:inherit;display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer;transition:transform var(--m-dur-press-out) var(--m-ease);}
 .wr-x:active{transform:scale(.92);transition-duration:var(--m-dur-press-in);}
-.wr-s--cream .wr-x,.wr-s--lilac .wr-x{border-color:var(--m-orange);background:rgba(255,255,255,.6);}
+.wr-s--light .wr-x{border-color:var(--m-orange);background:rgba(255,255,255,.6);}
 .wr-stage{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;gap:14px;}
 .wr-stage p{margin:0;}
-.wr-eye{font-size:13px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;}
+.wr-eye{font-size:13px;font-weight:500;letter-spacing:.0884em;text-transform:uppercase;}
 .wr-eye--or{color:var(--m-orange);} .wr-eye--plum{color:var(--m-plum);}
-.wr-year{font-size:clamp(96px,32vw,150px);line-height:.85;font-weight:800;letter-spacing:-.05em;}
-.wr-h{font-size:26px;line-height:1.15;font-weight:700;} .wr-h--lg{font-size:32px;font-weight:800;} .wr-h--xl{font-size:52px;line-height:1;font-weight:800;}
-.wr-p{font-size:18px;line-height:1.4;font-weight:500;max-width:32ch;}
-.wr-lead{font-size:20px;font-weight:600;}
-.wr-big{font-size:clamp(104px,36vw,168px);line-height:.85;font-weight:800;letter-spacing:-.05em;font-variant-numeric:tabular-nums;}
+.wr-year{font-size:clamp(96px,32vw,150px);line-height:.85;font-weight:200;letter-spacing:-.04em;}
+.wr-h{font-size:28px;line-height:1.1;font-weight:300;letter-spacing:-.02em;} .wr-h--lg{font-size:34px;} .wr-h--xl{font-size:56px;line-height:1;}
+.wr-p{font-size:17px;line-height:1.4;font-weight:400;max-width:32ch;}
+.wr-lead{font-size:20px;font-weight:300;}
+.wr-big{font-size:clamp(104px,36vw,168px);line-height:.85;font-weight:200;letter-spacing:-.04em;font-variant-numeric:tabular-nums;}
 .wr-big--u span{font-size:.34em;margin-left:8px;letter-spacing:0;}
 .wr-big--or{color:var(--m-orange);}
-.wr-unit{margin-top:4px !important;font-size:32px;font-weight:700;}
-.wr-box{background:rgba(255,255,255,.16);border-radius:var(--m-r-sm);padding:16px;display:flex;flex-direction:column;gap:4px;}
-.wr-box--dark{background:#26282d;} .wr-box--white{background:#fff;}
-.wr-box-v{font-size:28px;font-weight:800;} .wr-box-l{font-size:14px;line-height:1.4;opacity:.85;} .wr-box-n{font-size:20px;font-weight:700;} .wr-box-pct{font-size:28px;font-weight:800;color:var(--m-orange);}
+.wr-unit{margin-top:8px !important;font-size:16px;font-weight:400;letter-spacing:.0884em;text-transform:uppercase;}
+.wr-box{background:rgba(255,255,255,.16);border-radius:var(--m-r-md);padding:16px;display:flex;flex-direction:column;gap:4px;}
+.wr-box--glass{background:rgba(255,255,255,.2);-webkit-backdrop-filter:var(--m-glass-blur);backdrop-filter:var(--m-glass-blur);box-shadow:var(--m-glass-edge);}
+.wr-s--light .wr-box{background:var(--m-glass);box-shadow:var(--m-glass-edge);}
+.wr-box-v{font-size:34px;font-weight:200;letter-spacing:-.02em;} .wr-box-l{font-size:14px;line-height:1.4;opacity:.85;} .wr-box-n{font-size:15px;font-weight:500;letter-spacing:.0884em;text-transform:uppercase;} .wr-box-pct{font-size:28px;font-weight:300;}
 .wr-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--m-gap-card);}
-.wr-ico{width:120px;height:120px;border-radius:28px;background:#fff;display:flex;align-items:center;justify-content:center;color:var(--m-orange);}
+.wr-ico{width:120px;height:120px;border-radius:var(--m-r-md);background:var(--m-glass);box-shadow:var(--m-glass-edge);display:flex;align-items:center;justify-content:center;color:var(--m-orange);}
 .wr-ico img{width:104px;height:104px;object-fit:contain;}
 .wr-top{list-style:none;margin:4px 0 0;padding:0;display:flex;flex-direction:column;gap:10px;font-size:16px;}
 .wr-top li{display:flex;gap:12px;align-items:baseline;} .wr-top b{color:var(--m-orange);width:18px;} .wr-top span{flex:1;min-width:0;} .wr-top em{font-style:normal;opacity:.7;font-variant-numeric:tabular-nums;}
 .wr-bars{display:flex;flex-direction:column;gap:10px;}
 .wr-bar p{display:flex;justify-content:space-between;font-size:14px;font-weight:600;margin-bottom:4px !important;}
-.wr-bar i{display:block;height:12px;border-radius:6px;background:rgba(142,0,69,.12);overflow:hidden;}
-.wr-bar b{display:block;height:100%;border-radius:6px;background:var(--m-plum);transform-origin:left;}
+.wr-bar i{display:block;height:12px;border-radius:6px;background:var(--m-orange-wash-2);overflow:hidden;}
+.wr-bar b{display:block;height:100%;border-radius:6px;background:var(--m-orange);transform-origin:left;}
 .wr-weeks{display:flex;align-items:flex-end;gap:2px;height:110px;}
 .wr-weeks i{flex:1;height:100%;border-radius:2px;background:var(--m-orange);transform-origin:bottom;}
 .wr-weeks i.is-0{background:rgba(52,57,65,.15);}
@@ -4312,15 +4319,16 @@ html.gymdeck-lock, html.gymdeck-lock body{overflow:hidden;height:100dvh;touch-ac
 .wr-s--fin .wr-stage > div{width:100%;max-width:340px;}
 .wr-card{background:var(--m-orange);color:#fff;border-radius:24px;padding:20px;display:flex;flex-direction:column;gap:8px;}
 .wr-card-hd{display:flex;justify-content:space-between;font-size:12px;font-weight:800;letter-spacing:.1em;}
-.wr-card-t{font-size:30px;line-height:1.05;font-weight:800;margin-top:4px !important;}
+.wr-card-t{font-size:30px;line-height:1.05;font-weight:300;margin-top:4px !important;}
 .wr-card-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--m-gap-card);margin-top:6px;}
 .wr-card-grid div{background:rgba(255,255,255,.16);border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;}
-.wr-card-grid b{font-size:24px;font-weight:800;} .wr-card-grid span{font-size:12px;}
+.wr-card-grid b{font-size:26px;font-weight:200;} .wr-card-grid span{font-size:12px;}
 .wr-card-l{font-size:12px;opacity:.85;text-transform:uppercase;letter-spacing:.08em;margin-top:6px !important;}
 .wr-card-ex{font-size:18px;line-height:1.15;font-weight:800;} .wr-card-ft{font-size:12px;font-weight:700;margin-top:8px !important;}
 .wr-actions{display:flex;flex-direction:column;gap:var(--m-gap-card);}
 .wr-btn{min-height:52px;border-radius:26px;border:1px solid currentColor;background:transparent;color:inherit;font:inherit;font-size:16px;font-weight:700;width:100%;cursor:pointer;}
-.wr-btn--main{background:#fff;border-color:#fff;color:var(--m-ink);}
+.wr-btn--main{background:var(--m-orange);border-color:var(--m-orange);color:#fff;}
+.wr-btn--ghost{border-color:var(--m-orange);color:var(--m-ink);background:rgba(255,255,255,.6);}
 .dash-card.wr-dash{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;padding:16px;background:#17181b;color:#fff;}
 .wr-dash-eye{width:100%;font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--m-orange);}
 .wr-dash-t{flex:1;min-width:0;font-size:18px;font-weight:700;}
@@ -22749,15 +22757,16 @@ function wrapDashCardHtml(animate){
 function wrapSlides(m){
   const E = s => escHtml(plTypo(String(s))), y = m.year, S = [];
   const rise = (i, inner, extra) => `<div class="m-rise ${extra || ''}" style="--i:${i}">${inner}</div>`;
+  const mascot = n => `<img class="wr-mascot" src="icons/wrap/wrap-${n}.webp" alt="" onerror="this.remove()">`;   // zdjęcie maskotki na pomarańczowym tle; brak pliku = slajd bez zdjęcia
   const num = (v, dec, cls) => `<span class="wr-count ${cls || ''}" data-v="${v}" data-d="${dec}">${formatDashNum(v, dec)}</span>`;
   const intro = m.firstEx ? t('wrIntroD', `Wszystko zaczęło się ${wrapFmtDate(m.firstDate)} od ćwiczenia ${m.firstEx}. Zobacz, co było dalej.`, wrapFmtDate(m.firstDate), m.firstEx)
     : t('wrIntroD0', `Wszystko zaczęło się ${wrapFmtDate(m.firstDate)}. Zobacz, co było dalej.`, wrapFmtDate(m.firstDate));
-  S.push({ cls: 'wr-s--dark', html: rise(0, `<p class="wr-eye wr-eye--or">${E(t('wrIntroEye', 'Podsumowanie roku'))}</p>`) + rise(1, `<p class="wr-year">${y}</p>`) +
+  S.push({ cls: 'wr-s--mascot', html: mascot('intro') + rise(0, `<p class="wr-eye">${E(t('wrIntroEye', 'Podsumowanie roku'))}</p>`) + rise(1, `<p class="wr-year">${y}</p>`) +
     rise(2, `<p class="wr-h">${E(t('wrIntroT', 'Twój rok na siłowni'))}</p>`) + rise(3, `<p class="wr-p">${E(intro)}</p>`) +
     `<p class="wr-hint">${E(t('wrTap', 'Dotknij, aby przejść dalej'))}</p>` });
   const h = Math.round(m.durationMin / 60);
   const wkWord = LANG === 'en' ? t('wrWkWord', '', m.workouts) : plTreningWord(m.workouts);
-  S.push({ cls: 'wr-s--orange', html: rise(0, `<p class="wr-eye">${E(t('wrWkEye', 'Treningi'))}</p>`) + rise(1, `<p class="wr-lead">${E(t('wrWkLead', 'Za Tobą'))}</p>`) +
+  S.push({ cls: 'wr-s--blue', html: rise(0, `<p class="wr-eye">${E(t('wrWkEye', 'Treningi'))}</p>`) + rise(1, `<p class="wr-lead">${E(t('wrWkLead', 'Za Tobą'))}</p>`) +
     rise(2, `<p class="wr-big">${num(m.workouts, 0)}</p><p class="wr-unit">${E(wkWord)}</p>`) +
     (h > 0 ? rise(4, `<div class="wr-box"><p class="wr-box-v">${num(h, 0)} h</p><p class="wr-box-l">${E(t('wrHoursD', `Średnio ${Math.round(m.durationMin / m.workouts)} min na trening.`, Math.round(m.durationMin / m.workouts)))}</p></div>`) : '') });
   if(m.volumeKg > 0){
@@ -22765,42 +22774,42 @@ function wrapSlides(m){
     const k = m.volumeKg >= 6000 ? 'el' : m.volumeKg >= 1500 ? 'car' : 'pi', per = k === 'el' ? 6000 : k === 'car' ? 1500 : 300;
     const n = Math.max(1, Math.round(m.volumeKg / per));
     const thing = k === 'el' ? plPlural(n, 'słoń afrykański', 'słonie afrykańskie', 'słoni afrykańskich') : k === 'car' ? plPlural(n, 'samochód osobowy', 'samochody osobowe', 'samochodów osobowych') : plPlural(n, 'pianino', 'pianina', 'pianin');
-    S.push({ cls: 'wr-s--plum', html: rise(0, `<p class="wr-eye">${E(t('wrVolEye', 'Ciężar'))}</p>`) + rise(1, `<p class="wr-lead">${E(t('wrVolLead', 'Łącznie podniesione'))}</p>`) +
+    S.push({ cls: 'wr-s--mascot', html: mascot('ciezar') + rise(0, `<p class="wr-eye">${E(t('wrVolEye', 'Ciężar'))}</p>`) + rise(1, `<p class="wr-lead">${E(t('wrVolLead', 'Łącznie podniesione'))}</p>`) +
       rise(2, `<p class="wr-big wr-big--u">${E(vn)}<span>${E(vu)}</span></p>`) + rise(3, `<p class="wr-p">${E(t('wrCmp', `To mniej więcej ${n} ${thing}.`, n, k))}</p>`) +
-      rise(4, `<div class="wr-grid"><div class="wr-box"><p class="wr-box-v">${num(m.sets, 0)}</p><p class="wr-box-l">${E(LANG === 'en' ? t('wrSets', 'sets') : plPlural(m.sets, 'seria', 'serie', 'serii'))}</p></div>` +
-        `<div class="wr-box"><p class="wr-box-v">${num(m.reps, 0)}</p><p class="wr-box-l">${E(LANG === 'en' ? t('wrReps', 'reps') : plPlural(m.reps, 'powtórzenie', 'powtórzenia', 'powtórzeń'))}</p></div></div>`) });
+      rise(4, `<div class="wr-grid"><div class="wr-box wr-box--glass"><p class="wr-box-v">${num(m.sets, 0)}</p><p class="wr-box-l">${E(LANG === 'en' ? t('wrSets', 'sets') : plPlural(m.sets, 'seria', 'serie', 'serii'))}</p></div>` +
+        `<div class="wr-box wr-box--glass"><p class="wr-box-v">${num(m.reps, 0)}</p><p class="wr-box-l">${E(LANG === 'en' ? t('wrReps', 'reps') : plPlural(m.reps, 'powtórzenie', 'powtórzenia', 'powtórzeń'))}</p></div></div>`, 'wr-bottom') });
   }
   if(m.top.length){
     const a = m.top[0];
     const setsTxt = t('wrExSets', `${a.sets} ${plPlural(a.sets, 'seria', 'serie', 'serii')} w tym roku`, a.sets);
-    S.push({ cls: 'wr-s--cream', html: rise(0, `<p class="wr-eye wr-eye--or">${E(t('wrExEye', 'Ćwiczenie roku'))}</p>`) +
+    S.push({ cls: 'wr-s--light', html: rise(0, `<p class="wr-eye wr-eye--or">${E(t('wrExEye', 'Ćwiczenie roku'))}</p>`) +
       rise(1, `<div class="wr-ico">${a.icon ? `<img src="${a.icon}" alt="">` : PH_ICON_DUMBBELL()}</div>`) +
       rise(2, `<p class="wr-h wr-h--lg">${escHtml(a.name)}</p><p class="wr-p">${E(setsTxt)}</p>`) +
       (m.top.length > 1 ? rise(3, `<ol class="wr-top">${m.top.slice(1).map((x, i)=> `<li><b>${i + 2}</b><span>${escHtml(x.name)}</span><em>${formatDashNum(x.sets, 0)}</em></li>`).join('')}</ol>`) : '') });
   }
   if(m.groups.length >= 2){
     const g0 = m.groups[0], max = g0.pct || 1, least = m.groups[m.groups.length - 1];
-    S.push({ cls: 'wr-s--lilac', html: rise(0, `<p class="wr-eye wr-eye--plum">${E(t('wrGrEye', 'Partia roku'))}</p>`) + rise(1, `<p class="wr-h wr-h--xl">${E(g0.label)}</p>`) +
+    S.push({ cls: 'wr-s--light', html: rise(0, `<p class="wr-eye wr-eye--or">${E(t('wrGrEye', 'Partia roku'))}</p>`) + rise(1, `<p class="wr-h wr-h--xl">${E(g0.label)}</p>`) +
       rise(2, `<div class="wr-bars">${m.groups.slice(0, 6).map(g=> `<div class="wr-bar"><p><span>${E(g.label)}</span><span>${g.pct}%</span></p><i><b style="transform:scaleX(${(g.pct / max).toFixed(3)})"></b></i></div>`).join('')}</div>`) +
       rise(3, `<p class="wr-p">${E(t('wrGrLeast', `Najrzadziej: ${least.label.toLowerCase()}. Może w ${y + 1}?`, least.label.toLowerCase(), y + 1))}</p>`) });
   }
   if(m.records > 0 || m.jump){
     const j = m.jump;
-    S.push({ cls: 'wr-s--dark', html: rise(0, `<p class="wr-eye wr-eye--or">${E(t('wrPrEye', 'Pobite rekordy'))}</p>`) +
-      rise(1, `<p class="wr-big wr-big--or">${num(m.records, 0)}</p><p class="wr-unit">${E(LANG === 'en' ? t('wrPrWord', '', m.records) : plRekordWord(m.records))}</p>`) +
-      (j ? rise(3, `<div class="wr-box wr-box--dark"><p class="wr-box-l">${E(t('wrPrBest', 'Największy postęp'))}</p><p class="wr-box-n">${escHtml(j.name)}</p>` +
-        `<p class="wr-box-v">${fmtW0(j.fromKg)} → ${fmtW0(j.toKg)} ${wUnit()}</p><p class="wr-box-pct">+${j.pct}%</p><p class="wr-box-l">${E(t('wrPrEst', 'szacowany max (1RM)'))}</p></div>`) : '') });
+    S.push({ cls: 'wr-s--mascot', html: mascot('rekordy') + rise(0, `<p class="wr-eye">${E(t('wrPrEye', 'Pobite rekordy'))}</p>`) +
+      rise(1, `<p class="wr-big">${num(m.records, 0)}</p><p class="wr-unit">${E(LANG === 'en' ? t('wrPrWord', '', m.records) : plRekordWord(m.records))}</p>`) +
+      (j ? rise(3, `<div class="wr-box wr-box--glass"><p class="wr-box-l">${E(t('wrPrBest', 'Największy postęp'))}</p><p class="wr-box-n">${escHtml(j.name)}</p>` +
+        `<p class="wr-box-v">${fmtW0(j.fromKg)} → ${fmtW0(j.toKg)} ${wUnit()}</p><p class="wr-box-pct">+${j.pct}%</p><p class="wr-box-l">${E(t('wrPrEst', 'szacowany max (1RM)'))}</p></div>`, 'wr-bottom') : '') });
   }
   const wmax = Math.max(1, ...m.weeks);
   const mlab = LANG === 'en' ? t('wrMonthsShort') : ['sty', 'kwi', 'lip', 'paź', 'gru'];
   const bmN = m.bestMonthN, bmWord = LANG === 'en' ? t('wrWkWord', '', bmN) : plTreningWord(bmN);
-  S.push({ cls: 'wr-s--cream', html: rise(0, `<p class="wr-eye wr-eye--or">${E(t('wrRgEye', 'Regularność'))}</p>`) +
+  S.push({ cls: 'wr-s--light', html: rise(0, `<p class="wr-eye wr-eye--or">${E(t('wrRgEye', 'Regularność'))}</p>`) +
     rise(1, `<p class="wr-h wr-h--lg">${E(t('wrRgT', `${m.streak} ${plPlural(m.streak, 'tydzień', 'tygodnie', 'tygodni')} z rzędu`, m.streak))}</p><p class="wr-p">${E(t('wrRgD', 'Twoja najdłuższa seria bez tygodnia przerwy.'))}</p>`) +
     rise(2, `<div class="wr-weeks" aria-hidden="true">${m.weeks.map(v=> `<i class="${v ? '' : 'is-0'}" style="transform:scaleY(${v ? (0.15 + 0.85 * v / wmax).toFixed(3) : 0.05})"></i>`).join('')}</div><p class="wr-mon">${mlab.map(x=> `<span>${E(x)}</span>`).join('')}</p>`) +
-    rise(3, `<div class="wr-box wr-box--white"><p class="wr-box-l">${E(t('wrRgBest', 'Najlepszy miesiąc'))}</p><p class="wr-box-v">${E(MONTH_NAMES[m.bestMonth])} · ${bmN} ${E(bmWord)}</p></div>`) });
-  S.push({ cls: 'wr-s--fin', fin: true, html: rise(0, `<p class="wr-eye wr-eye--or">${E(t('wrFinEye', `Twój rok ${y}`, y))}</p>`) + rise(1, wrapCardHtml(m), 'wr-card-wrap') +
+    rise(3, `<div class="wr-box"><p class="wr-box-l">${E(t('wrRgBest', 'Najlepszy miesiąc'))}</p><p class="wr-box-v">${E(MONTH_NAMES[m.bestMonth])} · ${bmN} ${E(bmWord)}</p></div>`) });
+  S.push({ cls: 'wr-s--light', fin: true, html: rise(0, `<p class="wr-eye wr-eye--or">${E(t('wrFinEye', `Twój rok ${y}`, y))}</p>`) + rise(1, wrapCardHtml(m), 'wr-card-wrap') +
     rise(2, `<div class="wr-actions"><button type="button" class="wr-btn wr-btn--main m-press" onclick="wrapExport('share')">${E(t('wrShare', 'Udostępnij'))}</button>` +
-      `<button type="button" class="wr-btn m-press" onclick="wrapExport('save')">${E(t('wrSave', 'Zapisz obraz'))}</button></div>`) });
+      `<button type="button" class="wr-btn wr-btn--ghost m-press" onclick="wrapExport('save')">${E(t('wrSave', 'Zapisz obraz'))}</button></div>`) });
   return S;
 }
 function PH_ICON_DUMBBELL(){ return `<svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M3 12h18M6 8v8M18 8v8M3.5 10v4M20.5 10v4"/></svg>`; }
