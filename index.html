@@ -4218,7 +4218,7 @@ html.gymdeck-lock, html.gymdeck-lock body{overflow:hidden;height:100dvh;touch-ac
 .gd-go svg,.gd-ar svg{width:18px;height:18px;display:block;flex:none;}
 .gd-fl:focus-visible,.gd-go:focus-visible,.gd-ar:focus-visible{outline:2px solid currentColor;outline-offset:2px;}
 .gd-dots{position:absolute;left:0;right:0;top:calc(var(--gd-ct) + var(--gd-ch) + 13px);height:7px;display:flex;justify-content:center;gap:5px;pointer-events:none;}
-.gd-dots i{width:7px;height:7px;border-radius:50%;background:var(--c);}
+.gd-dots i{width:7px;height:7px;border-radius:50%;background:var(--c);will-change:transform;}   /* osobna warstwa: bez niej iOS zostawiał czerwony ślad po zmniejszonej kropce */
 .gd-ar{position:absolute;z-index:3;top:calc(var(--gd-ct) + var(--gd-ch) / 2 - 22px);width:30px;height:44px;padding:0;border:0;background:none;color:var(--m-ink);display:flex;align-items:center;justify-content:center;cursor:pointer;}
 .gd-ar[hidden]{display:none;}
 .gd-ar--p{left:0;}.gd-ar--n{right:0;}.gd-ar--n svg{transform:scaleX(-1);}
@@ -23459,7 +23459,7 @@ const gymDeck = (()=>{
         const r = off(s, k), on = A1 ? Math.abs(r) < 1.5 : r > -1 && r < 1.6, st = c.e.style;
         st.visibility = on ? 'inherit' : 'hidden';
         if(!on) return;
-        if(A1){ st.transformOrigin = `50% ${CH / 2 + R}px`; st.transform = `rotate(${(r * DEG).toFixed(3)}deg)`; st.zIndex = 1; st.opacity = ''; c.in.style.transform = ''; c.sh.style.opacity = 0; c.bd.style.opacity = c.nm.style.opacity = ''; }
+        if(A1){ st.transformOrigin = `50% ${CH / 2 + R}px`; st.transform = `rotate(${(r * DEG).toFixed(3)}deg)`; st.zIndex = 1; st.opacity = (1 - ss(cl((Math.abs(r) - .3) / .55))).toFixed(3); c.in.style.transform = ''; c.sh.style.opacity = 0; c.bd.style.opacity = c.nm.style.opacity = ''; }   // po okręgu: sąsiednie karty gasną przy krawędzi, inaczej obrócony dół wystaje zza ekranu
         else {   // nowa karta jedzie od dołu 1:1 z palcem, przykrywana maleje, przechyla się, opada i ciemnieje; spod szkła znika
           const q = cl(-r), z = 1 - .2 * q;
           st.transformOrigin = '50% 30%'; st.zIndex = Math.round((r + 2) * 100);
@@ -23473,7 +23473,7 @@ const gymDeck = (()=>{
       });
       const small = s.C.length > 1 ? Math.min(2, 60 / (s.C.length - 1)) / 3.5 : 1;
       s.d.style.opacity = cl(1 - Math.abs(v) * 5).toFixed(3);
-      s.dt.forEach((e, k)=>{ const q = ss(cl(1 - Math.abs(off(s, k)))); e.style.transform = `scale(${(small + (1 - small) * q).toFixed(3)})`; e.style.background = q > .5 ? '' : '#a09c9e'; });
+      s.dt.forEach((e, k)=>{ const q = ss(cl(1 - Math.abs(off(s, k)))); e.style.transform = `scale(${(small + (1 - small) * q).toFixed(3)})`; e.style.background = `color-mix(in srgb, var(--c) ${Math.round(q * 100)}%, #a09c9e)`; });
     });
   }
   function tick(now){
