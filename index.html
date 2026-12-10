@@ -23419,7 +23419,8 @@ const gymDeck = (()=>{
   }
 
   /* ---------- ruch: sprężyny liczone co klatkę, zawsze od bieżącej pozycji ---------- */
-  const R = 1400, DEG = 18, SPA = R * DEG * Math.PI / 180;
+  const R = 1400;
+  let DEG = 18, SPA = R * DEG * Math.PI / 180;   // kąt liczy layout(): w spoczynku sąsiednia karta kończy się za krawędzią ekranu
   let S = [], y = {x:0, v:0, t:0}, sig = '', fresh = false, CH = 476, VW = 375, VH = 812, d = null, raf = 0, last = 0, shown = '', wired = false;
   const circle = ()=> gymDeckMove === 'circle', calm = ()=> matchMedia('(prefers-reduced-motion:reduce)').matches;
   const stepPx = ()=> circle() ? SPA : CH + 30, groupPx = ()=> circle() ? 600 : VW, itemAxis = ()=> circle() ? 'x' : 'y';
@@ -23459,7 +23460,7 @@ const gymDeck = (()=>{
         const r = off(s, k), on = A1 ? Math.abs(r) < 1.5 : r > -1 && r < 1.6, st = c.e.style;
         st.visibility = on ? 'inherit' : 'hidden';
         if(!on) return;
-        if(A1){ st.transformOrigin = `50% ${CH / 2 + R}px`; st.transform = `rotate(${(r * DEG).toFixed(3)}deg)`; st.zIndex = 1; st.opacity = (1 - ss(cl((Math.abs(r) - .3) / .55))).toFixed(3); c.in.style.transform = ''; c.sh.style.opacity = 0; c.bd.style.opacity = c.nm.style.opacity = ''; }   // po okręgu: sąsiednie karty gasną przy krawędzi, inaczej obrócony dół wystaje zza ekranu
+        if(A1){ st.transformOrigin = `50% ${CH / 2 + R}px`; st.transform = `rotate(${(r * DEG).toFixed(3)}deg)`; st.zIndex = 1; st.opacity = ''; c.in.style.transform = ''; c.sh.style.opacity = 0; c.bd.style.opacity = c.nm.style.opacity = ''; }
         else {   // nowa karta jedzie od dołu 1:1 z palcem, przykrywana maleje, przechyla się, opada i ciemnieje; spod szkła znika
           const q = cl(-r), z = 1 - .2 * q;
           st.transformOrigin = '50% 30%'; st.zIndex = Math.round((r + 2) * 100);
@@ -23561,6 +23562,11 @@ const gymDeck = (()=>{
     let ct = (seg.hidden ? top.offsetTop + top.offsetHeight + 12 : seg.offsetTop + seg.offsetHeight + (VH < 740 ? 12 : 24));
     const room = VH - altB - 55 - 37 - ct;
     CH = Math.max(300, Math.min(560, room));
+    // po okręgu: najbliższy róg sąsiada (dół karty, bliżej środka obrotu) ma leżeć co najmniej 12 px za krawędzią
+    const W = VW - 60, far = g => (R - CH / 2) * Math.sin(g) - W / 2 * Math.cos(g) - VW / 2;
+    let g = 18 * Math.PI / 180;
+    while(far(g) < 12 && g < .6) g += .002;
+    DEG = g * 180 / Math.PI; SPA = R * g;
     ct += Math.max(0, room - CH) / 2;   // duży telefon: karta na środku wolnego miejsca
     const small = CH < 440, P = el.style;
     el.classList.toggle('is-small', small);
