@@ -4361,7 +4361,7 @@ html.gymdeck-lock, html.gymdeck-lock body{overflow:hidden;height:100dvh;touch-ac
 .wr-ctr .wr-cond > span{margin:0 auto;}
 .wr-photo{position:absolute;inset:0;z-index:0;width:100%;height:100%;object-fit:cover;pointer-events:none;mix-blend-mode:luminosity;opacity:.3;}
 .wr-s--light .wr-photo{mix-blend-mode:multiply;opacity:.13;}
-.wr-s--blue .wr-photo{opacity:.34;} .wr-s--plum .wr-photo{opacity:.32;}
+.wr-s--blue .wr-photo{opacity:.34;} .wr-s--plum .wr-photo{mix-blend-mode:multiply;opacity:.22;}   /* śliwka: zdjęcie tylko przyciemnia, nie rozjaśnia koloru */
 .wr-cond--intro{font-size:57px;letter-spacing:-.0156em;}
 .wr-p--intro{font-size:16px;line-height:20px;max-width:235px;}
 .wr-ov .wr-bleed{font-size:160px;bottom:-.06em;letter-spacing:-.069em;}
@@ -23187,7 +23187,7 @@ async function wrapSlideBlob(sh, m, noImg){
     const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, 'rgba(128,26,0,.45)'); g.addColorStop(.5, 'rgba(128,26,0,0)'); g.addColorStop(.72, 'rgba(128,26,0,0)'); g.addColorStop(1, 'rgba(128,26,0,.3)');
     ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
   }
-  else if(img) cover(img, theme === 'light' ? .13 : theme === 'blue' ? .34 : .32, theme === 'light' ? 'multiply' : 'luminosity', .5);
+  else if(img) cover(img, theme === 'light' ? .13 : theme === 'blue' ? .34 : .22, theme === 'blue' ? 'luminosity' : 'multiply', .5);
   // nagłówek: logo + podpis (z adresem aplikacji zamiast stopki)
   ctx.save(); ctx.translate(M, 92); ctx.scale(260 / SC_WORDMARK_VB[0], 65 / SC_WORDMARK_VB[1]); ctx.fillStyle = fg; SC_WORDMARK_D.forEach(d=> ctx.fill(new Path2D(d))); ctx.restore();
   ctx.font = scFont(500, 26); ctx.fillStyle = fg; ctx.textAlign = 'right'; scLetterSpacing(ctx, 26 * .0577);
