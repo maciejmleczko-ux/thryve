@@ -23054,20 +23054,38 @@ function wrapCues(list){
 // dźwięki Wrap: krótkie efekty z AI (ElevenLabs przez Magnific), Web Audio w trybie „ambient”: cichy przełącznik iPhone'a wycisza, muzyka użytkownika gra dalej
 const WRAP_SND_KEY = 'mekkio_wrap_sound';
 const WRS = (()=>{
-  let ctx = null, loading = null; const buf = {};
+  let ctx = null, loading = null, mus = null, musG = null, musWant = false; const buf = {};
+  const MUS_VOL = .35;   // muzyka cicho pod efektami; przy uderzeniu przysiada na chwilę (ducking)
+  const musStart = ()=>{
+    if(!musWant || mus || !ctx || !buf.music) return;
+    musG = ctx.createGain(); musG.gain.setValueAtTime(0.0001, ctx.currentTime); musG.gain.linearRampToValueAtTime(on() ? MUS_VOL : 0.0001, ctx.currentTime + 1.2);
+    mus = ctx.createBufferSource(); mus.buffer = buf.music; mus.connect(musG); musG.connect(ctx.destination); mus.start();
+    mus.onended = ()=>{ mus = null; };
+  };
+  document.addEventListener('visibilitychange', ()=>{ if(!ctx) return; if(document.hidden) ctx.suspend().catch(()=>{}); else if(musWant) ctx.resume().catch(()=>{}); });
   const on = ()=>{ try{ const v = localStorage.getItem(WRAP_SND_KEY); return v === null ? !!soundOn : v === '1'; }catch(e){ return !!soundOn; } };
   return {
     on,
-    set(v){ try{ localStorage.setItem(WRAP_SND_KEY, v ? '1' : '0'); }catch(e){} },
+    set(v){ try{ localStorage.setItem(WRAP_SND_KEY, v ? '1' : '0'); }catch(e){}
+      if(musG && ctx){ musG.gain.cancelScheduledValues(ctx.currentTime); musG.gain.setValueAtTime(Math.max(0.0001, musG.gain.value), ctx.currentTime); musG.gain.linearRampToValueAtTime(v ? MUS_VOL : 0.0001, ctx.currentTime + .25); } },
+    // muzyka w tle (AI, ElevenLabs przez Magnific, 80 s, gra raz od otwarcia do końca podsumowania)
+    musicOn(){ musWant = true; this.init(); musStart(); },
+    musicOff(){
+      musWant = false; if(!mus || !ctx) return;
+      const s = mus, g = musG, t = ctx.currentTime; mus = null; musG = null;
+      g.gain.cancelScheduledValues(t); g.gain.setValueAtTime(Math.max(0.0001, g.gain.value), t); g.gain.linearRampToValueAtTime(0.0001, t + MOTION.dur.exit / 1000);
+      try{ s.stop(t + MOTION.dur.exit / 1000 + .05); }catch(e){}
+    },
     init(){   // wywołane z dotknięcia (otwarcie Wrap), inaczej Safari nie odblokuje dźwięku
       const AC = window.AudioContext || window.webkitAudioContext; if(!AC) return;
       if(!ctx){ try{ if(navigator.audioSession) navigator.audioSession.type = 'ambient'; }catch(e){} try{ ctx = new AC(); }catch(e){ return; } }
       if(ctx.state === 'suspended') ctx.resume().catch(()=>{});
-      if(!loading) loading = Promise.all(['hit', 'whoosh', 'tick', 'sparkle', 'success', 'pop'].map(n=> fetch(`icons/wrap/sfx/${n}.m4a`).then(r=> r.ok ? r.arrayBuffer() : Promise.reject(r.status))
-        .then(a=> new Promise((res, rej)=> ctx.decodeAudioData(a, res, rej))).then(b=>{ buf[n] = b; }).catch(()=>{})));
+      if(!loading) loading = Promise.all(['hit', 'whoosh', 'tick', 'sparkle', 'success', 'pop', 'music'].map(n=> fetch(`icons/wrap/sfx/${n}.m4a`).then(r=> r.ok ? r.arrayBuffer() : Promise.reject(r.status))
+        .then(a=> new Promise((res, rej)=> ctx.decodeAudioData(a, res, rej))).then(b=>{ buf[n] = b; if(n === 'music') musStart(); }).catch(()=>{})));
     },
     play(n, vol){
       if(!ctx || !buf[n] || !on()) return;
+      if(musG && (n === 'hit' || n === 'sparkle')){ const t = ctx.currentTime; musG.gain.cancelScheduledValues(t); musG.gain.setValueAtTime(MUS_VOL * .45, t + .01); musG.gain.linearRampToValueAtTime(MUS_VOL, t + .6); }
       try{ const src = ctx.createBufferSource(), g = ctx.createGain(); src.buffer = buf[n]; g.gain.value = vol == null ? 1 : vol; src.connect(g); g.connect(ctx.destination); src.start(); }catch(e){}
     },
   };
@@ -23119,7 +23137,7 @@ function wrapOpen(){
   if(!m) return;
   const ov = document.getElementById('wrapOverlay');
   wrap = { model: m, slides: wrapSlides(m), i: 0, anim: null, paused: false, holdT: 0, held: false, drag: null, busy: false, fx: [], cueId: 0, goTo: null, goT: 0 };
-  WRS.init(); wrapSndIcon();
+  WRS.musicOn(); wrapSndIcon();
   document.getElementById('wrapBars').innerHTML = wrap.slides.map(()=> '<i><b></b></i>').join('');
   document.getElementById('wrapClose').setAttribute('aria-label', t('wrClose', 'Zamknij'));
   document.getElementById('wrapShareBtn').setAttribute('aria-label', t('wrShareSlide', 'Udostępnij ten slajd'));
@@ -23209,7 +23227,7 @@ function wrapPause(on){
 function wrapClose(viaDrag){
   if(!wrap) return;
   if(wrap.anim){ wrap.anim.cancel(); }
-  wrap.fx.forEach(a=> a.cancel()); clearTimeout(wrap.goT);
+  wrap.fx.forEach(a=> a.cancel()); clearTimeout(wrap.goT); WRS.musicOff();
   if(wrap.cardUrl) URL.revokeObjectURL(wrap.cardUrl);
   wrap = null;
   const ov = document.getElementById('wrapOverlay');
