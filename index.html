@@ -71,6 +71,7 @@
   --m-dur-auto:3s;         /* odliczanie do automatycznego zapisu serii (== LG_COMMIT_MS) */
   --m-dur-cam:2.2s;        /* zbliżenie na wykres i oddalenie (Mekkio Wrap): kamera trzyma wykres, potem odjeżdża */
   --m-dur-story:5s;        /* jeden slajd podsumowania roku (Mekkio Wrap), potem automatycznie następny */
+  --m-dur-ask:1.6s;        /* pytanie przed odpowiedzią w Mekkio Wrap („Zgadniesz…?”), potem wchodzi liczba */
   /* top inset + 5px extra so headers sit clear of the iOS 27 status-bar blur band (one knob) */
   --top-inset:calc(env(safe-area-inset-top, 0px) + 5px);
   --bg:#2c2727;
@@ -4285,7 +4286,7 @@ html.gymdeck-lock, html.gymdeck-lock body{overflow:hidden;height:100dvh;touch-ac
 .wr-ov.wr-vplay{color:var(--m-page-top);} .wr-ov.wr-vplay .wr-x{border-color:currentColor;background:transparent;}
 .wr-ov.wr-s--mascot::before{content:'';position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(180deg,rgba(128,26,0,.45),rgba(128,26,0,0) 50%,rgba(128,26,0,0) 72%,rgba(128,26,0,.3));opacity:0;transition:opacity var(--m-dur-fade) ease;}
 .wr-ov.wr-s--mascot:not(.wr-vplay)::before{opacity:1;}
-.wr-stage > :not(.wr-vid):not(.wr-photo):not(.wr-bleed):not(.wr-dot){position:relative;z-index:1;}
+.wr-stage > :not(.wr-vid):not(.wr-photo):not(.wr-bleed):not(.wr-dot):not(.wr-ask){position:relative;z-index:1;}
 .wr-bottom{margin-top:auto;}
 .wr-prog{display:flex;gap:4px;}
 .wr-prog i{flex:1;height:3px;border-radius:2px;background:color-mix(in srgb,currentColor 25%,transparent);overflow:hidden;}
@@ -4417,11 +4418,47 @@ html.gymdeck-lock, html.gymdeck-lock body{overflow:hidden;height:100dvh;touch-ac
 .wr-card-box{border-radius:16px;overflow:hidden;position:relative;box-shadow:0 12px 32px rgba(255,51,0,.25);}
 .wr-ov .wr-card-img{height:min(47vh,440px);border-radius:0;box-shadow:none;}
 .wr-c,.wr-sp{display:inline-block;white-space:pre;font-style:normal;}
+/* pytanie przed odpowiedzią (Zgadniesz…?): na środku ekranu, znika tuż przed liczbą; na slajdzie z filmem nad yeti */
+.wr-ask{position:absolute;inset:0;z-index:2;display:flex;align-items:center;justify-content:center;padding:0 24px;pointer-events:none;--wr-base:0s;transition:opacity var(--m-dur-fade) ease,transform var(--m-dur-fade) var(--m-ease-exit);}
+.wr-ask.is-out{opacity:0;transform:translateY(-16px);}
+.wr-ask--vid{align-items:flex-start;padding-top:calc(env(safe-area-inset-top) + 104px);}
+.wr-ask-q{font-size:46px;line-height:.95;letter-spacing:-.02em;text-align:center;width:100%;}
+.wr-ask-q > span{margin:0 auto;}
+.wr-praise{font-size:20px;font-weight:800;letter-spacing:-.01em;min-height:1.2em;line-height:1.2;}
+/* top ćwiczeń: karty kolekcjonerskie, numer 1 z przodu, reszta w wachlarzu za nim */
+.wr-s--deck .wr-stage{justify-content:flex-start;padding-top:6px;}
+.wr-cond--top{font-size:56px;letter-spacing:-.02em;color:var(--m-ink);}
+.wr-deck{position:relative;width:min(62vw,246px);aspect-ratio:5/7;margin:auto;}
+.wr-tc{position:absolute;inset:0;box-sizing:border-box;border-radius:22px;padding:14px;display:flex;flex-direction:column;gap:8px;background:var(--m-orange);color:var(--m-page-top);box-shadow:0 14px 36px rgba(52,57,65,.28);text-align:left;}
+.wr-tc--r2{background:var(--m-plum);transform:translate(-24%,-7%) rotate(-8deg) scale(.88);}
+.wr-tc--r3{background:var(--m-plan-hard);transform:translate(24%,-7%) rotate(8deg) scale(.88);}
+.wr-tc--r4{background:var(--m-ink);transform:translate(-38%,-13%) rotate(-15deg) scale(.78);}
+.wr-tc--r5{background:#fff;color:var(--m-ink);box-shadow:inset 0 0 0 1px var(--m-orange),0 14px 36px rgba(52,57,65,.2);transform:translate(38%,-13%) rotate(15deg) scale(.78);}
+.wr-tc-nr{font-size:13px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;}
+.wr-tc--r3 .wr-tc-nr,.wr-tc--r5 .wr-tc-nr{text-align:right;}
+.wr-tc-ico{flex:1;min-height:0;border-radius:14px;background:var(--m-page-top);display:flex;align-items:center;justify-content:center;overflow:hidden;color:var(--m-orange);}
+.wr-tc-ico img{width:100%;height:100%;object-fit:contain;}
+.wr-tc-n{font-size:28px;letter-spacing:0;line-height:1;}
+.wr-tc-row{display:flex;justify-content:space-between;gap:8px;}
+.wr-tc-row p{display:flex;flex-direction:column;font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;}
+.wr-tc-row p:last-child{text-align:right;}
+.wr-tc-row b{font-size:20px;font-weight:800;letter-spacing:-.01em;text-transform:none;}
+.wr-tc-foil{position:absolute;inset:0;border-radius:inherit;overflow:hidden;pointer-events:none;}
+.wr-tc-foil b{position:absolute;inset:-10% -60%;background:linear-gradient(105deg,transparent 38%,rgba(255,255,255,.5) 50%,transparent 62%);transform:translateX(100%);}
+.wr-s--deck .wr-burst i{background:var(--m-orange);}
+/* typ treningowy: obiekt 3D (Weavy) na niebieskim, poświata za nim */
+.wr-obj{position:relative;width:min(56vw,220px);aspect-ratio:1;margin:0 auto;}
+.wr-obj::before{content:'';position:absolute;inset:-14%;border-radius:50%;background:radial-gradient(closest-side,rgba(251,236,227,.32),rgba(251,236,227,0));}
+.wr-obj img{position:relative;display:block;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 18px 28px rgba(10,20,60,.35));}
+.wr-cond--type{font-size:60px;letter-spacing:-.02em;}
+.wr-box--type{align-items:center;gap:2px;}
+.wr-box--type .wr-box-big{font-size:48px;}
 .wr-ov.is-paused *,.wr-ov.is-paused *::after{animation-play-state:paused !important;}
 /* choreografia: kolejność --i (90 ms), slajdy z kamerą (.wr-camslide) najpierw pokazują wykres z bliska, reszta wchodzi po odjeździe */
 @media (prefers-reduced-motion:no-preference){
   .wr-ov{--wr-step:90ms;}
   .wr-camslide .wr-stage{--wr-base:calc(var(--m-dur-cam) * .72);}
+  .wr-asking .wr-stage{--wr-base:var(--m-dur-ask);}   /* najpierw pytanie, odpowiedź wchodzi po nim */
   .wr-cam{--wr-base:0s;}
   .wr-a-up,.wr-a-pop,.wr-a-zoom,.wr-a-spin,.wr-a-ch .wr-c{animation-fill-mode:backwards;animation-delay:calc(var(--wr-base,0s) + var(--i,0) * var(--wr-step));}
   .wr-a-up{animation:wrUp var(--m-dur-pop) var(--m-ease) backwards;animation-delay:calc(var(--wr-base,0s) + var(--i,0) * var(--wr-step));}
@@ -4666,7 +4703,7 @@ const MOTION = (()=>{
   return { ease:v('--m-ease'), sheet:v('--m-ease-sheet'), exit:v('--m-ease-exit'),
            throw:v('--m-ease-throw'), land:v('--m-ease-land'), spring:v('--m-ease-spring'),
            dur:{ quick:ms('--m-dur-quick'), fade:ms('--m-dur-fade'), exit:ms('--m-dur-exit'), snap:ms('--m-dur-snap'),
-                 in:ms('--m-dur-in'), pop:ms('--m-dur-pop'), tile:ms('--m-dur-tile'), draw:ms('--m-dur-draw'), cam:ms('--m-dur-cam') } };
+                 in:ms('--m-dur-in'), pop:ms('--m-dur-pop'), tile:ms('--m-dur-tile'), draw:ms('--m-dur-draw'), cam:ms('--m-dur-cam'), ask:ms('--m-dur-ask') } };
 })();
 // iOS Safari only applies :active when a touchstart listener exists
 // on the element or an ancestor — this empty passive one turns on
@@ -22784,7 +22821,7 @@ function msCloseSheet(viaDrag){ acctSheetClose('monthSumSheet', viaDrag); }
    MEKKIO WRAP: podsumowanie roku w formie stories (4.122.0, wersja okrojona na 2026)
    Wszystko liczone lokalnie z zapisanych treningów, nic nie idzie na serwer ani do AI.
    Okno: cały grudzień (bieżący rok) i 1–15 stycznia (poprzedni rok); próg WRAP_MIN_WORKOUTS treningów.
-   8 slajdów: intro, treningi i czas, ciężar, ćwiczenie roku, partia roku, rekordy, regularność, karta do udostępnienia.
+   9 slajdów: intro, treningi i czas, ciężar, top ćwiczeń (karty), partia roku, rekordy, regularność, typ treningowy, karta do udostępnienia.
    Slajd bez danych (np. zero rekordów) jest pomijany. Karta PNG 1080×1920 bez wagi ciała i kcal.
    ============================================================ */
 Object.assign(T_EN, {
@@ -22802,7 +22839,34 @@ Object.assign(T_EN, {
   wrRgBest: 'Best month', wrFinEye: y => `Your ${y}`, wrFinT: 'My year at the gym', wrCardHours: 'at the gym', wrCardVol: 'lifted', wrCardEx: 'Exercise of the year',
   wrShare: 'Share', wrShareSlide: 'Share this slide', wrSndOn: 'Turn sound on', wrSndOff: 'Mute', wrSave: 'Save image', wrShareText: y => `My ${y} in Mekkio 💪`, wrFile: 'year', wrClose: 'Close',
   wrMonthsShort: ['Jan', 'Apr', 'Jul', 'Oct', 'Dec'],
+  wrAskWk: y => `Can you guess how many workouts you did in ${y}?`, wrAskVol: 'Can you guess how much your whole year weighed?', wrAskType: "What's your training type?",
+  wrPraise: ['Not bad!', 'Nice work!', 'Strong!', 'Outstanding!'],
+  wrTopT: n => n > 1 ? `Top ${n} exercises` : 'Exercise of the year', wrNr: r => `No. ${r}`, wrBest: 'best', wrBestReps: 'max reps',
+  wrTypeEye: 'Your training type',
+  wrType: {
+    morning: ['Early bird', 'You mostly train before 10 am, while the gym is still empty.', 'of workouts before 10 am'],
+    evening: ['Night shift', 'You mostly train after 7 pm, when most people are winding down.', 'of workouts after 7 pm'],
+    weekend: ['Weekend mode', 'Most of your workouts land on Saturday and Sunday.', 'of workouts on weekends'],
+    heavy: ['Strength first', 'Low reps, heavy weight. You like it when the bar pushes back.', 'of sets with 6 reps or fewer'],
+    steady: ['Like clockwork', 'Your workouts keep the beat week after week, with no long breaks.', 'workouts a week on average'],
+    all: ['A bit of everything', 'No single favourite time or muscle group. Every workout looks a little different.', 'different exercises'],
+  },
 });
+const WRAP_TYPE_PL = {
+  morning: ['Ranny ptaszek', 'Najczęściej ćwiczysz przed 10:00, kiedy na siłowni jest jeszcze pusto.', 'treningów przed 10:00'],
+  evening: ['Nocna zmiana', 'Najczęściej ćwiczysz po 19:00, kiedy większość kończy już dzień.', 'treningów po 19:00'],
+  weekend: ['Weekendowa forma', 'Najwięcej treningów wypada u Ciebie w sobotę i niedzielę.', 'treningów w weekend'],
+  heavy: ['Siła przede wszystkim', 'Mało powtórzeń, duży ciężar. Lubisz, kiedy sztanga stawia opór.', 'serii do 6 powtórzeń'],
+  steady: ['Jak w zegarku', 'Treningi trzymają rytm tydzień po tygodniu, bez długich przerw.', 'treningu w tygodniu, średnio'],
+  all: ['Wszystkiego po trochu', 'Bez jednej ulubionej pory i jednej partii. Każdy trening wygląda trochę inaczej.', ''],
+};
+// typ treningowy → [tytuł, opis, wartość, podpis]
+function wrapTypeText(tp){
+  const tx = t('wrType', WRAP_TYPE_PL)[tp.k];
+  const val = tp.k === 'all' ? formatDashNum(tp.v, 0) : tp.k === 'steady' ? formatDashNum(tp.v, 1) : Math.round(tp.v * 100) + '%';
+  const lab = tp.k === 'all' && LANG !== 'en' ? plPlural(tp.v, 'ćwiczenie', 'różne ćwiczenia', 'różnych ćwiczeń') : tx[2];
+  return [tx[0], tx[1], val, lab];
+}
 const WRAP_MIN_WORKOUTS = 5;
 const WRAP_MONTH_GEN_PL = ['stycznia','lutego','marca','kwietnia','maja','czerwca','lipca','sierpnia','września','października','listopada','grudnia'];
 // rok podsumowania albo null poza oknem; ?wrap=2026 w adresie wymusza rok (podgląd i testy)
@@ -22830,13 +22894,15 @@ function wrapModel(year){
   if(order.length < WRAP_MIN_WORKOUTS) return null;
   const agg = statsV2Agg(order, from, to);
   let reps = 0, groupTot = 0, firstEx = '';
-  const exSets = {}, groupSets = {}, e1 = {};
+  const exSets = {}, groupSets = {}, e1 = {}, exBestW = {}, exBestR = {};
+  let wSets = 0, heavySets = 0;
   order.forEach(w=> w.exercises.forEach(ex=>{
     if(!statsV2IsStrengthEx(ex)) return;
     const sets = exSetsView(ex).filter(s=> s.reps > 0);
     if(!sets.length) return;
     if(!firstEx && w === order[0]) firstEx = ex.name;
-    sets.forEach(s=>{ reps += s.reps; });
+    sets.forEach(s=>{ reps += s.reps; exBestR[ex.name] = Math.max(exBestR[ex.name] || 0, s.reps);
+      if(s.weight > 0){ wSets++; if(s.reps <= 6) heavySets++; exBestW[ex.name] = Math.max(exBestW[ex.name] || 0, s.weight); } });
     exSets[ex.name] = (exSets[ex.name] || 0) + sets.length;
     const g = muscleGroupBucket(ex.group).key;
     if(g !== 'Wlasne'){ groupSets[g] = (groupSets[g] || 0) + sets.length; groupTot += sets.length; }
@@ -22846,7 +22912,7 @@ function wrapModel(year){
   }));
   const top = Object.entries(exSets).sort((a, b)=> b[1] - a[1]).slice(0, 5).map(([name, sets])=>{
     const lib = BUILTIN_EXERCISES_BY_NAME.get(name);
-    return { name, sets, icon: lib && lib.icon ? iconPngUrl(lib.icon) : '' };
+    return { name, sets, icon: lib && lib.icon ? iconPngUrl(lib.icon) : '', bestKg: exBestW[name] || 0, bestReps: exBestR[name] || 0 };
   });
   const groups = groupTot ? Object.entries(groupSets).map(([key, n])=> ({ key, label: wrapGroupLabel(key), pct: Math.round(n / groupTot * 100) })).sort((a, b)=> b.pct - a.pct) : [];
   // rekordy: zdarzenia silnika (ciężar, powtórzenia, czas) w tym roku, bez kardio
@@ -22867,7 +22933,20 @@ function wrapModel(year){
   for(let i = 1; i < wkStarts.length; i++){ run = dashDaysBetween(wkStarts[i - 1], wkStarts[i]) === 7 ? run + 1 : 1; streak = Math.max(streak, run); }
   const bestMonth = months.indexOf(Math.max(...months));
   const days = new Set(order.map(w=> w.date)).size;
-  return { year, workouts: order.length, durationMin: agg.durationMin, volumeKg: agg.volumeKg, sets: agg.sets, reps, days,
+  // typ treningowy: najmocniejszy sygnał (pora dnia, weekend, ciężkie serie, rytm); próg = 1, inaczej „wszystkiego po trochu”
+  const wins = order.map(workoutTimeWindow).filter(Boolean), hrs = wins.map(x=> new Date(x[0]).getHours());
+  const share = f=> hrs.length >= order.length * .6 ? hrs.filter(f).length / hrs.length : 0;
+  const wkend = order.filter(w=>{ const d = new Date(w.date + 'T12:00:00').getDay(); return d === 0 || d === 6; }).length / order.length;
+  const span = Math.max(1, Math.round(dashDaysBetween(order[0].date, order[order.length - 1].date) / 7) + 1), perWk = order.length / span;
+  const cand = [
+    { k: 'morning', obj: 'budzik', v: share(h=> h < 10), min: .5 },
+    { k: 'evening', obj: 'ksiezyc', v: share(h=> h >= 19), min: .5 },
+    { k: 'weekend', obj: 'kalendarz', v: wkend, min: .5 },
+    { k: 'heavy', obj: 'talerz', v: wSets ? heavySets / wSets : 0, min: .35 },
+    { k: 'steady', obj: 'kettlebell', v: perWk, min: 2.5 },
+  ].map(c=> ({ ...c, sc: c.v / c.min })).sort((a, b)=> b.sc - a.sc);
+  const type = cand[0].sc >= 1 ? { k: cand[0].k, obj: cand[0].obj, v: cand[0].v } : { k: 'all', obj: 'hantla', v: Object.keys(exSets).length };
+  return { year, type, workouts: order.length, durationMin: agg.durationMin, volumeKg: agg.volumeKg, sets: agg.sets, reps, days,
     firstDate: order[0].date, firstEx, top, groups, records, jump, weeks, streak, bestMonth, bestMonthN: months[bestMonth] };
 }
 let wrap = null;   // { model, slides, i, anim, paused, holdT, drag } dopóki ekran jest otwarty
@@ -22895,6 +22974,9 @@ function wrapSlides(m){
   const num = (v, dec) => `<span class="wr-count" data-v="${v}" data-d="${dec}">${formatDashNum(v, dec)}</span>`;
   // wersaliki: każda linia osobno, szerokość dopasowuje wrapFit(); ch = litery wpadają po kolei
   const cond = (kind, i, lines, cls) => A(kind, i, lines.map(l=> `<span>${l}</span>`).join(''), 'p', 'wr-cond ' + (cls || ''));
+  // pochwała nad liczbą: zmienia się, kiedy kręcą się cyfry (wrapFx); bez animacji od razu ostatnia
+  const PR = t('wrPraise', ['Nieźle!', 'Dobra robota!', 'Mocny wynik!', 'Znakomicie!']);
+  const praise = ()=> `<p class="wr-praise" data-w="${escHtml(JSON.stringify(PR))}" aria-hidden="true">${E(PR[PR.length - 1])}</p>`;
   const split2 = str => { const w = String(str).split(' '); if(w.length < 2) return [E(str)]; let best = 1, bd = 1e9; for(let k = 1; k < w.length; k++){ const d = Math.abs(w.slice(0, k).join(' ').length - w.slice(k).join(' ').length); if(d < bd){ bd = d; best = k; } } return [E(w.slice(0, best).join(' ')), E(w.slice(best).join(' '))]; };
   const intro = m.firstEx ? t('wrIntroD', `Wszystko zaczęło się ${wrapFmtDate(m.firstDate)} od ćwiczenia ${m.firstEx}. Zobacz, co było dalej.`, wrapFmtDate(m.firstDate), m.firstEx)
     : t('wrIntroD0', `Wszystko zaczęło się ${wrapFmtDate(m.firstDate)}. Zobacz, co było dalej.`, wrapFmtDate(m.firstDate));
@@ -22903,7 +22985,7 @@ function wrapSlides(m){
     `<p class="wr-cond wr-bleed wr-a-ch wr-a-ch--deep" style="--i:2" aria-hidden="true"><span>${E(y)}</span></p>` });
   const h = Math.round(m.durationMin / 60);
   const wkWord = LANG === 'en' ? t('wrWkWord', '', m.workouts) : plTreningWord(m.workouts);
-  S.push({ sh: { k: 'wk', lead: t('wrWkLead', 'Za Tobą'), n: m.workouts, word: wkWord, p: t('wrHoursD', `Średnio ${Math.round(m.durationMin / m.workouts)} min na trening.`, Math.round(m.durationMin / m.workouts)), h }, cls: 'wr-s--blue wr-ctr', html: photo('treningi') + A('up', 0, `<p class="wr-lead">${E(t('wrWkLead', 'Za Tobą'))}</p>`) +
+  S.push({ sh: { k: 'wk', lead: t('wrWkLead', 'Za Tobą'), n: m.workouts, word: wkWord, p: t('wrHoursD', `Średnio ${Math.round(m.durationMin / m.workouts)} min na trening.`, Math.round(m.durationMin / m.workouts)), h }, cls: 'wr-s--blue wr-ctr', ask: t('wrAskWk', `Zgadniesz, ile treningów masz za sobą w ${y}?`, y), html: photo('treningi') + A('up', 0, `<p class="wr-lead">${E(t('wrWkLead', 'Za Tobą'))}</p>`) + praise() +
     cond('slam', 1, [num(m.workouts, 0)], 'wr-cond--xl') + cond('ch', 2, [E(wkWord)], 'wr-cond--wk') +
     A('up', 4, `<p class="wr-p">${E(t('wrHoursD', `Średnio ${Math.round(m.durationMin / m.workouts)} min na trening.`, Math.round(m.durationMin / m.workouts)))}</p>`) +
     (h > 0 ? A('spin', 6, `<b>${formatDashNum(h, 0)} h</b><span>${E(t('wrCardHours', 'na siłowni'))}</span>`, 'div', 'wr-dot') : '') });
@@ -22914,18 +22996,25 @@ function wrapSlides(m){
     const thing = k === 'el' ? plPlural(n, 'słoń afrykański', 'słonie afrykańskie', 'słoni afrykańskich') : k === 'car' ? plPlural(n, 'samochód osobowy', 'samochody osobowe', 'samochodów osobowych') : plPlural(n, 'pianino', 'pianina', 'pianin');
     const box = (i, v, l) => A('up', i, `<p class="wr-box-big">${v}</p><p class="wr-box-l">${E(l)}</p>`, 'div', 'wr-box wr-box--glass');
     S.push({ sh: { k: 'vol', lead: t('wrVolLead', 'Łącznie podniesione'), big: `${vn} ${vu}`, p: t('wrCmp', `To mniej więcej ${n} ${thing}.`, n, k),
-      boxes: [[m.sets, LANG === 'en' ? t('wrSets', 'sets') : plPlural(m.sets, 'seria', 'serie', 'serii')], [m.reps, LANG === 'en' ? t('wrReps', 'reps') : plPlural(m.reps, 'powtórzenie', 'powtórzenia', 'powtórzeń')]] }, cls: 'wr-s--mascot wr-ctr', vid: 'ciezar', html: vid('ciezar'), after: A('up', 0, `<p class="wr-lead">${E(t('wrVolLead', 'Łącznie podniesione'))}</p>`) +
+      boxes: [[m.sets, LANG === 'en' ? t('wrSets', 'sets') : plPlural(m.sets, 'seria', 'serie', 'serii')], [m.reps, LANG === 'en' ? t('wrReps', 'reps') : plPlural(m.reps, 'powtórzenie', 'powtórzenia', 'powtórzeń')]] }, cls: 'wr-s--mascot wr-ctr', vid: 'ciezar', ask: t('wrAskVol', 'Zgadniesz, ile ważył cały Twój rok?'), html: vid('ciezar'), after: A('up', 0, `<p class="wr-lead">${E(t('wrVolLead', 'Łącznie podniesione'))}</p>`) + praise() +
       cond('slam', 1, [`<span class="wr-num">${E(vn)}</span> ${E(vu)}`], 'wr-cond--vol') + A('up', 2, `<p class="wr-p">${E(t('wrCmp', `To mniej więcej ${n} ${thing}.`, n, k))}</p>`) +
       `<div class="wr-stack wr-bottom">${box(4, num(m.sets, 0), LANG === 'en' ? t('wrSets', 'sets') : plPlural(m.sets, 'seria', 'serie', 'serii'))}` +
         `${box(5, num(m.reps, 0), LANG === 'en' ? t('wrReps', 'reps') : plPlural(m.reps, 'powtórzenie', 'powtórzenia', 'powtórzeń'))}</div>` });
   }
   if(m.top.length){
-    const a = m.top[0];
+    // top ćwiczeń jak karty kolekcjonerskie: rozdawane od ostatniego miejsca, numer 1 spada na wierzch (wrapDeck); sh = obraz do udostępnienia (lista)
+    const a = m.top[0], n = m.top.length;
     const setsTxt = t('wrExSets', `${a.sets} ${plPlural(a.sets, 'seria', 'serie', 'serii')} w tym roku`, a.sets);
-    S.push({ sh: { k: 'ex', icon: a.icon, name: a.name, p: setsTxt, top: m.top.slice(1) }, cls: 'wr-s--light wr-ctr wr-s--ex', html: photo('cwiczenie') +
-      A('zoom', 0, `<div class="wr-ico">${a.icon ? `<img src="${a.icon}" alt="">` : PH_ICON_DUMBBELL()}</div>`, 'div', 'wr-ico-box') +
-      cond('ch', 2, split2(a.name), 'wr-cond--ex') + A('up', 4, `<p class="wr-p">${E(setsTxt)}</p>`) +
-      (m.top.length > 1 ? `<ol class="wr-top">${m.top.slice(1).map((x, i)=> `<li class="wr-a-up" style="--i:${5 + i}"><b>${i + 2}</b><span>${escHtml(x.name)}</span><em>${formatDashNum(x.sets, 0)}</em></li>`).join('')}</ol>` : '') });
+    const card = (x, r)=> {
+      const best = x.bestKg > 0 ? [`${fmtW0(x.bestKg)} ${wUnit()}`, t('wrBest', 'najlepiej')] : [formatDashNum(x.bestReps, 0), t('wrBestReps', 'powt. max')];
+      return `<div class="wr-tc wr-tc--r${r}" data-r="${r}"><p class="wr-tc-nr">${E(t('wrNr', `Nr ${r}`, r))}</p>` +
+        `<div class="wr-tc-ico">${x.icon ? `<img src="${x.icon}" alt="">` : PH_ICON_DUMBBELL()}</div>` +
+        `<p class="wr-cond wr-tc-n"><span>${escHtml(x.name)}</span></p>` +
+        `<div class="wr-tc-row"><p><b>${formatDashNum(x.sets, 0)}</b>${E(LANG === 'en' ? t('wrSets', 'sets') : plPlural(x.sets, 'seria', 'serie', 'serii'))}</p><p><b>${E(best[0])}</b>${E(best[1])}</p></div></div>`;
+    };
+    S.push({ sh: { k: 'ex', icon: a.icon, name: a.name, p: setsTxt, top: m.top.slice(1) }, cls: 'wr-s--light wr-ctr wr-s--deck', lead: (n - 1) * MOTION.dur.tile, html: photo('cwiczenie') +
+      cond('ch', 0, [E(t('wrTopT', n > 1 ? `Top ${n} ${plPlural(n, 'ćwiczenie', 'ćwiczenia', 'ćwiczeń')}` : 'Ćwiczenie roku', n))], 'wr-cond--top') +
+      `<div class="wr-deck">${m.top.map((x, k)=> card(x, k + 1)).reverse().join('')}</div>` });
   }
   if(m.groups.length >= 2){
     const g0 = m.groups[0], max = g0.pct || 1, least = m.groups[m.groups.length - 1];
@@ -22948,6 +23037,14 @@ function wrapSlides(m){
     A('up', 3, `<p class="wr-p wr-p--rg">${E(t('wrRgD', 'Twoja najdłuższa seria bez tygodnia przerwy.'))}</p>`) +
     `<div class="wr-cam wr-cam--pan"><div class="wr-weeks" aria-hidden="true">${m.weeks.map((v, k)=> `<i class="${v ? '' : 'is-0'}" style="--k:${k};transform:scaleY(${v ? (0.15 + 0.85 * v / wmax).toFixed(3) : 0.05})"></i>`).join('')}</div><p class="wr-mon">${mlab.map(x=> `<span>${E(x)}</span>`).join('')}</p></div>` +
     A('up', 5, `<p class="wr-box-l">${E(t('wrRgBest', 'Najlepszy miesiąc'))}</p><p class="wr-box-m">${E(MONTH_NAMES[m.bestMonth])}</p><p class="wr-box-s">${bmN} ${E(bmWord)}</p>`, 'div', 'wr-box wr-box--glass') });
+  if(m.type){
+    const [tt, td, tv, tl] = wrapTypeText(m.type);
+    S.push({ sh: { k: 'type', obj: m.type.obj, eye: t('wrTypeEye', 'Twój typ treningowy'), title: tt, p: td, v: tv, l: tl }, cls: 'wr-s--blue wr-ctr wr-s--type', ask: t('wrAskType', 'Jaki jest Twój typ treningowy?'),
+      html: A('up', 0, `<p class="wr-eye">${E(t('wrTypeEye', 'Twój typ treningowy'))}</p>`) +
+      `<div class="wr-obj" style="--i:1"><img src="icons/wrap/type-${m.type.obj}.webp" alt=""></div>` +
+      cond('ch', 2, split2(tt), 'wr-cond--type') + A('up', 4, `<p class="wr-p">${E(td)}</p>`) +
+      A('up', 5, `<p class="wr-box-big">${E(tv)}</p><p class="wr-box-l">${E(tl)}</p>`, 'div', 'wr-box wr-box--glass wr-box--type') });
+  }
   S.push({ sh: { k: 'fin' }, cls: 'wr-s--light', fin: true, vid: 'final', html: vid('final'), after: `<div class="wr-card-wrap"><div class="wr-card-box wr-a-card"><img class="wr-card-img" id="wrapCardImg" alt="${E(t('wrFinT', 'Mój rok na siłowni'))}"></div></div>` +
     A('up', 4, `<button type="button" class="wr-btn wr-btn--main m-press" onclick="wrapExport('share')">${E(t('wrShare', 'Udostępnij'))}</button>` +
       `<button type="button" class="wr-btn wr-btn--ghost m-press" onclick="wrapExport('save')">${E(t('wrSave', 'Zapisz obraz'))}</button>`, 'div', 'wr-actions') });
@@ -22967,13 +23064,7 @@ function wrapLine(pts){
 // przed pierwszą klatką slajdu: litery do osobnych spanów (wpadają po kolei), kamera startuje z wykresem na środku ekranu
 function wrapPrep(stage){
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if(!reduce){
-    stage.querySelectorAll('.wr-a-ch > span').forEach(sp=>{
-      if(sp.querySelector('*')) return;
-      let c = 0;
-      sp.innerHTML = Array.from(sp.textContent).map(ch=> ch === ' ' ? '<i class="wr-sp"> </i>' : `<i class="wr-c" style="--c:${c++}">${escHtml(ch)}</i>`).join('');
-    });
-  }
+  if(!reduce) wrapSplitChars(stage);
   const cues = reduce ? [] : wrapReelify(stage);
   wrapFit(stage);
   if(!reduce){
@@ -22984,8 +23075,22 @@ function wrapPrep(stage){
   wrapCountUp(stage);
   if(!reduce) wrapFx(stage, cues);
 }
+function wrapSplitChars(root){
+  root.querySelectorAll('.wr-a-ch > span').forEach(sp=>{
+    if(sp.querySelector('*')) return;
+    let c = 0;
+    sp.innerHTML = Array.from(sp.textContent).map(ch=> ch === ' ' ? '<i class="wr-sp"> </i>' : `<i class="wr-c" style="--c:${c++}">${escHtml(ch)}</i>`).join('');
+  });
+}
+// pytanie przed odpowiedzią: duży tekst na środku, litery wpadają po kolei; na slajdzie z filmem stoi nad yeti, dopóki film gra
+function wrapAskHtml(q, vid){
+  // linie o podobnej długości (ok. 14 znaków), krótkie słowa sklejone z następnym (plTypo), żadne „w” na końcu linii
+  const words = plTypo(q).split(' '), len = words.join(' ').length, max = len / Math.ceil(len / 14) + 3, lines = [];
+  words.forEach(w=>{ const l = lines[lines.length - 1]; if(l && (l + ' ' + w).length <= max) lines[lines.length - 1] = l + ' ' + w; else lines.push(w); });
+  return `<div class="wr-ask${vid ? ' wr-ask--vid' : ''}"><p class="wr-cond wr-ask-q wr-a-ch" style="--i:0">${lines.map(l=> `<span>${escHtml(l)}</span>`).join('')}</p></div>`;
+}
 const WR_STEP = 90;   // = --wr-step w CSS (kolejność wejść)
-function wrapBase(){ return document.getElementById('wrapOverlay').classList.contains('wr-camslide') ? MOTION.dur.cam * .72 : 0; }
+function wrapBase(){ const c = document.getElementById('wrapOverlay').classList; return (c.contains('wr-camslide') ? MOTION.dur.cam * .72 : 0) + (c.contains('wr-asking') ? MOTION.dur.ask : 0); }
 // bębny: każda cyfra dużej liczby kręci się jak w automacie i staje po kolei od lewej; zwraca znaczniki czasu dźwięków
 function wrapReelify(stage){
   const cues = [], base = wrapBase();
@@ -23029,14 +23134,67 @@ function wrapFx(stage, cues){
   if(pan){
     pan.querySelectorAll('.wr-weeks i:not(.is-0)').forEach((b, n)=>{ if(n % 3) return; cues.push([(+b.style.getPropertyValue('--k')) * 12, ()=>{ WRS.play('tick', .15); haptic('tick'); }]); });
   }
+  // pytanie: dźwięk na wejściu, znika tuż przed odpowiedzią
+  const ask = ov.classList.contains('wr-asking') && stage.querySelector('.wr-ask');
+  if(ask){ cues.push([0, ()=> WRS.play('pop', .3)], [MOTION.dur.ask - MOTION.dur.fade, ()=> ask.classList.add('is-out')], [MOTION.dur.ask, ()=> ask.remove()]); }
+  // pochwała nad liczbą: kolejne słowa między lądowaniem liczby a zatrzymaniem ostatniej cyfry
+  stage.querySelectorAll('.wr-praise').forEach(el=>{
+    const host = el.parentElement.querySelector('.wr-a-slam'); let words = []; try{ words = JSON.parse(el.dataset.w); }catch(e){}
+    if(!host || !words.length) return;
+    const land = at(host) + MOTION.dur.pop * .55, end = Math.max(land + 1, +host.dataset.end || land + MOTION.dur.draw);
+    el.textContent = ''; el.style.opacity = '0';
+    words.forEach((wd, k)=> cues.push([land + (end - land) * k / Math.max(1, words.length - 1), ()=>{
+      el.textContent = wd; el.style.opacity = '';
+      if(wrap === w) w.fx.push(el.animate([{ opacity: 0, transform: 'translateY(8px) scale(.9)' }, { opacity: 1, transform: 'none' }], { duration: MOTION.dur.snap, easing: MOTION.spring }));
+    }]));
+  });
+  wrapDeck(stage, cues, shake);
+  const obj = stage.querySelector('.wr-obj');
+  if(obj){
+    // obiekt 3D typu: wpada z obrotem, ląduje z błyskiem, potem lekko się kołysze do końca slajdu
+    const t0 = at(obj), img = obj.querySelector('img');
+    w.fx.push(obj.animate([{ opacity: 0, transform: 'translateY(60px) scale(.4) rotate(-28deg)' }, { opacity: 1, transform: 'none' }], { duration: MOTION.dur.tile, delay: t0, easing: MOTION.spring, fill: 'backwards' }));
+    if(img) w.fx.push(img.animate([{ rotate: '-5deg', translate: '0 0' }, { rotate: '5deg', translate: '0 -8px' }], { duration: MOTION.dur.cam, delay: t0 + MOTION.dur.tile, direction: 'alternate', iterations: 3, easing: 'ease-in-out' }));
+    obj.insertAdjacentHTML('beforeend', `<i class="wr-burst" style="--d:${((t0 + MOTION.dur.tile * .6) / 1000).toFixed(3)}s" aria-hidden="true">${Array.from({ length: 12 }, (_, k)=> `<i style="--a:${k * 30 + 15}deg;--s:${(obj.offsetWidth * .42).toFixed(0)}px;--e:${(obj.offsetWidth * .42 + 60).toFixed(0)}px"></i>`).join('')}</i>`);
+    cues.push([t0 + MOTION.dur.tile * .6, ()=>{ WRS.play('sparkle', .55); haptic('success'); }]);
+  }
   if(s.fin) cues.push([MOTION.dur.draw, ()=> WRS.play('sparkle', .45)]);
-  else stage.querySelectorAll(':scope > :not(.wr-vid):not(.wr-photo)').forEach(el=>{
+  else stage.querySelectorAll(':scope > :not(.wr-vid):not(.wr-photo):not(.wr-ask)').forEach(el=>{
     // dryf przez cały slajd: duże liczby bliżej (szybciej w górę), tło dalej; liniowo, żeby ekran nigdy nie stał
     const dy = el.classList.contains('wr-bleed') ? -6 : (el.matches('.wr-a-slam') || el.querySelector('.wr-a-slam')) ? -22 : -10;
     w.fx.push(el.animate([{ translate: '0 0' }, { translate: `0 ${dy}px` }], { duration: MOTION_STORY_MS(), easing: 'linear' }));
   });
   if(w.paused) w.fx.forEach(a=> a.pause());
   wrapCues(cues);
+}
+// karty top ćwiczeń: rozdawane od ostatniego miejsca co --m-dur-tile; każda wjeżdża na środek, a przy następnej odsuwa się w wachlarz (pozycja z CSS);
+// numer 1 spada z góry z uderzeniem, drgnięciem ekranu, rozbłyskiem i połyskiem folii
+function wrapDeck(stage, cues, shake){
+  const w = wrap, deck = stage.querySelector('.wr-deck'); if(!deck || !w) return;
+  const cards = Array.from(deck.querySelectorAll('.wr-tc')), step = MOTION.dur.tile, t0 = MOTION.dur.pop, inT = step * .6;
+  cards.forEach((c, j)=>{
+    const start = t0 + j * step, pose = getComputedStyle(c).transform, last = j === cards.length - 1;
+    if(last){
+      w.fx.push(c.animate([{ opacity: 0, transform: 'translateY(-30px) scale(1.45) rotate(-6deg)', easing: MOTION.exit }, { opacity: 1, transform: 'scale(.97)', offset: .55, easing: MOTION.ease }, { transform: 'none' }],
+        { duration: step, delay: start, fill: 'backwards' }));
+      cues.push([start + step * .55, ()=>{ WRS.play('hit', .9); haptic('heavy'); shake(); }]);
+      const foil = document.createElement('i'); foil.className = 'wr-tc-foil'; foil.innerHTML = '<b></b>'; c.appendChild(foil);
+      w.fx.push(foil.firstChild.animate([{ transform: 'translateX(-100%)' }, { transform: 'translateX(100%)' }], { duration: MOTION.dur.draw, delay: start + step, easing: MOTION.ease, fill: 'backwards' }));
+      c.insertAdjacentHTML('beforeend', `<i class="wr-burst" style="--d:${((start + step * .55) / 1000).toFixed(3)}s" aria-hidden="true">${Array.from({ length: 12 }, (_, k)=>{ const a = k * 30 + 15, rx = c.offsetWidth / 2 + 6, ry = c.offsetHeight / 2 + 6, cs = Math.cos(a * Math.PI / 180), sn = Math.sin(a * Math.PI / 180), r0 = rx * ry / Math.hypot(ry * cs, rx * sn);
+        return `<i style="--a:${a}deg;--s:${r0.toFixed(0)}px;--e:${(r0 + 60).toFixed(0)}px"></i>`; }).join('')}</i>`);
+      cues.push([start + step, ()=>{ WRS.play('sparkle', .5); haptic('success'); }]);
+      return;
+    }
+    // wjazd z prawej z obrotem → środek → wachlarz, kiedy wjeżdża następna
+    const total = step + MOTION.dur.in;
+    w.fx.push(c.animate([
+      { opacity: 0, transform: 'translate(120%, 12%) rotate(24deg)', easing: MOTION.spring },
+      { opacity: 1, transform: 'none', offset: inT / total },
+      { transform: 'none', offset: step / total, easing: MOTION.ease },
+      { transform: pose },
+    ], { duration: total, delay: start, fill: 'backwards' }));
+    cues.push([start + inT * .4, ()=>{ WRS.play('pop', .45); haptic('light'); }]);
+  });
 }
 // zegar slajdu dla dźwięków: stoi razem z pauzą (przytrzymanie, aplikacja w tle), nowy slajd kasuje poprzednie
 function wrapCues(list){
@@ -23150,11 +23308,14 @@ function wrapShow(i){
   stage.classList.remove('wr-leaving');
   wrap.fx.forEach(a=> a.cancel()); wrap.fx = []; wrap.cueId = (wrap.cueId || 0) + 1;
   clearTimeout(wrap.goT); wrap.goTo = null;
-  document.getElementById('wrapOverlay').className = 'wr-ov ' + s.cls + (s.vid ? ' wr-vplay' : '');
-  stage.innerHTML = s.html;
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches, ask = s.ask && !reduce;
+  document.getElementById('wrapOverlay').className = 'wr-ov ' + s.cls + (s.vid ? ' wr-vplay' : '') + (ask && !s.vid ? ' wr-asking' : '');
+  stage.innerHTML = s.html + (ask ? wrapAskHtml(s.ask, s.vid) : '');
   wrap.revealed = !s.vid;
   if(!s.vid) wrapPrep(stage);
-  const lead = s.vid && !window.matchMedia('(prefers-reduced-motion: reduce)').matches ? WR_VID_MS : 0;   // pasek postępu liczy też czas wideo
+  else if(ask){ const q = stage.querySelector('.wr-ask'); wrapSplitChars(q); wrapFit(q); WRS.play('pop', .3); }
+  // pasek postępu liczy też czas wideo, pytania i rozdawania kart
+  const lead = reduce ? 0 : (s.vid ? WR_VID_MS : 0) + (ask && !s.vid ? MOTION.dur.ask : 0) + (s.lead || 0);
   const bars = document.querySelectorAll('#wrapBars b');
   if(wrap.anim){ wrap.anim.cancel(); wrap.anim = null; }
   bars.forEach((b, k)=>{ b.style.transform = k < wrap.i ? 'scaleX(1)' : 'scaleX(0)'; });
@@ -23182,6 +23343,7 @@ function wrapReveal(idx, skip){
   wrap.revealed = true;
   const s = wrap.slides[idx], stage = document.getElementById('wrapStage');
   document.getElementById('wrapOverlay').classList.remove('wr-vplay');
+  const q = stage.querySelector('.wr-ask'); if(q){ q.classList.add('is-out'); setTimeout(()=> q.remove(), MOTION.dur.fade); }
   if(s.fin){ const v = stage.querySelector('.wr-vid'); if(v) v.classList.add('is-out'); }   // na finale film znika, zostaje karta
   stage.insertAdjacentHTML('beforeend', s.after || '');
   wrapPrep(stage);
@@ -23203,7 +23365,7 @@ function wrapCountUp(root){
     const v = +el.dataset.v, dec = +el.dataset.d;
     if(reduce || !(v > 0)) return;
     const host = el.closest('[style*="--i"]'), i = host ? +(host.style.getPropertyValue('--i') || 0) : 0;
-    const cam = el.closest('.wr-camslide') ? MOTION.dur.cam * .72 : 0;
+    const cam = wrapBase();
     const dur = MOTION.dur.draw * 1.4; let t0 = performance.now() + cam + i * 90, last = performance.now();
     el.textContent = formatDashNum(0, dec);
     const frame = now=>{ if(wrap && wrap.paused) t0 += now - last; last = now;
@@ -23328,14 +23490,14 @@ async function wrapSlideBlob(sh, m, noImg){
   const ctx = c.getContext('2d');
   const orange = steTok('--m-orange', '#ff3300'), cream = steTok('--m-page-top', '#fbece3'), ink = steTok('--m-ink', '#343941'),
     blue = steTok('--m-plan-hard', '#2642a4'), plum = steTok('--m-plum', '#8e0045'), green = steTok('--m-reps', '#1f996e');
-  const theme = { intro: 'or', vol: 'or', pr: 'or', wk: 'blue', rg: 'plum', ex: 'light', grp: 'light' }[sh.k], fg = theme === 'light' ? ink : cream;
+  const theme = { intro: 'or', vol: 'or', pr: 'or', wk: 'blue', rg: 'plum', ex: 'light', grp: 'light', type: 'blue' }[sh.k], fg = theme === 'light' ? ink : cream;
   if(theme === 'light'){ const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, cream); g.addColorStop(1, '#e2e2e1'); ctx.fillStyle = g; }
   else ctx.fillStyle = theme === 'or' ? orange : theme === 'blue' ? blue : plum;
   ctx.fillRect(0, 0, W, H);
   const cover = (img, op, mode, posY, dy)=>{ const k = Math.max(W / img.width, H / img.height), iw = img.width * k, ih = img.height * k;
     ctx.save(); ctx.globalAlpha = op; ctx.globalCompositeOperation = mode || 'source-over'; ctx.drawImage(img, (W - iw) / 2, (H - ih) * posY + (dy || 0), iw, ih); ctx.restore(); };
   const vidN = { intro: 'intro', vol: 'ciezar', pr: 'rekordy' }[sh.k], photoN = { wk: 'treningi', ex: 'cwiczenie', grp: 'partia', rg: 'regularnosc' }[sh.k];
-  const img = noImg ? null : await wrapImg(vidN ? `icons/wrap/wrap-${vidN}-end.webp` : `icons/wrap/bg-${photoN}.webp`);
+  const img = noImg || sh.k === 'type' ? null : await wrapImg(vidN ? `icons/wrap/wrap-${vidN}-end.webp` : `icons/wrap/bg-${photoN}.webp`);
   if(img && vidN){
     cover(img, 1, null, .4, sh.k === 'intro' ? H * .27 : 0);
     if(sh.k === 'intro'){ const g = ctx.createLinearGradient(0, H * .27, 0, H * .4); g.addColorStop(0, orange); g.addColorStop(1, 'rgba(255,51,0,0)'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H * .4); ctx.fillStyle = orange; ctx.fillRect(0, 0, W, H * .27); }
@@ -23412,6 +23574,15 @@ async function wrapSlideBlob(sh, m, noImg){
         ctx.beginPath(); path(ctx); ctx.lineTo(x0 + w, y0 + h); ctx.lineTo(x0, y0 + h); ctx.closePath(); ctx.fillStyle = g; ctx.fill();
         ctx.beginPath(); path(ctx); ctx.strokeStyle = green; ctx.lineWidth = 12; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.stroke(); }
       txt(`${fmtW0(j.fromKg)} ${wUnit()}`, M + 44, by + bh - 40, 34, { w: 400, align: 'left' }); txt(`${fmtW0(j.toKg)} ${wUnit()}`, W - M - 44, by + bh - 40, 34, { w: 400, align: 'right' }); }
+  } else if(sh.k === 'type'){
+    const g = ctx.createRadialGradient(CX, 570, 0, CX, 570, 480); g.addColorStop(0, 'rgba(251,236,227,.3)'); g.addColorStop(1, 'rgba(251,236,227,0)'); ctx.fillStyle = g; ctx.fillRect(0, 100, W, 1100);
+    const ob = noImg ? null : await wrapImg(`icons/wrap/type-${sh.obj}.webp`);
+    if(ob) ctx.drawImage(ob, CX - 320, 250, 640, 640);
+    txt(sh.eye, CX, 990, 40, { w: 500, ls: .0884, up: true });
+    const L = lines2(sh.title); let y = 1130; L.forEach(l=>{ txt(l, CX, y, 150, { up: true, ls: -.02, max: IW }); y += 135; });
+    para(sh.p, CX, y - 30, 44, IW);
+    const by = H - 140 - 260; glass(M, by, IW, 260);
+    txt(sh.v, CX, by + 150, 120, { w: 700, ls: .0143 }); txt(sh.l, CX, by + 215, 38, { w: 400 });
   } else if(sh.k === 'rg'){
     txt(N(sh.n), CX, 620, 470, { ls: -.0464, max: IW });
     const L = lines2(sh.word); let y = 770; L.forEach(l=>{ txt(l, CX, y, 150, { up: true, ls: -.045, max: IW }); y += 135; });
