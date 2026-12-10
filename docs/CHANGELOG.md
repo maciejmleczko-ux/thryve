@@ -2,8 +2,8 @@
 
 Pełna historia aplikacji od pierwszego commita (2026-08-21) do teraz: każda wersja, data, co się zmieniło i który commit to zrobił. Służy do szybkiego odnalezienia, **kiedy i dlaczego** coś się zmieniło, oraz do cofnięcia zmiany, jeśli coś się zepsuje.
 
-- **Aktualna wersja:** 4.121.0 (2026-12-09)
-- **Liczba wersji:** 284 · **commitów:** 660
+- **Aktualna wersja:** 4.121.1 (2026-12-10)
+- **Liczba wersji:** 285 · **commitów:** 661
 - Wpisy są ułożone od najnowszego. Nowy wpis dopisuje się na górze sekcji „Dziennik wersji” przy każdym bumpie `APP_VERSION`.
 
 ## Spis treści
@@ -118,6 +118,14 @@ Stan na 4.44.0.
 Każdy wpis: numer wersji, typ (MAJOR/MINOR/PATCH), daty, opis dla użytkownika (jeśli wersja go ma), lista commitów od najnowszego. Pełne uzasadnienie zmian jest w opisie commita (`git show <hash>`).
 
 <!-- NOWE WPISY DOPISUJ PONIŻEJ TEJ LINII (najnowszy na górze) -->
+
+### 4.121.1 · PATCH · 2026-12-10
+
+**Zakres techniczny:** zgłoszenie użytkownika: przy pierwszym podejściu do ćwiczenia (brak historii) ptaszek w wierszu serii nie zapisywał domyślnych wartości (20 kg × dolny zakres powtórzeń), trzeba było ruszyć ciężar i powtórzenia „+/−”. `lgCanCommit()` przyjmuje teraz każde sensowne wartości (ciężar podany, powtórzenia ≥ 1), więc wiersz pokazuje je od razu i ptaszek zapisuje serię. Auto-zapis po 3 s (`lgReady()`) bez zmian: nadal czeka, aż użytkownik sam zmieni obie wartości. Bez wpisu Co nowego.
+
+**Commity (1):**
+
+- `80eb42c` 2026-12-09 — 4.121.0: nowe ćwiczenia Dumbbell Skull Crusher i Lying Cable Triceps Extension
 
 ### 4.121.0 · MINOR · 2026-12-09
 

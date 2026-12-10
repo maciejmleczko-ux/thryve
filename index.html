@@ -10981,7 +10981,7 @@ function weightTrend(days){
    PATCH — drobne poprawki, zauważone błędy — NIE dostają wpisu w CHANGELOG,
            popup "co nowego" nie pokazuje się dla wersji bez wpisu (patrz init).
    Dopisz nowy wpis na górze CHANGELOG tylko przy bumpie MAJOR lub MINOR. */
-const APP_VERSION = "4.121.0";
+const APP_VERSION = "4.121.1";
 const LS_LAST_SEEN_VERSION = "fitlog_last_seen_version_v1";
 const CHANGELOG = {
   "4.121.0": {
@@ -15244,12 +15244,13 @@ function lgBarSync(){
   if(lg && lg.timer && lgReady()){ void row.offsetWidth; row.classList.add('is-counting'); }
   lgHintSync();
 }
-/* czy ptaszek może zapisać serię od razu: wartości są sensowne i pochodzą z historii albo od użytkownika */
+/* czy ptaszek może zapisać serię od razu: wystarczą sensowne wartości, także domyślne przy pierwszym
+   podejściu do ćwiczenia (tap to świadoma decyzja; sam auto-zapis nadal czeka na zmianę obu wartości, lgReady) */
 function lgCanCommit(){
   if(!lg || !popupExercise || isTimeEx(popupExercise)) return false;
   if(lg.w === '' && !lgBw()) return false;
   if(lg.r === '' || lg.r < 1) return false;
-  return lg.editIdx !== null || !!lg.wPre || (lg.wt && lg.rt);
+  return true;
 }
 function lgLiveVal(){
   if(lgBw()) return `${escHtml(String(lg.r))} ${t('repsUnit','powt.')}${lg.we && Number(lg.w) ? `<span class="lg-set-x">${escHtml(fmtExtraKg(lgToKg(lg.w)))}</span>` : ''}`;
