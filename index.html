@@ -4272,7 +4272,7 @@ html.gymdeck-lock, html.gymdeck-lock body{overflow:hidden;height:100dvh;touch-ac
 /* trzy motywy jak w aplikacji: pomarańcz z maskotką (karta wydania v4), niebieski karty „Ten tydzień”, jasny ekran ze szkłem (Pulpit) */
 .wr-s--mascot{--wr-bg:var(--m-orange);} .wr-s--blue{--wr-bg:var(--m-plan-hard);}
 .wr-ov.wr-s--light{--wr-bg:var(--m-page-edge);background:linear-gradient(180deg,var(--m-page-top),var(--m-page-bot));color:var(--m-ink);}
-.wr-mascot{position:absolute;left:0;bottom:0;width:100%;height:58%;object-fit:cover;object-position:center bottom;pointer-events:none;-webkit-mask-image:linear-gradient(to bottom,transparent,#000 22%);mask-image:linear-gradient(to bottom,transparent,#000 22%);}
+.wr-mascot{position:absolute;left:0;bottom:0;width:100%;height:62%;object-fit:cover;object-position:center bottom;pointer-events:none;-webkit-mask-image:linear-gradient(to bottom,transparent,#000 14%);mask-image:linear-gradient(to bottom,transparent,#000 14%);}
 .wr-s--mascot .wr-stage{justify-content:flex-start;padding-top:12px;}
 .wr-stage > :not(.wr-mascot):not(.wr-hint){position:relative;z-index:1;}
 .wr-hint{z-index:1;}
@@ -4317,14 +4317,8 @@ html.gymdeck-lock, html.gymdeck-lock body{overflow:hidden;height:100dvh;touch-ac
 .wr-hint{position:absolute;left:20px;right:20px;bottom:calc(env(safe-area-inset-bottom) + 24px);font-size:13px;opacity:.6;}
 .wr-s--fin .wr-stage{align-items:center;}
 .wr-s--fin .wr-stage > div{width:100%;max-width:340px;}
-.wr-card{background:var(--m-orange);color:#fff;border-radius:24px;padding:20px;display:flex;flex-direction:column;gap:8px;}
-.wr-card-hd{display:flex;justify-content:space-between;font-size:12px;font-weight:800;letter-spacing:.1em;}
-.wr-card-t{font-size:30px;line-height:1.05;font-weight:300;margin-top:4px !important;}
-.wr-card-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--m-gap-card);margin-top:6px;}
-.wr-card-grid div{background:rgba(255,255,255,.16);border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;}
-.wr-card-grid b{font-size:26px;font-weight:200;} .wr-card-grid span{font-size:12px;}
-.wr-card-l{font-size:12px;opacity:.85;text-transform:uppercase;letter-spacing:.08em;margin-top:6px !important;}
-.wr-card-ex{font-size:18px;line-height:1.15;font-weight:800;} .wr-card-ft{font-size:12px;font-weight:700;margin-top:8px !important;}
+.wr-card-wrap{display:flex;justify-content:center;}
+.wr-card-img{display:block;height:min(56vh,520px);width:auto;aspect-ratio:9/16;border-radius:var(--m-r-md);background:var(--m-orange);box-shadow:0 12px 32px rgba(255,51,0,.25);}
 .wr-actions{display:flex;flex-direction:column;gap:var(--m-gap-card);}
 .wr-btn{min-height:52px;border-radius:26px;border:1px solid currentColor;background:transparent;color:inherit;font:inherit;font-size:16px;font-weight:700;width:100%;cursor:pointer;}
 .wr-btn--main{background:var(--m-orange);border-color:var(--m-orange);color:#fff;}
@@ -22807,7 +22801,7 @@ function wrapSlides(m){
     rise(1, `<p class="wr-h wr-h--lg">${E(t('wrRgT', `${m.streak} ${plPlural(m.streak, 'tydzień', 'tygodnie', 'tygodni')} z rzędu`, m.streak))}</p><p class="wr-p">${E(t('wrRgD', 'Twoja najdłuższa seria bez tygodnia przerwy.'))}</p>`) +
     rise(2, `<div class="wr-weeks" aria-hidden="true">${m.weeks.map(v=> `<i class="${v ? '' : 'is-0'}" style="transform:scaleY(${v ? (0.15 + 0.85 * v / wmax).toFixed(3) : 0.05})"></i>`).join('')}</div><p class="wr-mon">${mlab.map(x=> `<span>${E(x)}</span>`).join('')}</p>`) +
     rise(3, `<div class="wr-box"><p class="wr-box-l">${E(t('wrRgBest', 'Najlepszy miesiąc'))}</p><p class="wr-box-v">${E(MONTH_NAMES[m.bestMonth])} · ${bmN} ${E(bmWord)}</p></div>`) });
-  S.push({ cls: 'wr-s--light', fin: true, html: rise(0, `<p class="wr-eye wr-eye--or">${E(t('wrFinEye', `Twój rok ${y}`, y))}</p>`) + rise(1, wrapCardHtml(m), 'wr-card-wrap') +
+  S.push({ cls: 'wr-s--light', fin: true, html: rise(0, `<p class="wr-eye wr-eye--or">${E(t('wrFinEye', `Twój rok ${y}`, y))}</p>`) + rise(1, `<img class="wr-card-img" id="wrapCardImg" alt="${E(t('wrFinT', 'Mój rok na siłowni'))}">`, 'wr-card-wrap') +
     rise(2, `<div class="wr-actions"><button type="button" class="wr-btn wr-btn--main m-press" onclick="wrapExport('share')">${E(t('wrShare', 'Udostępnij'))}</button>` +
       `<button type="button" class="wr-btn wr-btn--ghost m-press" onclick="wrapExport('save')">${E(t('wrSave', 'Zapisz obraz'))}</button></div>`) });
   return S;
@@ -22822,12 +22816,6 @@ function wrapCardData(m){
     [vn + ' ' + vu, t('wrCardVol', 'podniesione')],
     [formatDashNum(m.records, 0), LANG === 'en' ? t('wrPrWord', '', m.records) : plRekordWord(m.records)],
   ], ex: m.top.length ? m.top[0].name : '' };
-}
-function wrapCardHtml(m){
-  const d = wrapCardData(m), E = escHtml;
-  return `<div class="wr-card"><p class="wr-card-hd"><span>MEKKIO</span><span>${d.y}</span></p><p class="wr-card-t">${E(plTypo(t('wrFinT', 'Mój rok na siłowni')))}</p>` +
-    `<div class="wr-card-grid">${d.tiles.map(([v, l])=> `<div><b>${E(v)}</b><span>${E(l)}</span></div>`).join('')}</div>` +
-    (d.ex ? `<p class="wr-card-l">${E(t('wrCardEx', 'Ćwiczenie roku'))}</p><p class="wr-card-ex">${E(d.ex)}</p>` : '') + `<p class="wr-card-ft">mekkio.app</p></div>`;
 }
 function wrapOpen(){
   wrapWire();
@@ -22855,10 +22843,18 @@ function wrapShow(i){
   if(wrap.anim){ wrap.anim.cancel(); wrap.anim = null; }
   bars.forEach((b, k)=>{ b.style.transform = k < wrap.i ? 'scaleX(1)' : 'scaleX(0)'; });
   const cur = bars[wrap.i];
-  if(s.fin){ cur.style.transform = 'scaleX(1)'; haptic('success'); return; }
+  if(s.fin){ cur.style.transform = 'scaleX(1)'; haptic('success'); wrapCardPreview(); return; }
   wrap.anim = cur.animate([{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }], { duration: MOTION_STORY_MS(), easing: 'linear' });
   wrap.anim.onfinish = ()=>{ if(wrap && !wrap.paused) wrapShow(wrap.i + 1); };
   if(wrap.paused) wrap.anim.pause();
+}
+// podgląd na ostatnim slajdzie = dokładnie ta grafika, która pójdzie do udostępnienia (liczona raz, potem z pamięci)
+async function wrapCardPreview(){
+  if(!wrap) return;
+  const w = wrap;
+  try{ if(!w.cardUrl){ w.cardBlob = await wrapBlob(w.model); w.cardUrl = URL.createObjectURL(w.cardBlob); } }catch(e){ console.error('wrap card', e); return; }
+  const im = document.getElementById('wrapCardImg');
+  if(im && wrap === w) im.src = w.cardUrl;
 }
 function MOTION_STORY_MS(){ const x = getComputedStyle(document.documentElement).getPropertyValue('--m-dur-story').trim(); return Math.round(parseFloat(x) * (/ms$/.test(x) ? 1 : 1000)) || 7000; }
 function wrapCountUp(root){
@@ -22880,6 +22876,7 @@ function wrapPause(on){
 function wrapClose(viaDrag){
   if(!wrap) return;
   if(wrap.anim){ wrap.anim.cancel(); }
+  if(wrap.cardUrl) URL.revokeObjectURL(wrap.cardUrl);
   wrap = null;
   const ov = document.getElementById('wrapOverlay');
   const finish = ()=>{ ov.classList.add('hidden'); ov.classList.remove('wr-closing'); ov.style.transform = ''; ov.style.opacity = ''; ov.style.transition = '';
@@ -22936,39 +22933,52 @@ function wrapWire(){
   document.addEventListener('visibilitychange', ()=>{ if(wrap) wrapPause(document.hidden); });
 }
 // karta PNG 1080×1920 (9:16, stories): pomarańczowe tło, 4 kafle, ćwiczenie roku, znak Mekkio. Bez wagi ciała i kcal.
-async function wrapBlob(m){
+// zdjęcie maskotki do karty PNG; null = brak pliku albo błąd (karta bez zdjęcia)
+function wrapImg(src){ return new Promise(res=>{ const im = new Image(); im.onload = ()=> res(im); im.onerror = ()=> res(null); im.src = src; }); }
+// karta PNG 1080×1920 (9:16, stories): pomarańcz, cienkie cyfry jak w aplikacji, 4 kafle, ćwiczenie roku, yeti z selfie na dole. Bez wagi ciała i kcal.
+async function wrapBlob(m, noImg){
   await scEnsureFonts();
   const d = wrapCardData(m), W = 1080, H = 1920, c = document.createElement('canvas');
   c.width = W; c.height = H;
   const ctx = c.getContext('2d'), orange = steTok('--m-orange', '#ff3300'), white = '#ffffff';
   ctx.fillStyle = orange; ctx.fillRect(0, 0, W, H);
+  const img = noImg ? null : await wrapImg('icons/wrap/wrap-final.webp');
+  if(img){
+    const iw = W, ih = img.height * W / img.width, y0 = H - ih * .78;   // głowa yeti ok. 1/3 wysokości zdjęcia, dół (klatka) ucięty
+    ctx.drawImage(img, 0, y0, iw, ih);
+    const g = ctx.createLinearGradient(0, y0, 0, y0 + 260); g.addColorStop(0, orange); g.addColorStop(1, 'rgba(255,51,0,0)');
+    ctx.fillStyle = g; ctx.fillRect(0, y0 - 2, W, 262);
+    const b = ctx.createLinearGradient(0, H - 260, 0, H); b.addColorStop(0, 'rgba(0,0,40,0)'); b.addColorStop(1, 'rgba(0,0,40,.35)');
+    ctx.fillStyle = b; ctx.fillRect(0, H - 260, W, 260);
+  }
   const text = (s, x, y, wt, px, color, align, ls)=>{ ctx.font = scFont(wt, px); ctx.fillStyle = color; ctx.textAlign = align || 'left'; scLetterSpacing(ctx, ls || 0); ctx.fillText(s, x, y); scLetterSpacing(ctx, 0); };
   const fit = (s, maxW, wt, px)=>{ ctx.font = scFont(wt, px); const w = ctx.measureText(s).width; return w > maxW ? px * maxW / w : px; };
-  scDrawWordmark(ctx, 96, 150, 220, white);
-  text(String(d.y), W - 96, 200, 700, 64, white, 'right');
+  scDrawWordmark(ctx, 80, 110, 200, white);
+  text(String(d.y), W - 80, 156, 300, 56, white, 'right');
   const title = plTypo(t('wrFinT', 'Mój rok na siłowni'));
-  text(title, 96, 560, 800, fit(title, W - 192, 800, 104), white);
-  const tw = (W - 192 - 32) / 2, th = 300;
+  text(title, 80, 320, 300, fit(title, W - 160, 300, 96), white, 'left');
+  const tw = (W - 160 - 24) / 2, th = 210;
   d.tiles.forEach(([v, l], i)=>{
-    const x = 96 + (i % 2) * (tw + 32), yy = 660 + Math.floor(i / 2) * (th + 32);
-    ctx.fillStyle = 'rgba(255,255,255,.16)'; roundRect(ctx, x, yy, tw, th, 48); ctx.fill();
-    text(v, x + 48, yy + 170, 800, fit(v, tw - 96, 800, 120), white);
-    text(l, x + 48, yy + 240, 500, 44, white);
+    const x = 80 + (i % 2) * (tw + 24), yy = 390 + Math.floor(i / 2) * (th + 24);
+    ctx.fillStyle = 'rgba(255,255,255,.16)'; roundRect(ctx, x, yy, tw, th, 40); ctx.fill();
+    text(v, x + 40, yy + 120, 200, fit(v, tw - 80, 200, 104), white);
+    text(l.toUpperCase(), x + 40, yy + 172, 400, 30, white, 'left', 2.6);
   });
   if(d.ex){
-    text(t('wrCardEx', 'Ćwiczenie roku').toUpperCase(), 96, 1470, 600, 38, 'rgba(255,255,255,.85)', 'left', 4);
-    text(d.ex, 96, 1560, 800, fit(d.ex, W - 192, 800, 76), white);
+    text(t('wrCardEx', 'Ćwiczenie roku').toUpperCase(), 80, 942, 500, 30, 'rgba(255,255,255,.85)', 'left', 2.6);
+    text(d.ex, 80, 1010, 300, fit(d.ex, W - 160, 300, 60), white);
   }
-  text('mekkio.app', 96, H - 140, 700, 48, white);
-  text('EVERY REP COUNTS. LITERALLY.', W - 96, H - 140, 600, 32, white, 'right', 3);
-  return new Promise(res=> c.toBlob(res, 'image/png'));
+  text('mekkio.app', 80, H - 90, 500, 44, white);
+  text('EVERY REP COUNTS. LITERALLY.', W - 80, H - 90, 500, 28, white, 'right', 2.5);
+  try{ return await new Promise((res, rej)=>{ try{ c.toBlob(res, 'image/png'); }catch(e){ rej(e); } }); }
+  catch(e){ if(img) return wrapBlob(m, true); throw e; }   // zablokowane płótno (np. plik lokalny): karta bez zdjęcia
 }
 async function wrapExport(kind){
   if(!wrap || wrap.busy) return;
   const m = wrap.model, name = `mekkio-${t('wrFile', 'rok')}-${m.year}.png`;
   wrap.busy = true;
   try{
-    const blob = await wrapBlob(m);
+    const blob = wrap.cardBlob || await wrapBlob(m);
     if(!blob) throw new Error('empty blob');
     if(kind === 'save'){ await scSaveBlob(blob, name); haptic('success'); }
     else await shareBlob(blob, name, t('wrShareText', `Mój rok ${m.year} w Mekkio 💪`, m.year));
