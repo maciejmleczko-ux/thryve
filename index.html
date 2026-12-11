@@ -4358,10 +4358,15 @@ html.gymdeck-lock, html.gymdeck-lock body{overflow:hidden;height:100dvh;touch-ac
 .wr-race .wr-bar b{background:var(--m-ink);opacity:.28;} .wr-race .wr-bar:first-child b{background:var(--m-orange);opacity:1;}
 .wr-race .wr-bar p span:last-child{font-variant-numeric:tabular-nums;}
 /* tygodnie z rzędu: rok w kropkach, rząd = kwartał; trening = kremowa, seria = pomarańczowa, przerwa = pusty krąg */
-.wr-dots{display:grid;grid-template-columns:46px repeat(var(--n,13),15px);gap:10px 6px;align-items:center;justify-content:center;width:100%;}
-.wr-dots span{font-size:12px;line-height:1.1;opacity:.6;text-align:left;}
-.wr-dots i{width:15px;height:15px;border-radius:50%;box-shadow:inset 0 0 0 2px rgba(251,236,227,.3);}
-.wr-dots i.on{background:var(--m-page-top);box-shadow:none;} .wr-dots i.st{background:var(--wr-tag-or);}
+.wr-clock{position:relative;width:340px;height:340px;margin:0 auto;flex:none;}
+.wr-clock-t b{position:absolute;left:50%;top:50%;width:0;height:0;}
+.wr-clock-t i{position:absolute;left:-3px;bottom:112px;width:6px;border-radius:3px;background:var(--m-page-top);transform-origin:50% 100%;}
+.wr-clock-t i.z{background:rgba(251,236,227,.2);} .wr-clock-t i.st{background:var(--wr-tag-or);}
+.wr-clock-l{position:absolute;font-size:12px;line-height:1;opacity:.6;}
+.wr-clock-l0{left:50%;top:-6px;transform:translateX(-50%);} .wr-clock-l1{right:-8px;top:50%;transform:translateY(-50%);}
+.wr-clock-l2{left:50%;bottom:-6px;transform:translateX(-50%);} .wr-clock-l3{left:-8px;top:50%;transform:translateY(-50%);}
+.wr-clock-m{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;}
+.wr-cond--clock{font-size:120px;letter-spacing:-.0464em;} .wr-cond--clockw{font-size:19px;letter-spacing:-.01em;}
 .wr-mon{display:flex;justify-content:space-between;font-size:12px;opacity:.7;margin-top:6px !important;}
 .wr-hint{position:absolute;left:20px;right:20px;bottom:calc(env(safe-area-inset-bottom) + 24px);font-size:13px;opacity:.6;}
 .wr-s--fin .wr-stage{align-items:center;}
@@ -4505,8 +4510,8 @@ html.gymdeck-lock, html.gymdeck-lock body{overflow:hidden;height:100dvh;touch-ac
   .wr-race .wr-bar b{animation:wrGrowX var(--m-dur-race) var(--m-ease) backwards,wrDim var(--m-dur-fade) ease backwards;animation-delay:calc(var(--m-dur-quick) + var(--k,0) * var(--wr-step)),var(--wr-fin);}
   .wr-race .wr-bar:first-child b{animation-name:wrGrowX,wrLead;}
   .wr-late{--wr-base:var(--wr-fin);}
-  .wr-dots i{animation:wrDot var(--m-dur-in) var(--m-ease-spring) backwards;animation-delay:calc(var(--m-dur-quick) + var(--k,0) * 14ms);}
-  .wr-dots i.st{animation:wrDot var(--m-dur-in) var(--m-ease-spring) backwards,wrLit var(--m-dur-quick) ease backwards;animation-delay:calc(var(--m-dur-quick) + var(--k,0) * 14ms),calc(var(--m-dur-draw) + var(--s,0) * 45ms);}
+  .wr-clock-t i{animation:wrTick var(--m-dur-in) var(--m-ease-spring) backwards;animation-delay:calc(var(--m-dur-quick) + var(--k,0) * 14ms);}
+  .wr-clock-t i.st{animation:wrTick var(--m-dur-in) var(--m-ease-spring) backwards,wrLit var(--m-dur-quick) ease backwards;animation-delay:calc(var(--m-dur-quick) + var(--k,0) * 14ms),calc(var(--m-dur-draw) + var(--s,0) * 42ms);}
   .wr-s--ex .wr-top li{animation:wrUp var(--m-dur-pop) var(--m-ease) backwards;animation-delay:calc(var(--i,0) * var(--wr-step));}
   .wr-line-p{stroke-dasharray:1;animation:wrDraw var(--m-dur-draw) var(--m-ease) backwards;animation-delay:calc(var(--i,3) * var(--wr-step) + var(--m-dur-pop));}
   .wr-line-a{animation:wrFade var(--m-dur-tile) ease backwards;animation-delay:calc(var(--m-dur-draw) + var(--m-dur-pop));}
@@ -4537,7 +4542,7 @@ html.gymdeck-lock, html.gymdeck-lock body{overflow:hidden;height:100dvh;touch-ac
   @keyframes wrGrowX{from{transform:scaleX(0)}}
   @keyframes wrDim{from{opacity:1}}
   @keyframes wrLead{from{background-color:var(--m-ink)}}
-  @keyframes wrDot{from{opacity:0;transform:scale(.3)}}
+  @keyframes wrTick{from{opacity:0;transform:scaleY(0)}}
   @keyframes wrLit{from{background-color:var(--m-page-top)}}
 }
 </style>
@@ -22866,7 +22871,7 @@ Object.assign(T_EN, {
   wrGrEye: 'Muscle group of the year', wrGrLeast: (g, y) => `Least attention: ${g}. Maybe in ${y}?`,
   wrPrEye: 'Records broken', wrPrWord: n => n === 1 ? 'record' : 'records', wrPrBest: 'Biggest progress', wrPrEst: 'estimated max (1RM)',
   wrRgEye: 'Consistency', wrRgT: n => `${n} ${n === 1 ? 'week' : 'weeks'} in a row`, wrRgD: 'Your longest run without a week off.',
-  wrRgWord: n => `${n === 1 ? 'week' : 'weeks'} in a row`, wrGrLeastA: g => `Least attention: ${g}.`, wrGrEye: 'Most trained muscle group', wrQuarters: ['Jan–Mar', 'Apr–Jun', 'Jul–Sep', 'Oct–Dec'], wrGrLeastB: y => `Maybe in ${y}?`,
+  wrRgWord: n => `${n === 1 ? 'week' : 'weeks'} in a row`, wrGrLeastA: g => `Least attention: ${g}.`, wrGrEye: 'Most trained muscle group', wrQStart: ['Jan', 'Apr', 'Jul', 'Oct'], wrRgEye2: 'Longest streak', wrGrLeastB: y => `Maybe in ${y}?`,
   wrRgBest: 'Best month', wrFinEye: y => `Your ${y}`, wrFinT: 'My year at the gym', wrCardHours: 'at the gym', wrCardVol: 'lifted', wrCardEx: 'Exercise of the year',
   wrShare: 'Share', wrShareSlide: 'Share this slide', wrSndOn: 'Turn sound on', wrSndOff: 'Mute', wrSave: 'Save image', wrShareText: y => `My ${y} in Mekkio 💪`, wrFile: 'year', wrClose: 'Close',
   wrMonthsShort: ['Jan', 'Apr', 'Jul', 'Oct', 'Dec'],
@@ -23096,15 +23101,16 @@ function wrapSlides(m){
       (j ? A('up', 3, `<p class="wr-box-l">${E(t('wrPrBest', 'Największy postęp'))}</p><p class="wr-cond wr-cond--name"><span>${escHtml(j.name)}</span></p>` +
         wrapLine(j.pts) + `<p class="wr-line-l"><span class="wr-a-pop" style="--i:6">${fmtW0(j.fromKg)} ${wUnit()}</span><span class="wr-a-pop" style="--i:8">${fmtW0(j.toKg)} ${wUnit()}</span></p>`, 'div', 'wr-box wr-box--glass wr-bottom wr-box--pr') : '') });
   }
-  // najdłuższa seria w siatce tygodni (zapala się po kolei), rzędy = kwartały
+  // najdłuższa seria jako łuk na zegarze roku: kreska = tydzień (wysokość = liczba treningów), seria zapala się po kolei
   let s0 = 0, sl = 0; m.weeks.reduce((run, v, k)=>{ run = v ? run + 1 : 0; if(run > sl){ sl = run; s0 = k - run + 1; } return run; }, 0);
-  const cols = Math.ceil(m.weeks.length / 4), qlab = LANG === 'en' ? t('wrQuarters') : ['sty–mar', 'kwi–cze', 'lip–wrz', 'paź–gru'];
-  const dots = `<div class="wr-dots" style="--n:${cols}" aria-hidden="true">${qlab.map((q, r)=> `<span>${E(q)}</span>` + Array.from({ length: cols }, (_, c)=>{ const k = r * cols + c, v = m.weeks[k], st = k >= s0 && k < s0 + sl;
-    return k >= m.weeks.length ? '<b></b>' : `<i class="${v ? 'on' : ''}${st ? ' st' : ''}" style="--k:${k}${st ? `;--s:${k - s0}` : ''}"></i>`; }).join('')).join('')}</div>`;
+  const qlab = LANG === 'en' ? t('wrQStart') : ['sty', 'kwi', 'lip', 'paź'], wMax = Math.max(1, ...m.weeks), nW = m.weeks.length;
+  const rgWord = t('wrRgWord', `${plPlural(m.streak, 'tydzień', 'tygodnie', 'tygodni')} z rzędu`, m.streak);
+  const clock = `<div class="wr-clock"><div class="wr-clock-t" aria-hidden="true">${m.weeks.map((v, k)=>{ const st = k >= s0 && k < s0 + sl;
+    return `<b style="transform:rotate(${(k * 360 / nW).toFixed(2)}deg)"><i class="${v ? '' : 'z'}${st ? ' st' : ''}" style="--k:${k};height:${v ? Math.round(13 + 29 * v / wMax) : 7}px${st ? `;--s:${k - s0}` : ''}"></i></b>`; }).join('')}` +
+    qlab.map((q, r)=> `<span class="wr-clock-l wr-clock-l${r}">${E(q)}</span>`).join('') + `</div><div class="wr-clock-m">${cond('slam', 10, [num(m.streak, 0)], 'wr-cond--clock')}${cond('ch', 11, [E(rgWord)], 'wr-cond--clockw')}</div></div>`;
   const bmN = m.bestMonthN, bmWord = LANG === 'en' ? t('wrWkWord', '', bmN) : plTreningWord(bmN);
-  S.push({ sh: { k: 'rg', n: m.streak, word: t('wrRgWord', `${plPlural(m.streak, 'tydzień', 'tygodnie', 'tygodni')} z rzędu`, m.streak), p: t('wrRgD', 'Twoja najdłuższa seria bez tygodnia przerwy.'), weeks: m.weeks, cols, qlab, st: [s0, sl], best: t('wrRgBest', 'Najlepszy miesiąc'), month: MONTH_NAMES[m.bestMonth], sub: `${bmN} ${bmWord}` }, cls: 'wr-s--plum wr-ctr wr-s--rg', html: photo('regularnosc') +
-    `<div>${cond('slam', 10, [num(m.streak, 0)], 'wr-cond--streak')}${cond('ch', 11, split2(t('wrRgWord', `${plPlural(m.streak, 'tydzień', 'tygodnie', 'tygodni')} z rzędu`, m.streak)))}</div>` +
-    dots + A('up', 14, `<p class="wr-p wr-p--rg">${E(t('wrRgD', 'Twoja najdłuższa seria bez tygodnia przerwy.'))}</p>`) +
+  S.push({ sh: { k: 'rg', n: m.streak, word: rgWord, eye: t('wrRgEye2', 'Najdłuższa seria'), p: t('wrRgD', 'Twoja najdłuższa seria bez tygodnia przerwy.'), weeks: m.weeks, wMax, qlab, st: [s0, sl], best: t('wrRgBest', 'Najlepszy miesiąc'), month: MONTH_NAMES[m.bestMonth], sub: `${bmN} ${bmWord}` }, cls: 'wr-s--plum wr-ctr wr-s--rg', html: photo('regularnosc') +
+    A('up', 9, `<p class="wr-eye">${E(t('wrRgEye2', 'Najdłuższa seria'))}</p>`) + clock + A('up', 14, `<p class="wr-p wr-p--rg">${E(t('wrRgD', 'Twoja najdłuższa seria bez tygodnia przerwy.'))}</p>`) +
     A('up', 16, `<p class="wr-box-l">${E(t('wrRgBest', 'Najlepszy miesiąc'))}</p><p class="wr-box-m">${E(MONTH_NAMES[m.bestMonth])}</p><p class="wr-box-s">${bmN} ${E(bmWord)}</p>`, 'div', 'wr-box wr-box--glass') });
   if(m.type){
     // typ treningowy jako Twoja karta zawodnika: obiekt 3D z Weavy zamiast zdjęcia, statystyki całego roku
@@ -23203,7 +23209,7 @@ function wrapFx(stage, cues){
   stage.querySelectorAll('.wr-a-slam').forEach(el=>{
     cues.push([at(el) + MOTION.dur.pop * .55, ()=>{ WRS.play('hit', .9); haptic('heavy'); shake(); }]);
     const n = el.querySelector('.is-reel'), end = +el.dataset.end;
-    if(!n || !end || !ov.matches('.wr-s--pr, .wr-s--rg')) return;
+    if(!n || !end || !ov.matches('.wr-s--pr')) return;
     // rozbłysk po zatrzymaniu ostatniej cyfry: kreski startują tuż za obrysem liczby (elipsa), lecą 70 px dalej
     const rx = n.offsetWidth / 2 + 10, ry = n.offsetHeight / 2;
     el.insertAdjacentHTML('beforeend', `<i class="wr-burst" style="--d:${(end / 1000).toFixed(3)}s" aria-hidden="true">${Array.from({ length: 10 }, (_, k)=>{ const a = k * 36 + 18, c = Math.cos(a * Math.PI / 180), si = Math.sin(a * Math.PI / 180), r0 = rx * ry / Math.hypot(ry * c, rx * si);
@@ -23215,7 +23221,7 @@ function wrapFx(stage, cues){
   // partie: tyknięcie na starcie każdego paska, zwycięzca na mecie; tygodnie: tyknięcia, gdy seria zapala się kropka po kropce
   stage.querySelectorAll('.wr-race .wr-bar').forEach((b, k)=> cues.push([MOTION.dur.quick + k * WR_STEP, ()=>{ WRS.play('tick', .2); haptic('tick'); }]));
   if(stage.querySelector('.wr-race')) cues.push([wrapRaceEnd(), ()=>{ WRS.play('sparkle', .5); haptic('success'); }]);
-  stage.querySelectorAll('.wr-dots i.st').forEach(d=>{ const n = +d.style.getPropertyValue('--s'); if(n % 3) return; cues.push([MOTION.dur.draw + n * 45, ()=>{ WRS.play('tick', .18); haptic('tick'); }]); });
+  stage.querySelectorAll('.wr-clock i.st').forEach(d=>{ const n = +d.style.getPropertyValue('--s'); if(n % 3) return; cues.push([MOTION.dur.draw + n * 42, ()=>{ WRS.play('tick', .18); haptic('tick'); }]); });
   // pytanie: dźwięk na wejściu, znika tuż przed odpowiedzią
   const ask = ov.classList.contains('wr-asking') && stage.querySelector('.wr-ask');
   if(ask){ cues.push([0, ()=> WRS.play('pop', .3)], [MOTION.dur.ask - MOTION.dur.fade, ()=> ask.classList.add('is-out')], [MOTION.dur.ask, ()=> ask.remove()]); }
@@ -23699,16 +23705,18 @@ async function wrapSlideBlob(sh, m, noImg){
     const y = para(sh.p, CX, 1440, 46, IW, { w: 300 });
     tag(sh.v + ' ' + sh.l, CX, y + 60, '#ff580a', 88);
   } else if(sh.k === 'rg'){
-    txt(N(sh.n), CX, 620, 470, { ls: -.0464, max: IW });
-    const L = lines2(sh.word); let y = 770; L.forEach(l=>{ txt(l, CX, y, 150, { up: true, ls: -.045, max: IW }); y += 135; });
-    y = para(sh.p, CX, y - 50, 46, IW) + 50;
-    // kropki jak .wr-dots: rząd = kwartał, seria pomarańczowa
-    const d = 40, g = 14, lw = 146, x0 = CX - (lw + sh.cols * (d + g) - g) / 2, [s0, sl] = sh.st;
-    sh.qlab.forEach((q, r)=>{ const ry = y + r * (d + 28);
-      ctx.globalAlpha = .6; txt(q, x0, ry + d / 2 + 11, 30, { w: 400, align: 'left' }); ctx.globalAlpha = 1;
-      for(let c = 0; c < sh.cols; c++){ const k = r * sh.cols + c; if(k >= sh.weeks.length) break; const cx = x0 + lw + c * (d + g) + d / 2, cy = ry + d / 2;
-        ctx.beginPath(); ctx.arc(cx, cy, d / 2 - (sh.weeks[k] ? 0 : 3), 0, Math.PI * 2);
-        if(sh.weeks[k]){ ctx.fillStyle = k >= s0 && k < s0 + sl ? '#ff580a' : cream; ctx.fill(); } else { ctx.strokeStyle = 'rgba(251,236,227,.3)'; ctx.lineWidth = 6; ctx.stroke(); } } });
+    // zegar roku jak .wr-clock: kreska = tydzień, seria pomarańczowa, liczba w środku
+    txt(sh.eye, CX, 300, 40, { w: 500, ls: .0884, up: true });
+    const cy = 760, r0 = 266, n = sh.weeks.length, [s0, sl] = sh.st;
+    ctx.lineCap = 'round'; ctx.lineWidth = 16;
+    sh.weeks.forEach((v, k)=>{ const a = k * 2 * Math.PI / n - Math.PI / 2, len = v ? 33 + 72 * v / sh.wMax : 19, c = Math.cos(a), si = Math.sin(a), r1 = r0 + 8, r2 = r0 + len - 8;
+      ctx.strokeStyle = !v ? 'rgba(251,236,227,.2)' : k >= s0 && k < s0 + sl ? '#ff580a' : cream;
+      ctx.beginPath(); ctx.moveTo(CX + c * r1, cy + si * r1); ctx.lineTo(CX + c * r2, cy + si * r2); ctx.stroke(); });
+    ctx.globalAlpha = .6; const lr = r0 + 140;
+    [[0, -lr + 11], [lr, 11], [0, lr + 11], [-lr, 11]].forEach(([dx, dy], r)=> txt(sh.qlab[r], CX + dx, cy + dy, 32, { w: 400 })); ctx.globalAlpha = 1;
+    txt(N(sh.n), CX, cy + 60, 300, { ls: -.0464, max: 2 * r0 - 80 });
+    txt(sh.word, CX, cy + 135, 50, { up: true, ls: -.02, max: 2 * r0 - 150 });
+    para(sh.p, CX, cy + r0 + 250, 46, IW);
     const by = H - 140 - 330; glass(M, by, IW, 330);
     ctx.globalAlpha = .85; txt(sh.best, CX, by + 80, 38, { w: 400 }); ctx.globalAlpha = 1;
     txt(sh.month, CX, by + 200, 110, { w: 700 }); txt(sh.sub, CX, by + 280, 70, { w: 400 });
