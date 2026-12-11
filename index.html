@@ -23434,13 +23434,8 @@ function wrapVideo(s, stage, idx){
   const v = stage.querySelector('video.wr-vid'), end = `icons/wrap/wrap-${s.vid}-end.webp`;
   const still = ()=>{ const im = document.createElement('img'); im.className = `wr-vid wr-vid--${s.vid}`; im.alt = ''; im.src = end; if(v && v.isConnected) v.replaceWith(im); wrapReveal(idx, true); };
   if(!v || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return still();
-  // iOS po końcu filmu potrafi pokazać znowu pierwszą klatkę (poster): podmieniamy film na ostatnią klatkę jako obraz
-  const pre = new Image(); pre.src = end;
-  v.addEventListener('ended', ()=>{
-    const im = document.createElement('img'); im.className = v.className; im.alt = ''; im.src = end;
-    if(v.isConnected){ const go = ()=>{ if(v.isConnected) v.replaceWith(im); }; if(im.decode) im.decode().then(go, go); else go(); }
-    wrapReveal(idx);
-  }, { once: true });
+  // film zostaje na ostatniej klatce (bez podmiany na obraz: podmiana w trakcie zjazdu yeti przeskakiwała na koniec ruchu)
+  v.addEventListener('ended', ()=> wrapReveal(idx), { once: true });
   v.addEventListener('error', still, { once: true });
   const p = v.play();
   if(p && p.catch) p.catch(e=>{ if(e && e.name === 'AbortError') return; still(); });
