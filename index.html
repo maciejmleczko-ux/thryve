@@ -73,6 +73,7 @@
   --m-dur-story:5s;        /* jeden slajd podsumowania roku (Mekkio Wrap), potem automatycznie następny */
   --m-dur-deal:1.8s;       /* jedna karta w Mekkio Wrap: wychodzi rewersem, odwraca się, chwilę stoi do przeczytania, odjeżdża do rzędu */
   --m-dur-ask:1.6s;        /* pytanie przed odpowiedzią w Mekkio Wrap („Zgadniesz…?”), potem wchodzi liczba */
+  --m-dur-shine:4s;        /* jeden cykl błysku na karcie Wrap na Pulpicie (przejazd światła + przerwa) */
   /* top inset + 5px extra so headers sit clear of the iOS 27 status-bar blur band (one knob) */
   --top-inset:calc(env(safe-area-inset-top, 0px) + 5px);
   --bg:#2c2727;
@@ -4377,10 +4378,12 @@ html.gymdeck-lock, html.gymdeck-lock body{overflow:hidden;height:100dvh;touch-ac
 .wr-btn{min-height:52px;border-radius:26px;border:1px solid currentColor;background:transparent;color:inherit;font:inherit;font-size:16px;font-weight:700;width:100%;cursor:pointer;}
 .wr-btn--main{background:var(--m-orange);border-color:var(--m-orange);color:#fff;}
 .wr-btn--ghost{border-color:var(--m-orange);color:var(--m-ink);background:rgba(255,255,255,.6);}
-.dash-card.wr-dash{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;padding:16px;background:#17181b;color:#fff;}
-.wr-dash-eye{width:100%;font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--m-orange);}
-.wr-dash-t{flex:1;min-width:0;font-size:18px;font-weight:700;}
-.wr-dash .dash-caret{color:#fff;opacity:.7;}
+.dash-card.wr-dash{position:relative;display:flex;flex-direction:column;justify-content:flex-start;align-items:flex-start;width:100%;height:150px;padding:16px 18px;overflow:hidden;text-align:left;background:#d9dde6 url(icons/wrap/jedwab.webp) center/cover;color:var(--m-ink);}
+.wr-dash::after{content:"";position:absolute;inset:-40% -60%;background:linear-gradient(105deg,transparent 38%,rgba(255,255,255,.9) 50%,transparent 62%);transform:translateX(-60%);pointer-events:none;}
+.wr-dash-eye{position:relative;z-index:1;display:block;font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;}
+.wr-dash-y{position:absolute;z-index:1;left:16px;bottom:12px;font-size:78px;font-weight:800;letter-spacing:-.045em;line-height:.86;}
+.wr-dash-go{position:absolute;z-index:1;right:16px;bottom:16px;display:flex;align-items:center;gap:8px;font-size:15px;font-weight:700;}
+.wr-dash-go .dash-circ{width:40px;height:40px;margin:0;}
 /* ---- Wrap: układ z Figmy (MEKKIO WRAP, 2026-12-10): bez gwiazdki i nadtytułów, treść wyśrodkowana, zdjęcie siłowni w tle ---- */
 .wr-ctr .wr-stage{align-items:center;text-align:center;}
 .wr-ctr .wr-stage > *{max-width:100%;}
@@ -4543,6 +4546,8 @@ html.gymdeck-lock, html.gymdeck-lock body{overflow:hidden;height:100dvh;touch-ac
   @keyframes wrDim{from{opacity:1}}
   @keyframes wrLead{from{background-color:var(--m-ink)}}
   @keyframes wrTick{from{opacity:0;transform:scaleY(0)}}
+  .wr-dash::after{animation:wrDashShine var(--m-dur-shine) var(--m-ease) infinite;}
+  @keyframes wrDashShine{0%,55%{transform:translateX(-60%)}100%{transform:translateX(60%)}}
   @keyframes wrLit{from{background-color:var(--m-page-top)}}
 }
 </style>
@@ -22861,7 +22866,7 @@ function msCloseSheet(viaDrag){ acctSheetClose('monthSumSheet', viaDrag); }
    Slajd bez danych (np. zero rekordów) jest pomijany. Karta PNG 1080×1920 bez wagi ciała i kcal.
    ============================================================ */
 Object.assign(T_EN, {
-  wrDashEye: y => `Your ${y}`, wrDashT: 'See your year in Mekkio', wrTap: 'Tap to continue',
+  wrDashEye: 'Your year in Mekkio', wrDashGo: 'See it', wrDashAria: y => `See your ${y} in Mekkio`, wrTap: 'Tap to continue',
   wrIntroT: 'Your year at the gym', wrIntroD: (d, ex) => `It all started on ${d} with ${ex}. Here's what came next.`, wrIntroD0: d => `It all started on ${d}. Here's what came next.`,
   wrWkEye: 'Workouts', wrWkLead: 'Behind you', wrWkWord: n => n === 1 ? 'workout' : 'workouts', wrHours: 'h at the gym',
   wrIntroEye: 'Year in review', wrHoursD: avg => `${avg} min per workout on average.`,
@@ -22995,9 +23000,10 @@ function wrapDashCardHtml(animate){
   let m = null; try{ m = wrapModel(y); }catch(e){}
   if(!m) return '';
   const rc = animate ? ' m-rise-tile" style="--i:0' : '';
-  return `<button type="button" class="dash-card wr-dash m-press${rc}" onclick="wrapOpen()" aria-haspopup="dialog">` +
-    `<span class="wr-dash-eye">${escHtml(t('wrDashEye', `Twój rok ${y}`, y))}</span>` +
-    `<span class="wr-dash-t">${escHtml(plTypo(t('wrDashT', 'Zobacz swój rok w Mekkio')))}</span>${dashCaret()}</button>`;
+  // holograficzny jedwab z pytań Wrapu, duży rok i błysk światła co kilka sekund
+  return `<button type="button" class="dash-card wr-dash m-press${rc}" onclick="wrapOpen()" aria-haspopup="dialog" aria-label="${escHtml(t('wrDashAria', `Zobacz swój rok ${y} w Mekkio`, y))}">` +
+    `<span class="wr-dash-eye">${escHtml(t('wrDashEye', 'Twój rok w Mekkio'))}</span><span class="wr-dash-y">${y}</span>` +
+    `<span class="wr-dash-go">${escHtml(t('wrDashGo', 'Zobacz'))}<span class="dash-circ">${dashArrowRight()}</span></span></button>`;
 }
 // karta Wrap (Figma 1610:6): przód = duża liczba + postać z kolorową obwódką + partia/nazwa + „1/5”, rewers = szklana ikona 3D + 6 statystyk; animacje w wrapDeck
 // o = { num, cap:[l1,l2], art, art3d, g, name, rk, ico, stats:[[wartość, jednostka, podpis]], foil, cls, k, nr }
