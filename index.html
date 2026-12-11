@@ -23405,7 +23405,7 @@ function wrapShow(i){
   if(!s.vid) wrapPrep(stage);
   else if(ask){ const q = stage.querySelector('.wr-ask'); wrapSplitChars(q); wrapFit(q); WRS.play('pop', .3); }
   // pasek postępu liczy też czas wideo, pytania i rozdawania kart
-  const lead = reduce ? 0 : (s.vid ? WR_VID_MS : 0) + (ask && !s.vid ? MOTION.dur.ask : 0) + (s.lead || 0);
+  const lead = reduce ? 0 : (s.vid ? wrVidMs(s.vid) : 0) + (ask && !s.vid ? MOTION.dur.ask : 0) + (s.lead || 0);
   const bars = document.querySelectorAll('#wrapBars b');
   if(wrap.anim){ wrap.anim.cancel(); wrap.anim = null; }
   bars.forEach((b, k)=>{ b.style.transform = k < wrap.i ? 'scaleX(1)' : 'scaleX(0)'; });
@@ -23417,6 +23417,9 @@ function wrapShow(i){
   if(s.vid) wrapVideo(s, stage, wrap.i);
 }
 const WR_VID_MS = 4040;   // długość filmów yeti z Kive (4 s, 24 kl./s)
+// intro i rekordy przycięte (skok kamery w środku / na początku filmu), więc mają własne długości
+const WR_VID_LEN = { intro: 1800, rekordy: 3540 };
+const wrVidMs = n => WR_VID_LEN[n] || WR_VID_MS;
 // odtwarza wideo slajdu; tekst wchodzi po końcu filmu. Ograniczony ruch, brak autoodtwarzania (np. tryb oszczędzania energii) albo błąd: od razu ostatnia klatka + tekst
 function wrapVideo(s, stage, idx){
   const v = stage.querySelector('video.wr-vid'), end = `icons/wrap/wrap-${s.vid}-end.webp`;
@@ -23437,7 +23440,7 @@ function wrapReveal(idx, skip){
   if(s.fin){ const v = stage.querySelector('.wr-vid'); if(v) v.classList.add('is-out'); }   // na finale film znika, zostaje karta
   stage.insertAdjacentHTML('beforeend', s.after || '');
   wrapPrep(stage);
-  if(skip && wrap.anim && wrap.anim.currentTime < WR_VID_MS) wrap.anim.currentTime = WR_VID_MS;
+  if(skip && wrap.anim && s.vid && wrap.anim.currentTime < wrVidMs(s.vid)) wrap.anim.currentTime = wrVidMs(s.vid);
   if(s.fin){ haptic('success'); WRS.play('success', .8); wrapCardPreview(); }
 }
 // podgląd na ostatnim slajdzie = dokładnie ta grafika, która pójdzie do udostępnienia (liczona raz, potem z pamięci)
