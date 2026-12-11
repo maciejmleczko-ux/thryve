@@ -4377,7 +4377,7 @@ html.gymdeck-lock, html.gymdeck-lock body{overflow:hidden;height:100dvh;touch-ac
 .wr-ctr .wr-cond > span{margin:0 auto;}
 .wr-photo{position:absolute;inset:0;z-index:0;width:100%;height:100%;object-fit:cover;pointer-events:none;mix-blend-mode:luminosity;opacity:.3;}
 .wr-s--light .wr-photo{mix-blend-mode:multiply;opacity:.13;}
-.wr-s--gold .wr-photo{mix-blend-mode:normal;opacity:.32;} .wr-s--gold .wr-cond--top{color:var(--m-page-top);} .wr-s--gold .wr-rays{--wr-ray:rgba(255,255,255,.1);}   /* Top 5: tęczowe szkło na czerni (Figma 1616:710) */
+.wr-s--gold .wr-photo{mix-blend-mode:normal;opacity:.32;} .wr-s--gold .wr-cond--top{color:var(--m-page-top);}   /* Top 5: tęczowe szkło na czerni (Figma 1616:710) */
 .wr-s--blue .wr-photo{opacity:.34;} .wr-s--plum .wr-photo{mix-blend-mode:multiply;opacity:.22;}   /* śliwka: zdjęcie tylko przyciemnia, nie rozjaśnia koloru */
 .wr-cond--intro{font-size:57px;font-weight:300;letter-spacing:0;}   /* Figma 1616:2: tytuł cienki, rok pod spodem gruby */
 .wr-p--intro{font-size:16px;line-height:20px;max-width:235px;}
@@ -4471,10 +4471,6 @@ html.gymdeck-lock, html.gymdeck-lock body{overflow:hidden;height:100dvh;touch-ac
 .wr-fc-panel span{font-size:calc(var(--u) * 7.11);line-height:calc(var(--u) * 8.54);letter-spacing:.12em;text-transform:uppercase;color:#8f97a9;white-space:nowrap;}
 .wr-fc-foil{position:absolute;inset:0;overflow:hidden;pointer-events:none;border-radius:calc(var(--u) * 18.67);}
 .wr-fc-foil b{position:absolute;inset:-10% -60%;background:linear-gradient(105deg,transparent 38%,rgba(255,255,255,.55) 50%,transparent 62%);transform:translateX(100%);}
-.wr-rays{position:absolute;left:50%;top:calc(var(--cw) * .7);width:calc(var(--cw) * 2.6);aspect-ratio:1;margin:calc(var(--cw) * -1.3) 0 0 calc(var(--cw) * -1.3);border-radius:50%;pointer-events:none;
-  background:repeating-conic-gradient(from 0deg,var(--wr-ray,rgba(255,51,0,.28)) 0 7deg,rgba(255,51,0,0) 7deg 18deg);-webkit-mask:radial-gradient(closest-side,#000 30%,transparent);mask:radial-gradient(closest-side,#000 30%,transparent);}
-.wr-s--type .wr-rays{--wr-ray:rgba(251,236,227,.22);}
-.wr-s--deck .wr-burst i{background:var(--m-orange);}
 .wr-s--type .wr-stage{gap:12px;}
 /* pastylka pod liczbą (Figma 1618:220 / 1618:460): pełny kolor, tekst kremowy */
 .wr-ov{--wr-tag-or:#ff580a;--wr-tag-blue:#064ebe;}
@@ -23081,7 +23077,7 @@ function wrapSlides(m){
     const cards = m.top.map((x, k)=> cardO(x, k + 1));
     S.push({ sh: { k: 'ex', title: t('wrTopT', n > 1 ? `Top ${n} ${plPlural(n, 'ćwiczenie', 'ćwiczenia', 'ćwiczeń')}` : 'Ćwiczenie roku', n), cards, icon: a.icon, name: a.name, p: setsTxt, top: m.top.slice(1) }, cls: 'wr-s--gold wr-ctr wr-s--deck', lead: n * WRAP_FC_STEP(), html: photo('tecza') +
       cond('ch', 0, [E(t('wrTopT', n > 1 ? `Top ${n} ${plPlural(n, 'ćwiczenie', 'ćwiczenia', 'ćwiczeń')}` : 'Ćwiczenie roku', n))], 'wr-cond--top') +
-      `<div class="wr-deck${n > 1 ? '' : ' wr-deck--solo'}"><i class="wr-rays" aria-hidden="true"></i>${cards.map(o=> wrapFc(o, y)).reverse().join('')}</div>` });
+      `<div class="wr-deck${n > 1 ? '' : ' wr-deck--solo'}">${cards.map(o=> wrapFc(o, y)).reverse().join('')}</div>` });
   }
   if(m.groups.length >= 2){
     const g0 = m.groups[0], max = g0.pct || 1, least = m.groups[m.groups.length - 1];
@@ -23116,7 +23112,7 @@ function wrapSlides(m){
         [formatDashNum(m.streak, 0), '', lab(3)], [formatDashNum(m.records, 0), '', lab(4, m.records)], [formatDashNum(Math.round(m.durationMin / m.workouts), 0), '', lab(5)]] };
     S.push({ sh: { k: 'type', card: fo, obj: m.type.obj, eye: t('wrTypeEye', 'Twój typ treningowy'), title: tt, p: td, v: tv, l: tl }, cls: 'wr-s--blue wr-ctr wr-s--type', ask: t('wrAskType', 'Jaki jest|Twój typ|*treningowy?*'), lead: WRAP_FC_STEP(),
       html: A('up', 0, `<p class="wr-eye">${E(t('wrTypeEye', 'Twój typ treningowy'))}</p>`) +
-      `<div class="wr-deck wr-deck--solo"><i class="wr-rays" aria-hidden="true"></i>${wrapFc(fo, y)}</div>` +
+      `<div class="wr-deck wr-deck--solo">${wrapFc(fo, y)}</div>` +
       A('up', li, `<p class="wr-p wr-p--type">${E(td)}</p>`) + A('up', li + 2, `<p class="wr-tag">${E(tv)} ${E(tl)}</p>`) });
   }
   S.push({ sh: { k: 'fin' }, cls: 'wr-s--light', fin: true, vid: 'final', html: vid('final'), after: `<div class="wr-card-wrap"><div class="wr-card-box wr-a-card"><img class="wr-card-img" id="wrapCardImg" alt="${E(t('wrFinT', 'Mój rok na siłowni'))}"></div></div>` +
@@ -23260,11 +23256,6 @@ function wrapDeck(stage, cues, shake, base){
       return;
     }
     const W = step * 2, o = x => x / W, land = start + W * .82;
-    const rays = deck.querySelector('.wr-rays');
-    if(rays){
-      w.fx.push(rays.animate([{ opacity: 0 }, { opacity: 1 }], { duration: MOTION.dur.in, delay: start + W * .2, easing: 'ease', fill: 'backwards' }));
-      w.fx.push(rays.animate([{ rotate: '0deg' }, { rotate: '120deg' }], { duration: W + MOTION_STORY_MS(), delay: start, easing: 'linear' }));
-    }
     w.fx.push(c.animate([
       { transform: `${off} rotateY(-900deg) rotateZ(0deg) scale(1)`, easing: MOTION.sheet },
       { transform: 'translateY(0) rotateY(-900deg) rotateZ(0deg) scale(1)', offset: o(W * .3) },
@@ -23281,9 +23272,6 @@ function wrapDeck(stage, cues, shake, base){
       [land, ()=>{ WRS.play('hit', .9); haptic('heavy'); shake(); }], [land + MOTION.dur.snap, ()=>{ WRS.play('sparkle', .55); haptic('success'); }]);
     const foil = c.querySelector('.wr-fc-foil b');
     if(foil) w.fx.push(foil.animate([{ transform: 'translateX(-100%)' }, { transform: 'translateX(100%)' }], { duration: MOTION.dur.draw, delay: land + MOTION.dur.snap, easing: MOTION.ease, fill: 'backwards' }));
-    const rx = c.offsetWidth / 2 + 6, ry = c.offsetHeight / 2 + 6;
-    deck.insertAdjacentHTML('beforeend', `<i class="wr-burst" style="--d:${(land / 1000).toFixed(3)}s;top:${(c.offsetHeight / 2).toFixed(0)}px" aria-hidden="true">${Array.from({ length: 14 }, (_, k)=>{ const a = k * (360 / 14) + 12, cs = Math.cos(a * Math.PI / 180), sn = Math.sin(a * Math.PI / 180), r0 = rx * ry / Math.hypot(ry * cs, rx * sn);
-      return `<i style="--a:${a}deg;--s:${r0.toFixed(0)}px;--e:${(r0 + 64).toFixed(0)}px"></i>`; }).join('')}</i>`);
   });
 }
 // zegar slajdu dla dźwięków: stoi razem z pauzą (przytrzymanie, aplikacja w tle), nowy slajd kasuje poprzednie
@@ -23613,9 +23601,7 @@ async function wrapSlideBlob(sh, m, noImg){
     words.forEach(wd=>{ const tt = cur ? cur + ' ' + wd : wd; if(ctx.measureText(tt).width > maxW && cur){ lines.push(cur); cur = wd; } else cur = tt; }); if(cur) lines.push(cur);
     lines.forEach((l, i)=> txt(l, x, y + i * px * 1.3, px, { w: o.w || 500, align: o.align, c: o.c })); return y + (lines.length - 1) * px * 1.3;
   };
-  // promienie za kartą (jak .wr-rays) i karta piłkarska (jak wrapFc) narysowana na płótnie
-  const rays = (x, y, r, col)=>{ const g = ctx.createRadialGradient(x, y, r * .3, x, y, r); g.addColorStop(0, col); g.addColorStop(1, 'rgba(0,0,0,0)');
-    ctx.save(); ctx.fillStyle = g; for(let a = 0; a < 360; a += 18){ const a0 = a * Math.PI / 180, a1 = (a + 7) * Math.PI / 180; ctx.beginPath(); ctx.moveTo(x, y); ctx.arc(x, y, r, a0, a1); ctx.closePath(); ctx.fill(); } ctx.restore(); };
+  // karta piłkarska (jak wrapFc) narysowana na płótnie
   // karta Wrap jak wrapFc (przód): koszulka, folia holo, ciemny panel, liczba, postać z czerwono-niebieską obwódką, partia, nazwa, „1/5”
   const holoImg = noImg ? null : await wrapImg('icons/wrap/holo.webp');
   const tint = (im, col)=>{ const o = document.createElement('canvas'); o.width = im.width; o.height = im.height; const c2 = o.getContext('2d');
@@ -23677,7 +23663,6 @@ async function wrapSlideBlob(sh, m, noImg){
     sh.boxes.forEach(([v, l], i)=>{ const x = M + 22 + i * (bw + 22); glass(x, by, bw, bh); txt(N(v), x + bw / 2, by + 160, 119, { w: 700, c: '#fff', max: bw - 60 }); txt(l, x + bw / 2, by + 225, 36, { w: 400, up: true, ls: .12, c: '#b3bdd3' }); });
   } else if(sh.k === 'ex' && sh.cards){
     txt(sh.title, CX, 330, 120, { up: true, ls: -.02, max: IW, c: fg });
-    rays(CX, 430 + 448, 820, 'rgba(255,255,255,.1)');
     await fcDraw(sh.cards[0], CX - 320, 430, 640);
     const rest = sh.cards.slice(1), mw = 228, gap = 20, x0 = CX - (rest.length * mw + (rest.length - 1) * gap) / 2;
     for(let i = 0; i < rest.length; i++) await fcDraw(rest[i], x0 + i * (mw + gap), 1420, mw);
@@ -23706,7 +23691,6 @@ async function wrapSlideBlob(sh, m, noImg){
       txt(`${fmtW0(j.fromKg)} ${wUnit()}`, M + 44, by + bh - 40, 34, { w: 400, align: 'left' }); txt(`${fmtW0(j.toKg)} ${wUnit()}`, W - M - 44, by + bh - 40, 34, { w: 400, align: 'right' }); }
   } else if(sh.k === 'type' && sh.card){
     txt(sh.eye, CX, 300, 40, { w: 500, ls: .0884, up: true });
-    rays(CX, 370 + 476, 900, 'rgba(251,236,227,.16)');
     await fcDraw(sh.card, CX - 340, 370, 680);
     const y = para(sh.p, CX, 1440, 46, IW, { w: 300 });
     tag(sh.v + ' ' + sh.l, CX, y + 60, '#ff580a', 88);
