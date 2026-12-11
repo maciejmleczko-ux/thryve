@@ -4283,7 +4283,7 @@ html.gymdeck-lock, html.gymdeck-lock body{overflow:hidden;height:100dvh;touch-ac
 .wr-vid{position:absolute;inset:0;z-index:0;width:100%;height:100%;object-fit:cover;object-position:center 40%;pointer-events:none;background:var(--m-orange);transition:opacity var(--m-dur-fade) ease;}
 .wr-vid.is-out{opacity:0;}
 .wr-vid--intro{-webkit-mask-image:linear-gradient(to bottom,transparent,#000 14%);mask-image:linear-gradient(to bottom,transparent,#000 14%);}
-.wr-ov:not(.wr-vplay) .wr-vid--intro{transform:translateY(18%);}   /* intro: po filmie yeti zjeżdża w dół i robi miejsce na nagłówek (hantla „2026” jest wysoko w kadrze) */
+.wr-ov:not(.wr-vplay) .wr-vid--intro{transform:translateY(var(--wr-iy,20%));}   /* intro: po filmie yeti zjeżdża w dół i robi miejsce na nagłówek (hantla „2026” jest wysoko w kadrze) */
 @media (prefers-reduced-motion:no-preference){ .wr-vid{transition:opacity var(--m-dur-fade) ease,transform var(--m-dur-in) var(--m-ease-sheet);} }
 .wr-ov.wr-vplay{color:var(--m-page-top);} .wr-ov.wr-vplay .wr-x{border-color:currentColor;background:transparent;}
 .wr-ov.wr-s--mascot::before{content:'';position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(180deg,rgba(128,26,0,.45),rgba(128,26,0,0) 50%,rgba(128,26,0,0) 72%,rgba(128,26,0,.3));opacity:0;transition:opacity var(--m-dur-fade) ease;}
@@ -4504,7 +4504,7 @@ html.gymdeck-lock, html.gymdeck-lock body{overflow:hidden;height:100dvh;touch-ac
   .wr-a-spin{animation:wrSpin var(--m-dur-tile) var(--m-ease-spring) backwards;animation-delay:calc(var(--wr-base,0s) + var(--i,0) * var(--wr-step));}
   .wr-a-ch .wr-c{animation:wrCh var(--m-dur-pop) var(--m-ease-spring) backwards;animation-delay:calc(var(--wr-base,0s) + var(--i,0) * var(--wr-step) + var(--c,0) * 40ms);}
   .wr-a-ch--deep .wr-c{animation-name:wrChDeep;animation-duration:var(--m-dur-tile);}
-  .wr-photo{animation:wrKen var(--m-dur-story) var(--m-ease) backwards,wrFade var(--m-dur-draw) ease backwards;}
+  .wr-photo{animation:wrKen var(--wr-slide,var(--m-dur-story)) var(--m-ease) backwards,wrFade var(--m-dur-draw) ease backwards;}
   .wr-bar b{animation:wrGrowX var(--m-dur-race) var(--m-ease) backwards;animation-delay:calc(var(--m-dur-quick) + var(--k,0) * var(--wr-step));}
   /* meta wyścigu: lider robi się pomarańczowy, reszta blednie, potem nazwa partii i podpis */
   .wr-race .wr-bar b{animation:wrGrowX var(--m-dur-race) var(--m-ease) backwards,wrDim var(--m-dur-fade) ease backwards;animation-delay:calc(var(--m-dur-quick) + var(--k,0) * var(--wr-step)),var(--wr-fin);}
@@ -23407,6 +23407,8 @@ function wrapShow(i){
   clearTimeout(wrap.goT); wrap.goTo = null;
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches, ask = s.ask && !reduce;
   document.getElementById('wrapOverlay').className = 'wr-ov ' + s.cls + (s.vid ? ' wr-vplay' : '') + (ask && !s.vid ? ' wr-asking' : '');
+  // zbliżenie tła trwa cały slajd (pytanie i karty go wydłużają), inaczej po 5 s tło wracało do pierwszej klatki
+  stage.style.setProperty('--wr-slide', (MOTION_STORY_MS() + (reduce ? 0 : (ask && !s.vid ? MOTION.dur.ask : 0) + (s.lead || 0)) + 1500) + 'ms');
   stage.innerHTML = s.html + (ask ? wrapAskHtml(s.ask, s.vid) : '');
   wrap.revealed = !s.vid;
   if(!s.vid) wrapPrep(stage);
@@ -23432,7 +23434,13 @@ function wrapVideo(s, stage, idx){
   const v = stage.querySelector('video.wr-vid'), end = `icons/wrap/wrap-${s.vid}-end.webp`;
   const still = ()=>{ const im = document.createElement('img'); im.className = `wr-vid wr-vid--${s.vid}`; im.alt = ''; im.src = end; if(v && v.isConnected) v.replaceWith(im); wrapReveal(idx, true); };
   if(!v || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return still();
-  v.addEventListener('ended', ()=> wrapReveal(idx), { once: true });
+  // iOS po końcu filmu potrafi pokazać znowu pierwszą klatkę (poster): podmieniamy film na ostatnią klatkę jako obraz
+  const pre = new Image(); pre.src = end;
+  v.addEventListener('ended', ()=>{
+    const im = document.createElement('img'); im.className = v.className; im.alt = ''; im.src = end;
+    if(v.isConnected){ const go = ()=>{ if(v.isConnected) v.replaceWith(im); }; if(im.decode) im.decode().then(go, go); else go(); }
+    wrapReveal(idx);
+  }, { once: true });
   v.addEventListener('error', still, { once: true });
   const p = v.play();
   if(p && p.catch) p.catch(e=>{ if(e && e.name === 'AbortError') return; still(); });
@@ -23447,8 +23455,23 @@ function wrapReveal(idx, skip){
   if(s.fin){ const v = stage.querySelector('.wr-vid'); if(v) v.classList.add('is-out'); }   // na finale film znika, zostaje karta
   stage.insertAdjacentHTML('beforeend', s.after || '');
   wrapPrep(stage);
+  if(s.vid === 'intro') wrapIntroFit(stage);
   if(skip && wrap.anim && s.vid && wrap.anim.currentTime < wrVidMs(s.vid)) wrap.anim.currentTime = wrVidMs(s.vid);
   if(s.fin){ WRS.play('success', .8); wrapCardPreview(); }
+}
+// intro: yeti zjeżdża tak nisko, żeby hantla „2026” zaczynała się pod tekstem (wysokość tekstu zależy od telefonu i długości opisu)
+const WR_INTRO_BAR = .215;   // góra hantli w kadrze filmu intro (ułamek wysokości klatki 720×1280)
+function wrapIntroFit(stage){
+  const v = stage.querySelector('.wr-vid--intro'); if(!v) return;
+  const sr = stage.getBoundingClientRect(), H = v.offsetHeight, W = v.offsetWidth; if(!H) return;
+  let bottom = 0;
+  stage.querySelectorAll(':scope > :not(.wr-vid):not(.wr-photo):not(.wr-bleed):not(.wr-ask)').forEach(el=>{
+    const r = el.getBoundingClientRect(); if(r.height && r.top - sr.top < sr.height * .6) bottom = Math.max(bottom, r.bottom);
+  });
+  // film leży w nakładce, nie w scenie: wszystko w układzie ekranu, bez bieżącego przesunięcia filmu
+  const op = v.offsetParent ? v.offsetParent.getBoundingClientRect().top : 0;
+  const sc = Math.max(W / 720, H / 1280), dh = 1280 * sc, top = op + v.offsetTop + (H - dh) * .4 + dh * WR_INTRO_BAR;
+  stage.style.setProperty('--wr-iy', Math.round(Math.max(H * .12, bottom + 12 - top)) + 'px');
 }
 // podgląd na ostatnim slajdzie = dokładnie ta grafika, która pójdzie do udostępnienia (liczona raz, potem z pamięci)
 async function wrapCardPreview(){
