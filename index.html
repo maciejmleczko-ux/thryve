@@ -4273,7 +4273,8 @@ html.gymdeck-lock, html.gymdeck-lock body{overflow:hidden;height:100dvh;touch-ac
 .wr-ov.hidden{display:none;}
 /* trzy motywy jak w aplikacji: pomarańcz z maskotką (karta wydania v4), niebieski karty „Ten tydzień”, jasny ekran ze szkłem (Pulpit) */
 .wr-s--mascot{--wr-bg:var(--m-orange);} .wr-s--blue{--wr-bg:var(--m-plan-hard);} .wr-s--plum{--wr-bg:var(--m-plum);}
-.wr-s--mascot,.wr-s--blue,.wr-s--plum{color:var(--m-page-top);}   /* kremowy jak na plakacie, nie czysta biel */
+.wr-s--gold{--wr-bg:#050302;}   /* Top 5: złoty rozbłysk (Magnific) za kartą nr 1 */
+.wr-s--mascot,.wr-s--blue,.wr-s--plum,.wr-s--gold{color:var(--m-page-top);}   /* kremowy jak na plakacie, nie czysta biel */
 .wr-ov.wr-s--light{--wr-bg:var(--m-page-edge);background:linear-gradient(180deg,var(--m-page-top),var(--m-page-bot));color:var(--m-ink);}
 .wr-s--mascot .wr-stage{justify-content:flex-start;padding-top:12px;}
 /* wideo yeti na cały ekran pod treścią; po filmie przyciemnienie u góry i u dołu, żeby tekst był czytelny na ostatniej klatce */
@@ -4376,6 +4377,7 @@ html.gymdeck-lock, html.gymdeck-lock body{overflow:hidden;height:100dvh;touch-ac
 .wr-ctr .wr-cond > span{margin:0 auto;}
 .wr-photo{position:absolute;inset:0;z-index:0;width:100%;height:100%;object-fit:cover;pointer-events:none;mix-blend-mode:luminosity;opacity:.3;}
 .wr-s--light .wr-photo{mix-blend-mode:multiply;opacity:.13;}
+.wr-s--gold .wr-photo{mix-blend-mode:normal;opacity:1;} .wr-s--gold .wr-cond--top{color:var(--m-page-top);} .wr-s--gold .wr-rays{--wr-ray:rgba(255,196,110,.16);}
 .wr-s--blue .wr-photo{opacity:.34;} .wr-s--plum .wr-photo{mix-blend-mode:multiply;opacity:.22;}   /* śliwka: zdjęcie tylko przyciemnia, nie rozjaśnia koloru */
 .wr-cond--intro{font-size:57px;letter-spacing:-.0156em;}
 .wr-p--intro{font-size:16px;line-height:20px;max-width:235px;}
@@ -23062,7 +23064,7 @@ function wrapSlides(m){
       stats: [[formatDashNum(x.sets, 0), '', lab(0, x.sets)], [formatDashNum(x.reps, 0), '', lab(1, x.reps)], [formatDashNum(x.wk, 0), '', lab(2, x.wk)],
         [...kg(x.bestKg), lab(3)], [x.bestReps > 0 ? formatDashNum(x.bestReps, 0) : dash, '', lab(4)], [...kg(x.e1), lab(5)]] });
     const cards = m.top.map((x, k)=> cardO(x, k + 1));
-    S.push({ sh: { k: 'ex', title: t('wrTopT', n > 1 ? `Top ${n} ${plPlural(n, 'ćwiczenie', 'ćwiczenia', 'ćwiczeń')}` : 'Ćwiczenie roku', n), cards, icon: a.icon, name: a.name, p: setsTxt, top: m.top.slice(1) }, cls: 'wr-s--light wr-ctr wr-s--deck', lead: n * WRAP_FC_STEP(), html: photo('cwiczenie') +
+    S.push({ sh: { k: 'ex', title: t('wrTopT', n > 1 ? `Top ${n} ${plPlural(n, 'ćwiczenie', 'ćwiczenia', 'ćwiczeń')}` : 'Ćwiczenie roku', n), cards, icon: a.icon, name: a.name, p: setsTxt, top: m.top.slice(1) }, cls: 'wr-s--gold wr-ctr wr-s--deck', lead: n * WRAP_FC_STEP(), html: photo('blask') +
       cond('ch', 0, [E(t('wrTopT', n > 1 ? `Top ${n} ${plPlural(n, 'ćwiczenie', 'ćwiczenia', 'ćwiczeń')}` : 'Ćwiczenie roku', n))], 'wr-cond--top') +
       `<div class="wr-deck${n > 1 ? '' : ' wr-deck--solo'}"><i class="wr-rays" aria-hidden="true"></i>${cards.map(o=> wrapFc(o, y)).reverse().join('')}</div>` });
   }
@@ -23556,13 +23558,13 @@ async function wrapSlideBlob(sh, m, noImg){
   const ctx = c.getContext('2d');
   const orange = steTok('--m-orange', '#ff3300'), cream = steTok('--m-page-top', '#fbece3'), ink = steTok('--m-ink', '#343941'),
     blue = steTok('--m-plan-hard', '#2642a4'), plum = steTok('--m-plum', '#8e0045'), green = steTok('--m-reps', '#1f996e');
-  const theme = { intro: 'or', vol: 'or', pr: 'or', wk: 'blue', rg: 'plum', ex: 'light', grp: 'light', type: 'blue' }[sh.k], fg = theme === 'light' ? ink : cream;
+  const theme = { intro: 'or', vol: 'or', pr: 'or', wk: 'blue', rg: 'plum', ex: 'gold', grp: 'light', type: 'blue' }[sh.k], fg = theme === 'light' ? ink : cream;
   if(theme === 'light'){ const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, cream); g.addColorStop(1, '#e2e2e1'); ctx.fillStyle = g; }
-  else ctx.fillStyle = theme === 'or' ? orange : theme === 'blue' ? blue : plum;
+  else ctx.fillStyle = theme === 'or' ? orange : theme === 'blue' ? blue : theme === 'gold' ? '#050302' : plum;
   ctx.fillRect(0, 0, W, H);
   const cover = (img, op, mode, posY, dy)=>{ const k = Math.max(W / img.width, H / img.height), iw = img.width * k, ih = img.height * k;
     ctx.save(); ctx.globalAlpha = op; ctx.globalCompositeOperation = mode || 'source-over'; ctx.drawImage(img, (W - iw) / 2, (H - ih) * posY + (dy || 0), iw, ih); ctx.restore(); };
-  const vidN = { intro: 'intro', vol: 'ciezar', pr: 'rekordy' }[sh.k], photoN = { wk: 'treningi', ex: 'cwiczenie', grp: 'partia', rg: 'regularnosc' }[sh.k];
+  const vidN = { intro: 'intro', vol: 'ciezar', pr: 'rekordy' }[sh.k], photoN = { wk: 'treningi', ex: 'blask', grp: 'partia', rg: 'regularnosc' }[sh.k];
   const img = noImg || sh.k === 'type' ? null : await wrapImg(vidN ? `icons/wrap/wrap-${vidN}-end.webp` : `icons/wrap/bg-${photoN}.webp`);
   if(img && vidN){
     cover(img, 1, null, .4, sh.k === 'intro' ? H * .27 : 0);
@@ -23570,6 +23572,7 @@ async function wrapSlideBlob(sh, m, noImg){
     const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, 'rgba(128,26,0,.45)'); g.addColorStop(.5, 'rgba(128,26,0,0)'); g.addColorStop(.72, 'rgba(128,26,0,0)'); g.addColorStop(1, 'rgba(128,26,0,.3)');
     ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
   }
+  else if(img && theme === 'gold') cover(img, 1, null, .5);
   else if(img) cover(img, theme === 'light' ? .13 : theme === 'blue' ? .34 : .22, theme === 'blue' ? 'luminosity' : 'multiply', .5);
   // nagłówek: logo + podpis (z adresem aplikacji zamiast stopki)
   ctx.save(); ctx.translate(M, 92); ctx.scale(260 / SC_WORDMARK_VB[0], 65 / SC_WORDMARK_VB[1]); ctx.fillStyle = fg; SC_WORDMARK_D.forEach(d=> ctx.fill(new Path2D(d))); ctx.restore();
@@ -23646,8 +23649,8 @@ async function wrapSlideBlob(sh, m, noImg){
     para(sh.p, CX, 800, 46, IW);
     sh.boxes.forEach(([v, l], i)=>{ const y = H - 140 - (2 - i) * 300 + 14 * i; glass(M, y, IW, 286); txt(N(v), CX, y + 190, 190, { w: 700, ls: .0143, max: IW - 60 }); txt(l, CX, y + 250, 38, { w: 400 }); });
   } else if(sh.k === 'ex' && sh.cards){
-    txt(sh.title, CX, 330, 120, { up: true, ls: -.02, max: IW, c: ink });
-    rays(CX, 430 + 448, 820, 'rgba(255,51,0,.2)');
+    txt(sh.title, CX, 330, 120, { up: true, ls: -.02, max: IW, c: fg });
+    rays(CX, 430 + 448, 820, 'rgba(255,196,110,.16)');
     await fcDraw(sh.cards[0], CX - 320, 430, 640);
     const rest = sh.cards.slice(1), mw = 228, gap = 20, x0 = CX - (rest.length * mw + (rest.length - 1) * gap) / 2;
     for(let i = 0; i < rest.length; i++) await fcDraw(rest[i], x0 + i * (mw + gap), 1420, mw);
