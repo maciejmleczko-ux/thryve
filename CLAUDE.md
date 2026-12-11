@@ -124,6 +124,7 @@ Wszystkie krzywe i czasy siedzą w `:root` w `index.html` (blok „Mekkio motion
 | `--m-dur-auto` | 3s | odliczanie do automatycznego zapisu serii (obrys wokół wiersza; równe `LG_COMMIT_MS`) |
 | `--m-dur-cam` | 2.2s | zbliżenie na wykres i oddalenie w Mekkio Wrap (kamera trzyma wykres, potem odjeżdża; reszta slajdu wchodzi po 72%) |
 | `--m-dur-story` | 5s | jeden slajd podsumowania roku (Mekkio Wrap), potem automatycznie następny |
+| `--m-dur-deal` | 1.8s | jedna karta w Mekkio Wrap (wyjście rewersem, odwrócenie, chwila na przeczytanie, odjazd do rzędu); karta nr 1 trwa 1,45× dłużej |
 | `--m-dur-ask` | 1.6s | pytanie przed odpowiedzią w Mekkio Wrap („Zgadniesz…?”); odpowiedź wchodzi po nim, pasek slajdu wydłuża się o ten czas |
 
 Potrzebujesz innej wartości? Najpierw zapytaj, czy na pewno. Jeśli tak, dodaj nowy token do `:root` i do tej tabeli, nigdy lokalnej liczby.

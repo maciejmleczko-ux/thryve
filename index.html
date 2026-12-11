@@ -71,6 +71,7 @@
   --m-dur-auto:3s;         /* odliczanie do automatycznego zapisu serii (== LG_COMMIT_MS) */
   --m-dur-cam:2.2s;        /* zbliżenie na wykres i oddalenie (Mekkio Wrap): kamera trzyma wykres, potem odjeżdża */
   --m-dur-story:5s;        /* jeden slajd podsumowania roku (Mekkio Wrap), potem automatycznie następny */
+  --m-dur-deal:1.8s;       /* jedna karta w Mekkio Wrap: wychodzi rewersem, odwraca się, chwilę stoi do przeczytania, odjeżdża do rzędu */
   --m-dur-ask:1.6s;        /* pytanie przed odpowiedzią w Mekkio Wrap („Zgadniesz…?”), potem wchodzi liczba */
   /* top inset + 5px extra so headers sit clear of the iOS 27 status-bar blur band (one knob) */
   --top-inset:calc(env(safe-area-inset-top, 0px) + 5px);
@@ -4731,7 +4732,7 @@ const MOTION = (()=>{
   return { ease:v('--m-ease'), sheet:v('--m-ease-sheet'), exit:v('--m-ease-exit'),
            throw:v('--m-ease-throw'), land:v('--m-ease-land'), spring:v('--m-ease-spring'),
            dur:{ quick:ms('--m-dur-quick'), fade:ms('--m-dur-fade'), exit:ms('--m-dur-exit'), snap:ms('--m-dur-snap'),
-                 in:ms('--m-dur-in'), pop:ms('--m-dur-pop'), tile:ms('--m-dur-tile'), draw:ms('--m-dur-draw'), cam:ms('--m-dur-cam'), ask:ms('--m-dur-ask') } };
+                 in:ms('--m-dur-in'), pop:ms('--m-dur-pop'), tile:ms('--m-dur-tile'), draw:ms('--m-dur-draw'), cam:ms('--m-dur-cam'), ask:ms('--m-dur-ask'), deal:ms('--m-dur-deal') } };
 })();
 // iOS Safari only applies :active when a touchstart listener exists
 // on the element or an ancestor — this empty passive one turns on
@@ -22993,7 +22994,8 @@ function wrapDashCardHtml(animate){
 }
 // karta Wrap (Figma 1610:6): przód = duża liczba + postać z kolorową obwódką + partia/nazwa + „1/5”, rewers = szklana ikona 3D + 6 statystyk; animacje w wrapDeck
 // o = { num, cap:[l1,l2], art, art3d, g, name, rk, ico, stats:[[wartość, jednostka, podpis]], foil, cls, k, nr }
-const WRAP_FC_STEP = ()=> MOTION.dur.tile + MOTION.dur.snap;
+const WRAP_FC_STEP = ()=> MOTION.dur.deal;
+const WRAP_FC_WALK = ()=> MOTION.dur.deal * 1.45;   // ostatnia karta („walkout”) trwa dłużej niż zwykła
 const WRAP_EMBLEMS = ['Nogi', 'Klatka', 'Plecy', 'Biceps', 'Triceps', 'Barki', 'Brzuch'];
 const wrapEmblem = grp => `icons/wrap/grp-${WRAP_EMBLEMS.includes(grp) ? grp.toLowerCase() : 'laur'}.webp`;
 function wrapFc(o, y){
@@ -23103,7 +23105,7 @@ function wrapSlides(m){
   if(m.type){
     // typ treningowy jako Twoja karta zawodnika: obiekt 3D z Weavy zamiast zdjęcia, statystyki całego roku
     const [tt, td, tv, tl] = wrapTypeText(m.type), [vn, vu] = wrapVol(m.volumeKg);
-    const li = Math.round((MOTION.dur.pop + WRAP_FC_STEP() * 1.64) / WR_STEP);   // opis wchodzi, kiedy karta wyląduje (wrapDeck)
+    const li = Math.round((MOTION.dur.pop + WRAP_FC_WALK() * .82) / WR_STEP);   // opis wchodzi, kiedy karta wyląduje (wrapDeck)
     const L = LANG === 'en' ? t('wrFcYou') : null, hrs = Math.round(m.durationMin / 60);
     const lab = (i, n)=> L ? L[i] : [plPlural(n, 'trening', 'treningi', 'treningów'), plPlural(n, 'godzina', 'godziny', 'godzin'), 'podniesione', 'tyg. z rzędu', plPlural(n, 'rekord', 'rekordy', 'rekordów'), 'min na trening'][i];
     const fo = { num: formatDashNum(m.workouts, 0), cap: [lab(0, m.workouts), LANG === 'en' ? `in ${y}` : `w roku ${y}`], art: `icons/wrap/type-${m.type.obj}.webp`, art3d: true,
@@ -23247,15 +23249,15 @@ function wrapDeck(stage, cues, shake, base){
       const pose = getComputedStyle(c).transform, total = step + MOTION.dur.in, o = x => x / total;
       w.fx.push(c.animate([
         { transform: `${off} rotateY(180deg) rotateZ(-10deg)`, easing: MOTION.sheet },
-        { transform: 'translateY(0) rotateY(180deg) rotateZ(0deg)', offset: o(step * .3), easing: MOTION.spring },
-        { transform: 'translateY(0) rotateY(0deg) rotateZ(0deg)', offset: o(step * .62), easing: 'linear' },
+        { transform: 'translateY(0) rotateY(180deg) rotateZ(0deg)', offset: o(step * .25), easing: MOTION.spring },
+        { transform: 'translateY(0) rotateY(0deg) rotateZ(0deg)', offset: o(step * .5), easing: 'linear' },   // potem stoi przodem do końca kroku
         { transform: 'translateY(0) rotateY(0deg) rotateZ(0deg)', offset: o(step), easing: MOTION.ease },
         { transform: pose },
       ], { duration: total, delay: start, fill: 'backwards' }));
-      cues.push([start + step * .3, ()=>{ WRS.play('pop', .35); haptic('light'); }], [start + step * .62, ()=>{ WRS.play('tick', .3); haptic('medium'); }]);
+      cues.push([start + step * .25, ()=>{ WRS.play('pop', .35); haptic('light'); }], [start + step * .5, ()=>{ WRS.play('tick', .3); haptic('medium'); }]);
       return;
     }
-    const W = step * 2, o = x => x / W, land = start + W * .82;
+    const W = WRAP_FC_WALK(), o = x => x / W, land = start + W * .82;
     w.fx.push(c.animate([
       { transform: `${off} rotateY(-900deg) rotateZ(0deg) scale(1)`, easing: MOTION.sheet },
       { transform: 'translateY(0) rotateY(-900deg) rotateZ(0deg) scale(1)', offset: o(W * .3) },
