@@ -23240,10 +23240,15 @@ function wrapFx(stage, cues){
   });
   wrapDeck(stage, cues, shake, base);
   if(s.fin) cues.push([MOTION.dur.draw, ()=> WRS.play('sparkle', .45)]);
-  else stage.querySelectorAll(':scope > :not(.wr-vid):not(.wr-photo):not(.wr-ask)').forEach(el=>{
+  // dryf trwa do końca slajdu (pytanie, film i karty go wydłużają), inaczej po 5 s treść wskakiwała z powrotem w dół
+  // (przy filmie wrapFx rusza po filmie, pasek już biegnie; bez filmu pasek jeszcze nie powstał, więc liczymy jak wrapShow)
+  const left = s.vid && w.anim ? Math.max(0, w.anim.effect.getTiming().duration - (w.anim.currentTime || 0))
+    : MOTION_STORY_MS() + (s.ask ? MOTION.dur.ask : 0) + (s.lead || 0);
+  const driftMs = Math.max(MOTION_STORY_MS(), left) + 2000;
+  if(!s.fin) stage.querySelectorAll(':scope > :not(.wr-vid):not(.wr-photo):not(.wr-ask)').forEach(el=>{
     // dryf przez cały slajd: duże liczby bliżej (szybciej w górę), tło dalej; liniowo, żeby ekran nigdy nie stał
     const dy = el.classList.contains('wr-bleed') ? -6 : (el.matches('.wr-a-slam') || el.querySelector('.wr-a-slam')) ? -22 : -10;
-    w.fx.push(el.animate([{ translate: '0 0' }, { translate: `0 ${dy}px` }], { duration: MOTION_STORY_MS(), easing: 'linear' }));
+    w.fx.push(el.animate([{ translate: '0 0' }, { translate: `0 ${dy * driftMs / MOTION_STORY_MS()}px` }], { duration: driftMs, easing: 'linear' }));
   });
   if(w.paused) w.fx.forEach(a=> a.pause());
   wrapCues(cues);
