@@ -126,7 +126,6 @@ Wszystkie krzywe i czasy siedzą w `:root` w `index.html` (blok „Mekkio motion
 | `--m-dur-story` | 5s | jeden slajd podsumowania roku (Mekkio Wrap), potem automatycznie następny |
 | `--m-dur-deal` | 1.8s | jedna karta w Mekkio Wrap (wyjście rewersem, odwrócenie, chwila na przeczytanie, odjazd do rzędu); karta nr 1 trwa 1,45× dłużej |
 | `--m-dur-ask` | 1.6s | pytanie przed odpowiedzią w Mekkio Wrap („Zgadniesz…?”); odpowiedź wchodzi po nim, pasek slajdu wydłuża się o ten czas |
-| `--m-dur-shine` | 4s | jeden cykl błysku światła na karcie Wrap na Pulpicie (przejazd + przerwa), w pętli tylko w okresie Wrapu |
 
 Potrzebujesz innej wartości? Najpierw zapytaj, czy na pewno. Jeśli tak, dodaj nowy token do `:root` i do tej tabeli, nigdy lokalnej liczby.
 
