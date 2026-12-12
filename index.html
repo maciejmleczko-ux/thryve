@@ -23044,7 +23044,7 @@ function wrapFc(o, y){
   const E = s => escHtml(String(s));
   return `<div class="wr-fc ${o.cls || ''}"${o.nr ? ` data-r="${o.nr}"` : ''} style="--k:${o.k || 0}">` +
     `<div class="wr-fc-side"><div class="wr-fc-in"><div class="wr-fc-holo"><p class="wr-fc-vt">** ${y} MEKKIO WRAP **</p><div class="wr-fc-dark">` +
-      (o.yeti ? `<img class="wr-fc-yeti" src="${o.yeti}" alt=""><i class="wr-fc-yfade"></i>` : '') +
+      (o.yeti ? `<img class="wr-fc-yeti" src="${o.yetiAnim || o.yeti}" alt=""><i class="wr-fc-yfade"></i>` : '') +
       `<b class="wr-fc-num">${E(o.num)}</b><p class="wr-fc-cap">${E(o.cap[0])}<br>${E(o.cap[1])}</p>` +
       (o.art && !o.yeti ? `<img class="wr-fc-fig${o.art3d ? ' wr-fc-fig--3d' : ''}" src="${o.art}" alt="">` : '') +
       `<div class="wr-fc-txt"><p class="wr-fc-g">${E(o.g)}</p><p class="wr-fc-name">${E(o.name)}</p></div>${o.rk ? `<b class="wr-fc-rk">${E(o.rk)}</b>` : ''}</div></div>` +
@@ -23069,13 +23069,17 @@ function wrapFcFit(root){
 // slajdy: mieszanka plakatu (wąskie wersaliki Geist 900, gwiazdka, kremowe koło, ogromne słowo uciekające za krawędź)
 // i Mekkio (pomarańcz, szkło, zaokrąglenia, jasny ekran Pulpitu, śliwka i niebieski z palety)
 // karta roku (ostatni slajd i obraz do udostępnienia): te same dane na ekranie i na płótnie
+// pozy z animacją (reszta dochodzi po wygenerowaniu: klepsydra-m, metronom, stojak)
+const WR_YETI_ANIM = ['talerze-f','talerze-m','lancuch-f','lancuch-m','pas-f','pas-m','sztanga-f','sztanga-m','stoper-f','stoper-m','klepsydra-f'];
 function wrapYearCard(m){
   const y = m.year, [vn, vu] = wrapVol(m.volumeKg), hrs = Math.round(m.durationMin / 60), sy = wrapSymbol(m);
   const L = LANG === 'en' ? t('wrFcYou') : null;
   const lab = (i, n)=> L ? L[i] : [plPlural(n, 'trening', 'treningi', 'treningów'), plPlural(n, 'godzina', 'godziny', 'godzin'), 'podniesione', 'tyg. z rzędu', plPlural(n, 'rekord', 'rekordy', 'rekordów'), 'min na trening'][i];
   // yeti w pozie symbolu roku (rekwizyt z tego samego szkła co rewers); pani albo pan według płci z profilu, bez płci pan (jak ikony)
-  const yeti = `icons/wrap/yeti-${sy.n}-${iconSetIsFemale() ? 'f' : 'm'}.webp`;
-  return { num: formatDashNum(m.workouts, 0), cap: [lab(0, m.workouts), LANG === 'en' ? `in ${y}` : `w roku ${y}`], yeti,
+  const yk = `${sy.n}-${iconSetIsFemale() ? 'f' : 'm'}`, yeti = `icons/wrap/yeti-${yk}.webp`;
+  // na ekranie yeti się rusza (Kling, animowany WebP z przezroczystością, pętla); obraz do udostępnienia i ograniczenie ruchu: nieruchomy
+  const yetiAnim = WR_YETI_ANIM.includes(yk) && !onbReduced() ? `icons/wrap/yeti-${yk}-anim.webp` : yeti;
+  return { num: formatDashNum(m.workouts, 0), cap: [lab(0, m.workouts), LANG === 'en' ? `in ${y}` : `w roku ${y}`], yeti, yetiAnim,
     g: t('wrFcYear', 'Twój rok'), name: m.type ? wrapTypeText(m.type)[0] : 'Mekkio', rk: String(y), foil: true, cls: 'wr-fc--hero wr-fc--year',
     bg: t('wrFcSym', 'Twój symbol'), bname: sy.name, sym: sy, symHtml: wrapSymHtml(sy),
     stats: [[formatDashNum(m.workouts, 0), '', lab(0, m.workouts)], [formatDashNum(hrs, 0), '', lab(1, hrs)], [vn, vu, lab(2)],
@@ -23178,6 +23182,7 @@ function wrapSlides(m){
   }
   // karta roku: przód = liczba treningów + yeti, rewers = symbol roku z liczbą + 6 wyników; użytkownik obraca ją palcem (wrapSpin)
   const yc = wrapYearCard(m);
+  if(yc.yetiAnim !== yc.yeti) (new Image()).src = yc.yetiAnim;   // animacja ma ok. 2,5 MB: wczytuje się od pierwszego slajdu, na ostatnim jest gotowa
   S.push({ sh: { k: 'fin', card: yc }, cls: 'wr-s--mascot wr-ctr wr-s--fin wr-s--hold', fin: true, hold: true, vid: 'final', lead: WRAP_FC_STEP(), html: vid('final'), after: `<div class="wr-deck wr-deck--solo wr-deck--year">${wrapFc(yc, y)}</div>` +
     A('up', 4, `<button type="button" class="wr-btn wr-btn--main m-press" onclick="wrapExport('share')">${E(t('wrShare', 'Udostępnij'))}</button>` +
       `<button type="button" class="wr-btn wr-btn--ghost m-press" onclick="wrapExport('save')">${E(t('wrSave', 'Zapisz obraz'))}</button>`, 'div', 'wr-actions') });
