@@ -3832,6 +3832,14 @@ input,textarea,[contenteditable="true"]{-webkit-user-select:text;user-select:tex
 .ste-save svg{display:block;width:24px;height:24px;}
 .ste-save:disabled{background:none;border-color:var(--m-line);}
 .ste-save:disabled svg{opacity:.5;}
+/* „Udostępnij kartę” (Wrap): okno nad ekranem Wrap; karuzela z przewijaniem i przyciąganiem do środka, sąsiednie kafle wystają po bokach */
+#wrapShareSheet{z-index:9800;}
+#wrapShareSheet .plansv2-customize-card.plansv2-customize-card{padding-bottom:124px;}
+.wsh-car{--wi:min(56vw,calc(44vh * 9 / 16));display:flex;column-gap:var(--m-gap-card);margin-top:16px;padding:0 calc(50% - var(--wi) / 2);overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch;}
+.wsh-car::-webkit-scrollbar{display:none;}
+.wsh-it{flex:none;width:var(--wi);aspect-ratio:9/16;scroll-snap-align:center;border-radius:var(--m-r-sm);overflow:hidden;background:var(--m-orange);}
+.wsh-it img{display:block;width:100%;height:100%;object-fit:cover;}
+.wsh-it img[hidden]{display:none;}
 /* kafel trzech liczb */
 .stv2-tiles{box-sizing:border-box;min-height:80px;display:flex;align-items:center;justify-content:space-between;padding:12px 0;border:.5px solid var(--m-panel);border-radius:var(--m-r-sm);}
 .stv2-tiles .pf-stat{gap:6px;align-items:flex-start;justify-content:flex-start;text-align:left;padding:0 14px;}
@@ -6256,6 +6264,30 @@ document.addEventListener('gesturechange', function(e){ e.preventDefault(); });
     <div class="m2-actions ste-actions">
       <button type="button" class="m2-btn m2-btn--ghost ste-save m-press" id="steSave" onclick="steExport('save')"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5V15m-4.5-4.5L12 15l4.5-4.5M4.5 15v3.5A1.5 1.5 0 0 0 6 20h12a1.5 1.5 0 0 0 1.5-1.5V15"/></svg></button>
       <button type="button" class="m2-btn m-press" id="steShare" onclick="steExport('share')">UDOSTĘPNIJ</button>
+    </div>
+  </div>
+</div>
+
+<!-- „Udostępnij kartę” (Mekkio Wrap, ostatni slajd): karuzela przód / tył / obie strony, przełącznik nad nią, Zapisz + Udostępnij -->
+<div class="onboard-overlay hidden plansv2-customize-overlay m-sheet2" id="wrapShareSheet" onclick="if(event.target===this) closeWrapShare()">
+  <div class="plansv2-customize-stack">
+    <div class="m-sheet-grab" aria-hidden="true"></div>
+    <div class="plansv2-customize-card">
+      <div class="m2-head">
+        <div class="m2-title-row">
+          <h1 class="m2-title" id="wshTitle">Udostępnij kartę</h1>
+          <button type="button" class="m2-x" id="wshClose" aria-label="Zamknij" onclick="closeWrapShare()"><svg viewBox="0 0 18 18" width="18" height="18" fill="none" aria-hidden="true"><path d="M3.5 3.5l11 11m0-11l-11 11" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+        </div>
+        <p class="m2-sub" id="wshSub"></p>
+      </div>
+      <div class="m2-body">
+        <div class="stv2-seg ste-seg" id="wshSeg" role="group"></div>
+        <div class="wsh-car" id="wshCar"></div>
+      </div>
+    </div>
+    <div class="m2-actions ste-actions">
+      <button type="button" class="m2-btn m2-btn--ghost ste-save m-press" id="wshSave" onclick="wrapShareExport('save')"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5V15m-4.5-4.5L12 15l4.5-4.5M4.5 15v3.5A1.5 1.5 0 0 0 6 20h12a1.5 1.5 0 0 0 1.5-1.5V15"/></svg></button>
+      <button type="button" class="m2-btn m-press" id="wshShare" onclick="wrapShareExport('share')">Udostępnij</button>
     </div>
   </div>
 </div>
@@ -9131,10 +9163,11 @@ function fmtKg(n){ const s = Number(kgToDisp(Number(n))).toFixed(1); return LANG
    Entry point: the account badge top-right of the Dashboard. Header is
    name-driven off profileName — "Gość" until a name is set. No login yet;
    the "Konto w chmurze" card is a teaser for roadmap phase 2. */
-const ACCT_SHEETS = ['unitsSheet','gymDeckSheet','nameEditOverlay','wnameSheet','planTodaySheet','weightListSheet','weightSheet','bodyDataSheet','aiPrefsSheet','aiConsentSheet','editKcalSheet','editTimeSheet','changelogHistorySheet','authSheet','newPasswordSheet','reminderSheet','healthSheet','profileBadgesSheet','profileRecordsSheet','badgeDetailSheet','monthSumSheet','recordDetailSheet','newBadgeSheet','langSheet','statsExSortSheet','statsCustSheet','statsPinSheet','statsShareSheet','palFilterSheet','planImportSheet','planImportConfirmSheet','planShareSheet','planCopySheet','dashCustSheet'];
+const ACCT_SHEETS = ['unitsSheet','gymDeckSheet','nameEditOverlay','wnameSheet','planTodaySheet','weightListSheet','weightSheet','bodyDataSheet','aiPrefsSheet','aiConsentSheet','editKcalSheet','editTimeSheet','changelogHistorySheet','authSheet','newPasswordSheet','reminderSheet','healthSheet','profileBadgesSheet','profileRecordsSheet','badgeDetailSheet','monthSumSheet','recordDetailSheet','newBadgeSheet','langSheet','statsExSortSheet','statsCustSheet','statsPinSheet','statsShareSheet','palFilterSheet','planImportSheet','planImportConfirmSheet','planShareSheet','planCopySheet','dashCustSheet','wrapShareSheet'];
 function acctLockCheck(){
   const anyOpen = ACCT_SHEETS.some(x=>{ const e = document.getElementById(x); return e && !e.classList.contains('hidden'); });
-  if(!anyOpen) document.documentElement.classList.remove('modal-lock');
+  const wrapUp = document.getElementById('wrapOverlay')?.classList.contains('hidden') === false;   // okno nad ekranem Wrap (Udostępnij kartę) nie zdejmuje blokady strony pod Wrap
+  if(!anyOpen && !wrapUp) document.documentElement.classList.remove('modal-lock');
 }
 /* the four sub-sheets ride the shared bottom-sheet shell — reuse its
    reset + closing animation, only the lock check is account-aware. */
@@ -22881,7 +22914,7 @@ Object.assign(T_EN, {
   wrRgEye: 'Consistency', wrRgT: n => `${n} ${n === 1 ? 'week' : 'weeks'} in a row`, wrRgD: 'Your longest run without a week off.',
   wrRgWord: n => `${n === 1 ? 'week' : 'weeks'} in a row`, wrGrLeastA: g => `Least attention: ${g}.`, wrGrEye: 'Most trained muscle group', wrQStart: ['Jan', 'Apr', 'Jul', 'Oct'], wrRgEye2: 'Longest streak', wrGrLeastB: y => `Maybe in ${y}?`,
   wrRgBest: 'Best month', wrFinEye: y => `Your ${y}`, wrFinT: 'My year at the gym', wrCardHours: 'at the gym', wrCardVol: 'lifted', wrCardEx: 'Exercise of the year',
-  wrShare: 'Share', wrShareSlide: 'Share this slide', wrSndOn: 'Turn sound on', wrSndOff: 'Mute', wrSave: 'Save image', wrShareText: y => `My ${y} in Mekkio 💪`, wrFile: 'year', wrClose: 'Close',
+  wrShare: 'Share', wrShareSlide: 'Share this slide', wrSndOn: 'Turn sound on', wrSndOff: 'Mute', wrSave: 'Save image', wrShTitle: 'Share your card', wrShSub: 'Pick what to show.', wrShFront: 'Front', wrShBack: 'Back', wrShMock: 'Both sides', wrShareText: y => `My ${y} in Mekkio 💪`, wrFile: 'year', wrClose: 'Close',
   wrMonthsShort: ['Jan', 'Apr', 'Jul', 'Oct', 'Dec'],
   wrAskWk: y => `Can you guess how many workouts you did in *${y}*?`, wrAskVol: 'Can you guess how much your whole *year* weighed?', wrAskType: "What's your training *type*?", wrTons: 'tons',
   wrPraise: ['Not bad!', 'Nice work!', 'Strong!', 'Outstanding!'],
@@ -23184,8 +23217,8 @@ function wrapSlides(m){
   const yc = wrapYearCard(m);
   if(yc.yetiAnim !== yc.yeti) (new Image()).src = yc.yetiAnim;   // animacja ma ok. 2,5 MB: wczytuje się od pierwszego slajdu, na ostatnim jest gotowa
   S.push({ sh: { k: 'fin', card: yc }, cls: 'wr-s--mascot wr-ctr wr-s--fin wr-s--hold', fin: true, hold: true, vid: 'final', lead: WRAP_FC_STEP(), html: vid('final'), after: `<div class="wr-deck wr-deck--solo wr-deck--year">${wrapFc(yc, y)}</div>` +
-    A('up', 4, `<button type="button" class="wr-btn wr-btn--main m-press" onclick="wrapExport('share')">${E(t('wrShare', 'Udostępnij'))}</button>` +
-      `<button type="button" class="wr-btn wr-btn--ghost m-press" onclick="wrapExport('save')">${E(t('wrSave', 'Zapisz obraz'))}</button>`, 'div', 'wr-actions') });
+    A('up', 4, `<button type="button" class="wr-btn wr-btn--main m-press" onclick="wrapShareOpen()">${E(t('wrShare', 'Udostępnij'))}</button>` +
+      `<button type="button" class="wr-btn wr-btn--ghost m-press" onclick="wrapShareOpen()">${E(t('wrSave', 'Zapisz obraz'))}</button>`, 'div', 'wr-actions') });
   return S;
 }
 // wykres liniowy postępu (e1RM kolejnych treningów): gładka linia + wypełnienie, rysuje się po wejściu slajdu
@@ -23496,7 +23529,7 @@ function wrapShow(i){
   if(wrap.anim){ wrap.anim.cancel(); wrap.anim = null; }
   bars.forEach((b, k)=>{ b.style.transform = k < wrap.i ? 'scaleX(1)' : 'scaleX(0)'; });
   const cur = bars[wrap.i];
-  if(s.fin){ cur.style.transform = 'scaleX(1)'; if(s.vid) wrapVideo(s, stage, wrap.i); else wrapCardPreview(); return; }
+  if(s.fin){ cur.style.transform = 'scaleX(1)'; if(s.vid) wrapVideo(s, stage, wrap.i); else wrapCardPreview()?.catch(()=>{}); return; }
   wrap.anim = cur.animate([{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }], { duration: MOTION_STORY_MS() + lead, easing: 'linear' });
   wrap.anim.onfinish = ()=>{ if(wrap && !wrap.paused && !s.hold) wrapGo(wrap.i + 1); };   // slajdy z kartą czekają na użytkownika (obraca kartę, sam przechodzi dalej)
   if(wrap.paused) wrap.anim.pause();
@@ -23531,7 +23564,7 @@ function wrapReveal(idx, skip){
   wrapPrep(stage);
   if(s.vid === 'intro') wrapIntroFit(stage);
   if(skip && wrap.anim && s.vid && wrap.anim.currentTime < wrVidMs(s.vid)) wrap.anim.currentTime = wrVidMs(s.vid);
-  if(s.fin){ WRS.play('success', .8); wrapCardPreview(); }
+  if(s.fin){ WRS.play('success', .8); wrapCardPreview()?.catch(()=>{}); }
 }
 // intro: yeti zjeżdża tak nisko, żeby hantla „2026” zaczynała się pod tekstem (wysokość tekstu zależy od telefonu i długości opisu)
 const WR_INTRO_BAR = .215;   // góra hantli w kadrze filmu intro (ułamki wysokości klatki 720×1280)
@@ -23548,11 +23581,14 @@ function wrapIntroFit(stage){
   const top = y0 + dh * WR_INTRO_BAR;
   stage.style.setProperty('--wr-iy', Math.round(Math.max(H * .12, bottom + 12 - top)) + 'px');
 }
-// obraz karty roku do udostępnienia liczony z wyprzedzeniem na ostatnim slajdzie (potem z pamięci)
-async function wrapCardPreview(){
-  if(!wrap) return;
+// trzy obrazy karty roku (przód, tył, obie strony) liczone z wyprzedzeniem na ostatnim slajdzie, potem z pamięci; okno udostępniania czeka na tę samą obietnicę
+const WSH_V = ['front', 'back', 'mock'];
+function wrapCardPreview(){
+  if(!wrap) return null;
   const w = wrap;
-  try{ if(!w.cardUrl){ w.cardBlob = await wrapBlob(w.model); w.cardUrl = URL.createObjectURL(w.cardBlob); } }catch(e){ console.error('wrap card', e); return; }
+  if(!w.cardP) w.cardP = (async()=>{ const out = {}; for(const v of WSH_V){ const b = await wrapBlob(w.model, false, v); out[v] = { blob: b, url: URL.createObjectURL(b) }; } return out; })()
+    .catch(e=>{ console.error('wrap card', e); w.cardP = null; throw e; });
+  return w.cardP;
 }
 function MOTION_STORY_MS(){ const x = getComputedStyle(document.documentElement).getPropertyValue('--m-dur-story').trim(); return Math.round(parseFloat(x) * (/ms$/.test(x) ? 1 : 1000)) || 5000; }
 function wrapCountUp(root){
@@ -23582,7 +23618,8 @@ function wrapClose(viaDrag){
   if(!wrap) return;
   if(wrap.anim){ wrap.anim.cancel(); }
   wrap.fx.forEach(a=> a.cancel()); clearTimeout(wrap.goT); WRS.musicOff();
-  if(wrap.cardUrl) URL.revokeObjectURL(wrap.cardUrl);
+  if(wrap.cardP) wrap.cardP.then(o=> WSH_V.forEach(v=> URL.revokeObjectURL(o[v].url))).catch(()=>{});
+  closeWrapShare(true);
   wrap = null;
   const ov = document.getElementById('wrapOverlay');
   const finish = ()=>{ ov.classList.add('hidden'); ov.classList.remove('wr-closing'); ov.style.transform = ''; ov.style.opacity = ''; ov.style.transition = '';
@@ -23665,10 +23702,9 @@ function wrapWire(){
 // zdjęcie maskotki do karty PNG; null = brak pliku albo błąd (karta bez zdjęcia)
 function wrapImg(src){ return new Promise(res=>{ const im = new Image(); im.onload = ()=> res(im); im.onerror = ()=> res(null); im.src = src; }); }
 // obraz do udostępnienia z ostatniego slajdu: karta roku (przód) + wyniki + symbol, 1080×1920 (Stories)
-function wrapBlob(m, noImg){ return wrapSlideBlob({ k: 'fin', card: wrapYearCard(m) }, m, noImg); }
+function wrapBlob(m, noImg, v){ return wrapSlideBlob({ k: 'fin', card: wrapYearCard(m), v }, m, noImg); }
 // obraz 1080×1920 pojedynczego slajdu (Stories): ten sam układ co slajd po animacji, logo Mekkio u góry; finał = karta roku
 async function wrapSlideBlob(sh, m, noImg){
-  if(sh.k === 'fin' && !sh.card) return wrap && wrap.cardBlob ? wrap.cardBlob : wrapBlob(m);
   await scEnsureFonts();
   try{ await Promise.all([document.fonts.load('800 40px Geist'), document.fonts.load('900 40px Geist'), document.fonts.load('300 40px Geist')]); }catch(e){}
   const W = 1080, H = 1920, CX = W / 2, M = 64, IW = W - 2 * M, c = document.createElement('canvas');
@@ -23749,6 +23785,38 @@ async function wrapSlideBlob(sh, m, noImg){
     if(o.rk) txt(o.rk, dx + 246 * u, dy + 354.3 * u - 1.5 * u, 12.74 * u, { w: 700, align: 'right', c: '#fff' });
     ctx.restore();
   };
+  // rewers karty roku jak .wr-fc-back: folia u góry (symbol + podpis), ciemny panel z 6 wynikami u dołu
+  const fcBack = async (o, x, y, w)=>{
+    const u = w / 332, h = 452 * u, hx = x + 16 * u, hy = y + 16 * u, hw = 300 * u, hh = 292 * u, ink2 = '#17181d';
+    ctx.save(); ctx.shadowColor = 'rgba(20,16,30,.34)'; ctx.shadowBlur = 24 * u; ctx.shadowOffsetY = 18 * u; rr(x, y, w, h, 18.67 * u); ctx.fillStyle = 'rgba(255,255,255,.3)'; ctx.fill(); ctx.restore();
+    const sg = ctx.createLinearGradient(x, y, x + w, y + h); [[0, .5], [.3, .22], [.6, .16], [1, .44]].forEach(([k, a])=> sg.addColorStop(k, `rgba(255,255,255,${a})`));
+    rr(x, y, w, h, 18.67 * u); ctx.fillStyle = sg; ctx.fill(); ctx.lineWidth = Math.max(1, u * 1.2); ctx.strokeStyle = 'rgba(255,255,255,.55)'; ctx.stroke();
+    ctx.save(); rr(hx, hy, hw, hh, 14 * u); ctx.clip();
+    if(holoImg) ctx.drawImage(holoImg, hx, hy, hw, 420 * u);
+    else { const hg = ctx.createLinearGradient(hx, hy, hx + hw, hy + hh); ['#ffd6a8', '#b8ffd9', '#a9d8ff', '#d9b8ff'].forEach((c, i)=> hg.addColorStop(i / 3, c)); ctx.fillStyle = hg; ctx.fillRect(hx, hy, hw, hh); }
+    ctx.restore();
+    ctx.save(); ctx.font = scFont(500, 9 * u); scLetterSpacing(ctx, 9 * u * .0222); const vt = `** ${m.year} · MEKKIO WRAP **`, vw = ctx.measureText(vt).width;
+    ctx.translate(hx + 12 * u, hy + 82.83 * u + vw); ctx.rotate(-Math.PI / 2); ctx.fillStyle = '#1f2227'; ctx.textAlign = 'left'; ctx.fillText(vt, 0, 0); scLetterSpacing(ctx, 0); ctx.restore();
+    const cx = hx + hw / 2;
+    txt(o.bg, cx, hy + 28 * u, 10 * u, { w: 300, ls: .2, up: true, c: ink2 });
+    // nazwa symbolu: wersaliki w 238 u, font 20 → 12 u, maks. 2 linie
+    const NM = String(o.bname || o.name).toUpperCase(), brk = px=>{ ctx.font = scFont(800, px); scLetterSpacing(ctx, px * .05); const out = []; let cur = '';
+      NM.split(' ').forEach(wd=>{ const tt = cur ? cur + ' ' + wd : wd; if(ctx.measureText(tt).width > 238 * u && cur){ out.push(cur); cur = wd; } else cur = tt; }); if(cur) out.push(cur); scLetterSpacing(ctx, 0); return out; };
+    let fp = 20 * u, NL = brk(fp); while(NL.length > 2 && fp > 12 * u){ fp -= .5 * u; NL = brk(fp); }
+    NL.forEach((l, i)=> txt(l, cx, hy + 31 * u + fp * .8 + i * fp * .95, fp, { w: 800, ls: .05, c: ink2, max: 238 * u }));
+    const sy = o.sym, si = sy && !noImg ? await wrapImg(`icons/wrap/sym-${sy.n}.webp`) : null;
+    if(si){ const bw = 182.8 * u, bh = 171 * u, k = Math.min(bw / si.width, bh / si.height), iw = si.width * k, ih = si.height * k;
+      ctx.save(); ctx.shadowColor = 'rgba(120,40,0,.28)'; ctx.shadowBlur = 14 * u; ctx.shadowOffsetY = 10 * u; ctx.drawImage(si, hx + 58.6 * u + (bw - iw) / 2, hy + 94 * u + (bh - ih) / 2, iw, ih); ctx.restore(); }
+    if(sy && sy.cap){ ctx.font = scFont(600, 9 * u); scLetterSpacing(ctx, 9 * u * .14); const CL = []; let cur = '';
+      plTypo(String(sy.cap)).toUpperCase().split(' ').forEach(wd=>{ const tt = cur ? cur + ' ' + wd : wd; if(ctx.measureText(tt).width > 260 * u && cur){ CL.push(cur); cur = wd; } else cur = tt; }); if(cur) CL.push(cur); scLetterSpacing(ctx, 0);
+      CL.forEach((l, i)=> txt(l, cx, hy + 276 * u + i * 10.8 * u - (CL.length - 1) * 10.8 * u, 9 * u, { w: 600, ls: .14, c: ink2 })); }
+    const px = hx, py = hy + hh, ph = 128 * u; rr(px, py, hw, ph, 14 * u); ctx.fillStyle = '#18191d'; ctx.fill();
+    const colw = (hw - 43.2 * u) / 3;
+    o.stats.forEach(([v, un, l], i)=>{ const col = i % 3, row = Math.floor(i / 3), pad = col ? 10.46 * u : 0, scx = px + 21.6 * u + col * colw + pad + (colw - pad) / 2, ry = py + 6 * u + row * 57.92 * u;
+      ctx.font = scFont(700, 23.17 * u); const vw2 = ctx.measureText(v).width; ctx.font = scFont(400, 9.73 * u); const uw = un ? ctx.measureText(un).width + u : 0;
+      txt(v, scx - (vw2 + uw) / 2, ry + 29 * u, 23.17 * u, { w: 700, align: 'left', c: '#fff' }); if(un) txt(un, scx - (vw2 + uw) / 2 + vw2 + u, ry + 29 * u, 9.73 * u, { w: 400, align: 'left', c: '#aeb5c4' });
+      txt(l, scx, ry + 43.5 * u, 7.11 * u, { w: 400, up: true, ls: .12, c: '#8f97a9', max: colw - 4 * u }); });
+  };
   const tag = (str, x, y, col, hh)=>{ ctx.font = scFont(500, 38); const pw = Math.min(IW, ctx.measureText(plTypo(String(str))).width + hh * 1.8); ctx.fillStyle = col; ctx.beginPath(); ctx.roundRect(x - pw / 2, y, pw, hh, hh / 2); ctx.fill(); txt(plTypo(String(str)), x, y + hh / 2 + 13, 38, { w: 500, max: IW - hh }); };
   const glass = (x, y, w, h)=>{ ctx.save(); ctx.beginPath(); ctx.roundRect(x, y, w, h, 44); ctx.fillStyle = 'rgba(255,255,255,.2)'; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = 'rgba(255,255,255,.55)'; ctx.stroke(); ctx.restore(); };
   const lines2 = str=>{ const w = String(str).split(' '); if(w.length < 2) return [str]; let best = 1, bd = 1e9; for(let k = 1; k < w.length; k++){ const d = Math.abs(w.slice(0, k).join(' ').length - w.slice(k).join(' ').length); if(d < bd){ bd = d; best = k; } } return [w.slice(0, best).join(' '), w.slice(best).join(' ')]; };
@@ -23808,24 +23876,12 @@ async function wrapSlideBlob(sh, m, noImg){
     const y = para(sh.p, CX, 1440, 46, IW, { w: 300 });
     tag(sh.v + ' ' + sh.l, CX, y + 60, '#ff580a', 88);
   } else if(sh.k === 'fin' && sh.card){
-    // karta roku: przód karty + czarny panel z 6 wynikami (jak rewers) + symbol roku z podpisem
-    const o = sh.card, cw = 640, cx0 = CX - cw / 2;
-    await fcDraw(o, cx0, 300, cw);
-    const py = 300 + 452 * cw / 332 + 28, ph = 270;
-    ctx.save(); ctx.shadowColor = 'rgba(20,16,30,.3)'; ctx.shadowBlur = 30; ctx.shadowOffsetY = 14; rr(cx0, py, cw, ph, 30); ctx.fillStyle = '#18191d'; ctx.fill(); ctx.restore();
-    o.stats.forEach(([v, un, l], i)=>{ const col = i % 3, row = Math.floor(i / 3), x = cx0 + cw / 6 + col * cw / 3, yy = py + 92 + row * 124;
-      ctx.font = scFont(700, 52); const vw = ctx.measureText(v).width; ctx.font = scFont(400, 22); const uw = un ? ctx.measureText(un).width + 4 : 0;
-      txt(v, x - (vw + uw) / 2, yy, 52, { w: 700, align: 'left', c: '#fff' }); if(un) txt(un, x - (vw + uw) / 2 + vw + 4, yy, 22, { w: 400, align: 'left', c: '#aeb5c4' });
-      txt(l, x, yy + 38, 16, { w: 400, up: true, ls: .12, c: '#8f97a9', max: cw / 3 - 16 }); });
-    const sy = o.sym, si = sy && !noImg ? await wrapImg(`icons/wrap/sym-${sy.n}.webp`) : null, sty = py + ph + 40;
-    // pomarańczowe szkło symbolu ginie na pomarańczowym tle: symbol na ciemnym kaflu jak panel z wynikami
-    if(sy){ const sb = 200, pad = 26; ctx.save(); ctx.shadowColor = 'rgba(20,16,30,.3)'; ctx.shadowBlur = 30; ctx.shadowOffsetY = 14; rr(cx0, sty, sb, sb, 30); ctx.fillStyle = '#18191d'; ctx.fill(); ctx.restore();
-      if(si){ const k = Math.min((sb - 2 * pad) / si.width, (sb - 2 * pad) / si.height), iw = si.width * k, ih = si.height * k, ix = cx0 + (sb - iw) / 2, iy = sty + (sb - ih) / 2;
-        ctx.drawImage(si, ix, iy, iw, ih); }
-      const tx = cx0 + sb + 30;
-      txt(o.bg, tx, sty + 70, 26, { w: 300, up: true, ls: .2, align: 'left' });
-      txt(sy.name, tx, sty + 122, 50, { w: 800, up: true, align: 'left', max: cw - sb - 30 });
-      para(sy.cap, tx, sty + 170, 30, cw - sb - 30, { w: 500, align: 'left' }); }
+    // karta roku do udostępnienia (okno z karuzelą): przód, tył albo obie strony w wachlarzu
+    const o = sh.card, v = sh.v || 'mock';
+    if(v === 'mock'){
+      const cw = 640, ch = 452 * cw / 332, at = async (cx, cy, deg, back)=>{ ctx.save(); ctx.translate(cx, cy); ctx.rotate(deg * Math.PI / 180); await (back ? fcBack : fcDraw)(o, -cw / 2, -ch / 2, cw); ctx.restore(); };
+      await at(CX + 140, 990, 8, true); await at(CX - 120, 1040, -6, false);
+    } else { const cw = 820, ch = 452 * cw / 332, y0 = (H - ch) / 2 + 50; await (v === 'back' ? fcBack : fcDraw)(o, CX - cw / 2, y0, cw); }
   } else if(sh.k === 'rg'){
     // zegar roku jak .wr-clock: kreska = tydzień, seria pomarańczowa, liczba w środku
     txt(sh.eye, CX, 300, 40, { w: 500, ls: .0884, up: true });
@@ -23850,6 +23906,7 @@ async function wrapSlideBlob(sh, m, noImg){
 async function wrapShareSlide(){
   if(!wrap || wrap.busy) return;
   const s = wrap.slides[wrap.i], m = wrap.model, was = wrap.paused;
+  if(s.fin){ wrapShareOpen(); return; }
   wrap.busy = true; wrapPause(true); haptic('light');
   try{
     const blob = await wrapSlideBlob(s.sh || { k: 'fin' }, m);
@@ -23858,18 +23915,56 @@ async function wrapShareSlide(){
   }catch(err){ console.error('wrap slide share', err); toast(t('imageGenFailed', 'Nie udało się wygenerować grafiki')); haptic('warning'); }
   if(wrap){ wrap.busy = false; if(!was) wrapPause(false); }
 }
-async function wrapExport(kind){
-  if(!wrap || wrap.busy) return;
-  const m = wrap.model, name = `mekkio-${t('wrFile', 'rok')}-${m.year}.png`;
-  wrap.busy = true;
+// okno „Udostępnij kartę”: karuzela (przód, tył, obie strony) + przełącznik nad nią; Udostępnij / Zapisz biorą obraz z bieżącego kafla
+let wsh = null;
+function wshLabels(){ return [t('wrShFront', 'Przód'), t('wrShBack', 'Tył'), t('wrShMock', 'Obie strony')]; }
+async function wrapShareOpen(){
+  if(!wrap || wrap.busy || wsh) return;
+  wsh = { i: 0, was: wrap.paused, busy: false, imgs: null };
+  wrapPause(true); haptic('light');
+  const L = wshLabels();
+  document.getElementById('wshTitle').textContent = t('wrShTitle', 'Udostępnij kartę');
+  document.getElementById('wshSub').textContent = t('wrShSub', 'Wybierz, co chcesz pokazać.');
+  document.getElementById('wshClose').setAttribute('aria-label', t('close', 'Zamknij'));
+  document.getElementById('wshSave').setAttribute('aria-label', t('wrSave', 'Zapisz obraz'));
+  document.getElementById('wshShare').textContent = t('wrShare', 'Udostępnij');
+  const seg = document.getElementById('wshSeg'); seg.setAttribute('aria-label', t('wrShTitle', 'Udostępnij kartę'));
+  seg.innerHTML = L.map((l, i)=> `<button type="button" class="stv2-seg-b" aria-pressed="${i === 0}" onclick="wshGo(${i})">${escHtml(l)}</button>`).join('');
+  const car = document.getElementById('wshCar');
+  car.innerHTML = L.map((l, i)=> `<div class="wsh-it" data-i="${i}"><img alt="${escHtml(l)}" hidden></div>`).join('');
+  car.scrollLeft = 0;
+  car.onscroll = ()=>{ const it = car.children[0]; if(!it || !wsh) return; const i = Math.round(car.scrollLeft / (it.offsetWidth + parseFloat(getComputedStyle(car).columnGap || 0))); if(i !== wsh.i && i >= 0 && i < WSH_V.length){ wsh.i = i; wshSeg(); haptic('select'); } };
+  wshBusy(true);
+  acctSheetOpen('wrapShareSheet');
+  try{ const o = await wrapCardPreview(); if(!wsh) return; wsh.imgs = o;
+    [...car.querySelectorAll('img')].forEach((im, i)=>{ im.src = o[WSH_V[i]].url; im.hidden = false; }); wshBusy(false); }
+  catch(e){ if(!wsh) return; toast(t('imageGenFailed', 'Nie udało się wygenerować grafiki')); haptic('warning'); closeWrapShare(); }
+}
+function wshSeg(){ document.querySelectorAll('#wshSeg .stv2-seg-b').forEach((b, i)=> b.setAttribute('aria-pressed', String(i === wsh.i))); }
+function wshGo(i){
+  if(!wsh || i === wsh.i) return;
+  const car = document.getElementById('wshCar'), it = car.children[i];
+  wsh.i = i; wshSeg(); haptic('select');
+  car.scrollTo({ left: it.offsetLeft - (car.offsetWidth - it.offsetWidth) / 2, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+}
+function wshBusy(on){ ['wshShare', 'wshSave'].forEach(id=> document.getElementById(id).disabled = !!on); }
+function closeWrapShare(viaDrag){
+  if(!wsh) return;
+  const was = wsh.was; wsh = null;
+  acctSheetClose('wrapShareSheet', viaDrag);
+  if(wrap && !was) wrapPause(false);
+}
+async function wrapShareExport(kind){
+  if(!wsh || wsh.busy || !wsh.imgs || !wrap) return;
+  const m = wrap.model, v = WSH_V[wsh.i], blob = wsh.imgs[v].blob, name = `mekkio-${t('wrFile', 'rok')}-${m.year}-${v}.png`;
+  wsh.busy = true; wshBusy(true);
   try{
-    const blob = wrap.cardBlob || await wrapBlob(m);
-    if(!blob) throw new Error('empty blob');
     if(kind === 'save'){ await scSaveBlob(blob, name); haptic('success'); }
     else await shareBlob(blob, name, t('wrShareText', `Mój rok ${m.year} w Mekkio 💪`, m.year));
   }catch(err){ console.error('wrap share', err); toast(t('imageGenFailed', 'Nie udało się wygenerować grafiki')); haptic('warning'); }
-  if(wrap) wrap.busy = false;
+  if(wsh){ wsh.busy = false; wshBusy(false); }
 }
+mSheetDrag('wrapShareSheet', closeWrapShare);
 wrapWire();
 
 /* ============================================================
