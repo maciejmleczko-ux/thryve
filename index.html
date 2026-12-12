@@ -22914,7 +22914,7 @@ Object.assign(T_EN, {
   wrRgEye: 'Consistency', wrRgT: n => `${n} ${n === 1 ? 'week' : 'weeks'} in a row`, wrRgD: 'Your longest run without a week off.',
   wrRgWord: n => `${n === 1 ? 'week' : 'weeks'} in a row`, wrGrLeastA: g => `Least attention: ${g}.`, wrGrEye: 'Most trained muscle group', wrQStart: ['Jan', 'Apr', 'Jul', 'Oct'], wrRgEye2: 'Longest streak', wrGrLeastB: y => `Maybe in ${y}?`,
   wrRgBest: 'Best month', wrFinEye: y => `Your ${y}`, wrFinT: 'My year at the gym', wrCardHours: 'at the gym', wrCardVol: 'lifted', wrCardEx: 'Exercise of the year',
-  wrShare: 'Share', wrShareSlide: 'Share this slide', wrSndOn: 'Turn sound on', wrSndOff: 'Mute', wrSave: 'Save image', wrShTitle: 'Share your card', wrShSub: 'Pick what to show.', wrShFront: 'Front', wrShBack: 'Back', wrShMock: 'Both sides', wrShTop: n => `Top ${n}`, wrShTitleTop: 'Share your exercises', wrShareText: y => `My ${y} in Mekkio 💪`, wrFile: 'year', wrClose: 'Close',
+  wrShare: 'Share', wrShareSlide: 'Share this slide', wrSndOn: 'Turn sound on', wrSndOff: 'Mute', wrSave: 'Save image', wrShTitle: 'Share your card', wrShSub: 'Pick what to show.', wrShFront: 'Front', wrShBack: 'Back', wrShMock: 'Both sides', wrShTitleTop: 'Share your exercise', wrShareText: y => `My ${y} in Mekkio 💪`, wrFile: 'year', wrClose: 'Close',
   wrMonthsShort: ['Jan', 'Apr', 'Jul', 'Oct', 'Dec'],
   wrAskWk: y => `Can you guess how many workouts you did in *${y}*?`, wrAskVol: 'Can you guess how much your whole *year* weighed?', wrAskType: "What's your training *type*?", wrTons: 'tons',
   wrPraise: ['Not bad!', 'Nice work!', 'Strong!', 'Outstanding!'],
@@ -23878,7 +23878,7 @@ async function wrapSlideBlob(sh, m, noImg){
     tag(sh.v + ' ' + sh.l, CX, y + 60, '#ff580a', 88);
   } else if((sh.k === 'fin' || sh.k === 'fcm') && sh.card){
     // karta do udostępnienia (okno z karuzelą): karta roku = przód, tył albo obie strony; karta ćwiczenia (fcm) = obie strony
-    const o = sh.card, v = sh.k === 'fcm' ? 'mock' : sh.v || 'mock';
+    const o = sh.card, v = sh.v || 'mock';
     if(v === 'mock'){
       // w pionie: przód u góry, tył pod nim (na wierzchu, nachodzi na dół przodu), lekko przesunięte i obrócone; wyniki z tyłu w całości widoczne
       const cw = 620, ch = 452 * cw / 332, at = async (cx, cy, deg, back)=>{ ctx.save(); ctx.translate(cx, cy); ctx.rotate(deg * Math.PI / 180); await (back ? fcBack : fcDraw)(o, -cw / 2, -ch / 2, cw); ctx.restore(); };
@@ -23923,18 +23923,19 @@ let wsh = null;
 function wrapTopPreview(sh){
   const w = wrap;
   if(!w.topP) w.topP = (async()=>{ const out = [], add = b=> out.push({ blob: b, url: URL.createObjectURL(b) });
-    add(await wrapSlideBlob(sh, w.model)); for(const c of sh.cards) add(await wrapSlideBlob({ k: 'fcm', card: c }, w.model)); return out; })()
+    for(const v of WSH_V) add(await wrapSlideBlob({ k: 'fcm', card: sh.cards[0], v }, w.model)); return out; })()
     .catch(e=>{ console.error('wrap top', e); w.topP = null; throw e; });
   return w.topP;
 }
 async function wrapShareOpen(){
   if(!wrap || wrap.busy || wsh) return;
   const sh = wrap.slides[wrap.i].sh || {}, top = sh.k === 'ex' && sh.cards;
-  const L = top ? [t('wrShTop', `Top ${sh.cards.length}`, sh.cards.length), ...sh.cards.map((c, i)=> t('wrNr', `Nr ${i + 1}`, i + 1))] : [t('wrShFront', 'Przód'), t('wrShBack', 'Tył'), t('wrShMock', 'Obie strony')];
-  const keys = top ? ['top', ...sh.cards.map((c, i)=> `nr${i + 1}`)] : WSH_V;
+  // Top 5: udostępniasz tylko najlepsze ćwiczenie (karta nr 1); pozostałe karty są do oglądania na slajdzie
+  const L = [t('wrShFront', 'Przód'), t('wrShBack', 'Tył'), t('wrShMock', 'Obie strony')];
+  const keys = top ? WSH_V.map(v=> `cwiczenie-${v}`) : WSH_V;
   wsh = { i: 0, was: wrap.paused, busy: false, imgs: null, keys };
   wrapPause(true); haptic('light');
-  const title = top ? t('wrShTitleTop', 'Udostępnij ćwiczenia') : t('wrShTitle', 'Udostępnij kartę');
+  const title = top ? t('wrShTitleTop', 'Udostępnij ćwiczenie') : t('wrShTitle', 'Udostępnij kartę');
   document.getElementById('wshTitle').textContent = title;
   document.getElementById('wshSub').textContent = t('wrShSub', 'Wybierz, co chcesz pokazać.');
   document.getElementById('wshClose').setAttribute('aria-label', t('close', 'Zamknij'));
