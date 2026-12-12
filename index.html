@@ -22914,7 +22914,7 @@ Object.assign(T_EN, {
   wrRgEye: 'Consistency', wrRgT: n => `${n} ${n === 1 ? 'week' : 'weeks'} in a row`, wrRgD: 'Your longest run without a week off.',
   wrRgWord: n => `${n === 1 ? 'week' : 'weeks'} in a row`, wrGrLeastA: g => `Least attention: ${g}.`, wrGrEye: 'Most trained muscle group', wrQStart: ['Jan', 'Apr', 'Jul', 'Oct'], wrRgEye2: 'Longest streak', wrGrLeastB: y => `Maybe in ${y}?`,
   wrRgBest: 'Best month', wrFinEye: y => `Your ${y}`, wrFinT: 'My year at the gym', wrCardHours: 'at the gym', wrCardVol: 'lifted', wrCardEx: 'Exercise of the year',
-  wrShare: 'Share', wrShareSlide: 'Share this slide', wrSndOn: 'Turn sound on', wrSndOff: 'Mute', wrSave: 'Save image', wrShTitle: 'Share your card', wrShSub: 'Pick what to show.', wrShFront: 'Front', wrShBack: 'Back', wrShMock: 'Both sides', wrShareText: y => `My ${y} in Mekkio 💪`, wrFile: 'year', wrClose: 'Close',
+  wrShare: 'Share', wrShareSlide: 'Share this slide', wrSndOn: 'Turn sound on', wrSndOff: 'Mute', wrSave: 'Save image', wrShTitle: 'Share your card', wrShSub: 'Pick what to show.', wrShFront: 'Front', wrShBack: 'Back', wrShMock: 'Both sides', wrShTop: n => `Top ${n}`, wrShTitleTop: 'Share your exercises', wrShareText: y => `My ${y} in Mekkio 💪`, wrFile: 'year', wrClose: 'Close',
   wrMonthsShort: ['Jan', 'Apr', 'Jul', 'Oct', 'Dec'],
   wrAskWk: y => `Can you guess how many workouts you did in *${y}*?`, wrAskVol: 'Can you guess how much your whole *year* weighed?', wrAskType: "What's your training *type*?", wrTons: 'tons',
   wrPraise: ['Not bad!', 'Nice work!', 'Strong!', 'Outstanding!'],
@@ -23619,6 +23619,7 @@ function wrapClose(viaDrag){
   if(wrap.anim){ wrap.anim.cancel(); }
   wrap.fx.forEach(a=> a.cancel()); clearTimeout(wrap.goT); WRS.musicOff();
   if(wrap.cardP) wrap.cardP.then(o=> WSH_V.forEach(v=> URL.revokeObjectURL(o[v].url))).catch(()=>{});
+  if(wrap.topP) wrap.topP.then(o=> o.forEach(x=> URL.revokeObjectURL(x.url))).catch(()=>{});
   closeWrapShare(true);
   wrap = null;
   const ov = document.getElementById('wrapOverlay');
@@ -23712,13 +23713,13 @@ async function wrapSlideBlob(sh, m, noImg){
   const ctx = c.getContext('2d');
   const orange = steTok('--m-orange', '#ff3300'), cream = steTok('--m-page-top', '#fbece3'), ink = steTok('--m-ink', '#343941'),
     blue = steTok('--m-plan-hard', '#2642a4'), plum = steTok('--m-plum', '#8e0045'), green = steTok('--m-reps', '#1f996e');
-  const theme = { intro: 'or', vol: 'or', pr: 'or', fin: 'or', wk: 'blue', rg: 'plum', ex: 'gold', grp: 'light', type: 'blue' }[sh.k], fg = theme === 'light' ? ink : cream;
+  const theme = { intro: 'or', vol: 'or', pr: 'or', fin: 'or', fcm: 'gold', wk: 'blue', rg: 'plum', ex: 'gold', grp: 'light', type: 'blue' }[sh.k], fg = theme === 'light' ? ink : cream;
   if(theme === 'light'){ const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, cream); g.addColorStop(1, '#e2e2e1'); ctx.fillStyle = g; }
   else ctx.fillStyle = theme === 'or' ? orange : theme === 'blue' ? blue : theme === 'gold' ? '#050302' : plum;
   ctx.fillRect(0, 0, W, H);
   const cover = (img, op, mode, posY, dy)=>{ const k = Math.max(W / img.width, H / img.height), iw = img.width * k, ih = img.height * k;
     ctx.save(); ctx.globalAlpha = op; ctx.globalCompositeOperation = mode || 'source-over'; ctx.drawImage(img, (W - iw) / 2, (H - ih) * posY + (dy || 0), iw, ih); ctx.restore(); };
-  const vidN = { intro: 'intro', vol: 'ciezar', pr: 'rekordy' }[sh.k], photoN = { wk: 'treningi', ex: 'tecza', grp: 'partia', rg: 'regularnosc' }[sh.k];
+  const vidN = { intro: 'intro', vol: 'ciezar', pr: 'rekordy' }[sh.k], photoN = { wk: 'treningi', ex: 'tecza', fcm: 'tecza', grp: 'partia', rg: 'regularnosc' }[sh.k];
   const img = noImg || sh.k === 'type' || sh.k === 'fin' ? null : await wrapImg(vidN ? `icons/wrap/wrap-${vidN}-end.webp` : `icons/wrap/bg-${photoN}.webp`);
   if(img && vidN){
     cover(img, 1, null, .4, sh.k === 'intro' ? H * .27 : 0);
@@ -23798,13 +23799,13 @@ async function wrapSlideBlob(sh, m, noImg){
     ctx.save(); ctx.font = scFont(500, 9 * u); scLetterSpacing(ctx, 9 * u * .0222); const vt = `** ${m.year} · MEKKIO WRAP **`, vw = ctx.measureText(vt).width;
     ctx.translate(hx + 12 * u, hy + 82.83 * u + vw); ctx.rotate(-Math.PI / 2); ctx.fillStyle = '#1f2227'; ctx.textAlign = 'left'; ctx.fillText(vt, 0, 0); scLetterSpacing(ctx, 0); ctx.restore();
     const cx = hx + hw / 2;
-    txt(o.bg, cx, hy + 28 * u, 10 * u, { w: 300, ls: .2, up: true, c: ink2 });
+    txt(o.bg || o.g || '', cx, hy + 28 * u, 10 * u, { w: 300, ls: .2, up: true, c: ink2 });
     // nazwa symbolu: wersaliki w 238 u, font 20 → 12 u, maks. 2 linie
     const NM = String(o.bname || o.name).toUpperCase(), brk = px=>{ ctx.font = scFont(800, px); scLetterSpacing(ctx, px * .05); const out = []; let cur = '';
       NM.split(' ').forEach(wd=>{ const tt = cur ? cur + ' ' + wd : wd; if(ctx.measureText(tt).width > 238 * u && cur){ out.push(cur); cur = wd; } else cur = tt; }); if(cur) out.push(cur); scLetterSpacing(ctx, 0); return out; };
     let fp = 20 * u, NL = brk(fp); while(NL.length > 2 && fp > 12 * u){ fp -= .5 * u; NL = brk(fp); }
     NL.forEach((l, i)=> txt(l, cx, hy + 31 * u + fp * .8 + i * fp * .95, fp, { w: 800, ls: .05, c: ink2, max: 238 * u }));
-    const sy = o.sym, si = sy && !noImg ? await wrapImg(`icons/wrap/sym-${sy.n}.webp`) : null;
+    const sy = o.sym, si = noImg ? null : sy ? await wrapImg(`icons/wrap/sym-${sy.n}.webp`) : o.ico ? await wrapImg(o.ico) : null;
     if(si){ const bw = 182.8 * u, bh = 171 * u, k = Math.min(bw / si.width, bh / si.height), iw = si.width * k, ih = si.height * k;
       ctx.save(); ctx.shadowColor = 'rgba(120,40,0,.28)'; ctx.shadowBlur = 14 * u; ctx.shadowOffsetY = 10 * u; ctx.drawImage(si, hx + 58.6 * u + (bw - iw) / 2, hy + 94 * u + (bh - ih) / 2, iw, ih); ctx.restore(); }
     if(sy && sy.cap){ ctx.font = scFont(600, 9 * u); scLetterSpacing(ctx, 9 * u * .14); const CL = []; let cur = '';
@@ -23875,9 +23876,9 @@ async function wrapSlideBlob(sh, m, noImg){
     await fcDraw(sh.card, CX - 340, 370, 680);
     const y = para(sh.p, CX, 1440, 46, IW, { w: 300 });
     tag(sh.v + ' ' + sh.l, CX, y + 60, '#ff580a', 88);
-  } else if(sh.k === 'fin' && sh.card){
-    // karta roku do udostępnienia (okno z karuzelą): przód, tył albo obie strony w wachlarzu
-    const o = sh.card, v = sh.v || 'mock';
+  } else if((sh.k === 'fin' || sh.k === 'fcm') && sh.card){
+    // karta do udostępnienia (okno z karuzelą): karta roku = przód, tył albo obie strony; karta ćwiczenia (fcm) = obie strony
+    const o = sh.card, v = sh.k === 'fcm' ? 'mock' : sh.v || 'mock';
     if(v === 'mock'){
       // w pionie: przód u góry, tył pod nim (na wierzchu, nachodzi na dół przodu), lekko przesunięte i obrócone; wyniki z tyłu w całości widoczne
       const cw = 620, ch = 452 * cw / 332, at = async (cx, cy, deg, back)=>{ ctx.save(); ctx.translate(cx, cy); ctx.rotate(deg * Math.PI / 180); await (back ? fcBack : fcDraw)(o, -cw / 2, -ch / 2, cw); ctx.restore(); };
@@ -23907,7 +23908,7 @@ async function wrapSlideBlob(sh, m, noImg){
 async function wrapShareSlide(){
   if(!wrap || wrap.busy) return;
   const s = wrap.slides[wrap.i], m = wrap.model, was = wrap.paused;
-  if(s.fin){ wrapShareOpen(); return; }
+  if(s.fin || (s.sh && s.sh.k === 'ex' && s.sh.cards)){ wrapShareOpen(); return; }
   wrap.busy = true; wrapPause(true); haptic('light');
   try{
     const blob = await wrapSlideBlob(s.sh || { k: 'fin' }, m);
@@ -23916,29 +23917,40 @@ async function wrapShareSlide(){
   }catch(err){ console.error('wrap slide share', err); toast(t('imageGenFailed', 'Nie udało się wygenerować grafiki')); haptic('warning'); }
   if(wrap){ wrap.busy = false; if(!was) wrapPause(false); }
 }
-// okno „Udostępnij kartę”: karuzela (przód, tył, obie strony) + przełącznik nad nią; Udostępnij / Zapisz biorą obraz z bieżącego kafla
+// okno „Udostępnij kartę”: karuzela + przełącznik nad nią; Udostępnij / Zapisz biorą obraz z bieżącego kafla
+// karta roku: przód, tył, obie strony; Top 5: cały slajd + każda karta (przód i tył jedna pod drugą)
 let wsh = null;
-function wshLabels(){ return [t('wrShFront', 'Przód'), t('wrShBack', 'Tył'), t('wrShMock', 'Obie strony')]; }
+function wrapTopPreview(sh){
+  const w = wrap;
+  if(!w.topP) w.topP = (async()=>{ const out = [], add = b=> out.push({ blob: b, url: URL.createObjectURL(b) });
+    add(await wrapSlideBlob(sh, w.model)); for(const c of sh.cards) add(await wrapSlideBlob({ k: 'fcm', card: c }, w.model)); return out; })()
+    .catch(e=>{ console.error('wrap top', e); w.topP = null; throw e; });
+  return w.topP;
+}
 async function wrapShareOpen(){
   if(!wrap || wrap.busy || wsh) return;
-  wsh = { i: 0, was: wrap.paused, busy: false, imgs: null };
+  const sh = wrap.slides[wrap.i].sh || {}, top = sh.k === 'ex' && sh.cards;
+  const L = top ? [t('wrShTop', `Top ${sh.cards.length}`, sh.cards.length), ...sh.cards.map((c, i)=> t('wrNr', `Nr ${i + 1}`, i + 1))] : [t('wrShFront', 'Przód'), t('wrShBack', 'Tył'), t('wrShMock', 'Obie strony')];
+  const keys = top ? ['top', ...sh.cards.map((c, i)=> `nr${i + 1}`)] : WSH_V;
+  wsh = { i: 0, was: wrap.paused, busy: false, imgs: null, keys };
   wrapPause(true); haptic('light');
-  const L = wshLabels();
-  document.getElementById('wshTitle').textContent = t('wrShTitle', 'Udostępnij kartę');
+  const title = top ? t('wrShTitleTop', 'Udostępnij ćwiczenia') : t('wrShTitle', 'Udostępnij kartę');
+  document.getElementById('wshTitle').textContent = title;
   document.getElementById('wshSub').textContent = t('wrShSub', 'Wybierz, co chcesz pokazać.');
   document.getElementById('wshClose').setAttribute('aria-label', t('close', 'Zamknij'));
   document.getElementById('wshSave').setAttribute('aria-label', t('wrSave', 'Zapisz obraz'));
   document.getElementById('wshShare').textContent = t('wrShare', 'Udostępnij');
-  const seg = document.getElementById('wshSeg'); seg.setAttribute('aria-label', t('wrShTitle', 'Udostępnij kartę'));
+  const seg = document.getElementById('wshSeg'); seg.setAttribute('aria-label', title);
   seg.innerHTML = L.map((l, i)=> `<button type="button" class="stv2-seg-b" aria-pressed="${i === 0}" onclick="wshGo(${i})">${escHtml(l)}</button>`).join('');
   const car = document.getElementById('wshCar');
   car.innerHTML = L.map((l, i)=> `<div class="wsh-it" data-i="${i}"><img alt="${escHtml(l)}" hidden></div>`).join('');
   car.scrollLeft = 0;
-  car.onscroll = ()=>{ const it = car.children[0]; if(!it || !wsh) return; const i = Math.round(car.scrollLeft / (it.offsetWidth + parseFloat(getComputedStyle(car).columnGap || 0))); if(i !== wsh.i && i >= 0 && i < WSH_V.length){ wsh.i = i; wshSeg(); haptic('select'); } };
+  car.onscroll = ()=>{ const it = car.children[0]; if(!it || !wsh) return; const i = Math.round(car.scrollLeft / (it.offsetWidth + parseFloat(getComputedStyle(car).columnGap || 0))); if(i !== wsh.i && i >= 0 && i < wsh.keys.length){ wsh.i = i; wshSeg(); haptic('select'); } };
   wshBusy(true);
   acctSheetOpen('wrapShareSheet');
-  try{ const o = await wrapCardPreview(); if(!wsh) return; wsh.imgs = o;
-    [...car.querySelectorAll('img')].forEach((im, i)=>{ im.src = o[WSH_V[i]].url; im.hidden = false; }); wshBusy(false); }
+  car.scrollLeft = 0; wsh.i = 0; wshSeg();   // dopiero widoczna karuzela da się przewinąć na początek (iOS pamięta poprzednie położenie)
+  try{ const o = top ? await wrapTopPreview(sh) : await wrapCardPreview().then(r=> WSH_V.map(v=> r[v])); if(!wsh) return; wsh.imgs = o;
+    [...car.querySelectorAll('img')].forEach((im, i)=>{ im.src = o[i].url; im.hidden = false; }); wshBusy(false); }
   catch(e){ if(!wsh) return; toast(t('imageGenFailed', 'Nie udało się wygenerować grafiki')); haptic('warning'); closeWrapShare(); }
 }
 function wshSeg(){ document.querySelectorAll('#wshSeg .stv2-seg-b').forEach((b, i)=> b.setAttribute('aria-pressed', String(i === wsh.i))); }
@@ -23957,7 +23969,7 @@ function closeWrapShare(viaDrag){
 }
 async function wrapShareExport(kind){
   if(!wsh || wsh.busy || !wsh.imgs || !wrap) return;
-  const m = wrap.model, v = WSH_V[wsh.i], blob = wsh.imgs[v].blob, name = `mekkio-${t('wrFile', 'rok')}-${m.year}-${v}.png`;
+  const m = wrap.model, blob = wsh.imgs[wsh.i].blob, name = `mekkio-${t('wrFile', 'rok')}-${m.year}-${wsh.keys[wsh.i]}.png`;
   wsh.busy = true; wshBusy(true);
   try{
     if(kind === 'save'){ await scSaveBlob(blob, name); haptic('success'); }
