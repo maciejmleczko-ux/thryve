@@ -23879,8 +23879,9 @@ async function wrapSlideBlob(sh, m, noImg){
     // karta roku do udostępnienia (okno z karuzelą): przód, tył albo obie strony w wachlarzu
     const o = sh.card, v = sh.v || 'mock';
     if(v === 'mock'){
-      const cw = 640, ch = 452 * cw / 332, at = async (cx, cy, deg, back)=>{ ctx.save(); ctx.translate(cx, cy); ctx.rotate(deg * Math.PI / 180); await (back ? fcBack : fcDraw)(o, -cw / 2, -ch / 2, cw); ctx.restore(); };
-      await at(CX + 140, 990, 8, true); await at(CX - 120, 1040, -6, false);
+      // w pionie: przód u góry, tył pod nim (na wierzchu), lekko przesunięte i obrócone; wyniki z tyłu w całości widoczne
+      const cw = 570, ch = 452 * cw / 332, at = async (cx, cy, deg, back)=>{ ctx.save(); ctx.translate(cx, cy); ctx.rotate(deg * Math.PI / 180); await (back ? fcBack : fcDraw)(o, -cw / 2, -ch / 2, cw); ctx.restore(); };
+      await at(CX - 100, 600, -5, false); await at(CX + 100, 1395, 5, true);
     } else { const cw = 820, ch = 452 * cw / 332, y0 = (H - ch) / 2 + 50; await (v === 'back' ? fcBack : fcDraw)(o, CX - cw / 2, y0, cw); }
   } else if(sh.k === 'rg'){
     // zegar roku jak .wr-clock: kreska = tydzień, seria pomarańczowa, liczba w środku
