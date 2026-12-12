@@ -23427,7 +23427,8 @@ function wrapShow(i){
 }
 const WR_VID_MS = 4040;   // długość filmów yeti z Kive (4 s, 24 kl./s)
 // intro i rekordy przycięte (skok kamery w środku / na początku filmu), więc mają własne długości
-const WR_VID_LEN = { intro: 1800, rekordy: 3540 };
+const WR_VID_RATE = { intro: .75 };   // intro po przycięciu ma 1,8 s: grane wolniej, żeby się nie urywało
+const WR_VID_LEN = { intro: Math.round(1800 / WR_VID_RATE.intro), rekordy: 3540 };
 const wrVidMs = n => WR_VID_LEN[n] || WR_VID_MS;
 // odtwarza wideo slajdu; tekst wchodzi po końcu filmu. Ograniczony ruch, brak autoodtwarzania (np. tryb oszczędzania energii) albo błąd: od razu ostatnia klatka + tekst
 function wrapVideo(s, stage, idx){
@@ -23437,6 +23438,7 @@ function wrapVideo(s, stage, idx){
   // film zostaje na ostatniej klatce (bez podmiany na obraz: podmiana w trakcie zjazdu yeti przeskakiwała na koniec ruchu)
   v.addEventListener('ended', ()=> wrapReveal(idx), { once: true });
   v.addEventListener('error', still, { once: true });
+  if(WR_VID_RATE[s.vid]){ v.defaultPlaybackRate = v.playbackRate = WR_VID_RATE[s.vid]; }
   const p = v.play();
   if(p && p.catch) p.catch(e=>{ if(e && e.name === 'AbortError') return; still(); });
   if(wrap.paused) v.pause();
