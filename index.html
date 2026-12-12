@@ -4458,6 +4458,12 @@ html.gymdeck-lock, html.gymdeck-lock body{overflow:hidden;height:100dvh;touch-ac
 .wr-fc--mini{transform:translate(calc((var(--k) - 1.5) * (var(--cw) * .32 + 6px)), calc(var(--cw) * .924 + 20px)) scale(.32);}
 .wr-fc-side{position:absolute;inset:0;-webkit-backface-visibility:hidden;backface-visibility:hidden;filter:drop-shadow(0 calc(var(--u) * 18) calc(var(--u) * 24) rgba(20,16,30,.34));}
 .wr-fc-back{transform:rotateY(180deg);}
+/* zakryty tył karty czekającej na odkrycie (Top 5): sam znak zapytania, bez nazwy i wyników */
+.wr-fc-cover{display:none;position:absolute;inset:calc(var(--u) * 16);border-radius:calc(var(--u) * 14);overflow:hidden;background:#cfd8ff url(icons/wrap/holo.webp) center/cover no-repeat;}
+.wr-fc-cover b{position:absolute;inset:calc(var(--u) * 24) calc(var(--u) * 20);border-radius:calc(var(--u) * 10);background:linear-gradient(180deg,#353639,#15161a);color:#fff;display:flex;align-items:center;justify-content:center;font-size:calc(var(--u) * 180);font-weight:800;line-height:1;}
+.wr-fc--hid .wr-fc-cover{display:block;}
+.wr-tap-hint{transition:opacity var(--m-dur-fade) ease;}
+.wr-tap-hint.is-off{opacity:0;}
 .wr-fc-in{position:absolute;inset:0;overflow:hidden;display:flex;flex-direction:column;gap:0;padding:calc(var(--u) * 16);border-radius:calc(var(--u) * 18.67);
   background:linear-gradient(115deg,rgba(255,255,255,.5) 0%,rgba(255,255,255,.22) 30%,rgba(255,255,255,.16) 60%,rgba(255,255,255,.44) 100%);box-shadow:inset 0 0 0 1px rgba(255,255,255,.55);}
 .wr-fc-holo{position:relative;flex:none;height:calc(var(--u) * 420);border-radius:calc(var(--u) * 14);overflow:hidden;background:#cfd8ff url(icons/wrap/holo.webp) center top/100% calc(var(--u) * 420) no-repeat;}
@@ -22914,7 +22920,7 @@ Object.assign(T_EN, {
   wrRgEye: 'Consistency', wrRgT: n => `${n} ${n === 1 ? 'week' : 'weeks'} in a row`, wrRgD: 'Your longest run without a week off.',
   wrRgWord: n => `${n === 1 ? 'week' : 'weeks'} in a row`, wrGrLeastA: g => `Least attention: ${g}.`, wrGrEye: 'Most trained muscle group', wrQStart: ['Jan', 'Apr', 'Jul', 'Oct'], wrRgEye2: 'Longest streak', wrGrLeastB: y => `Maybe in ${y}?`,
   wrRgBest: 'Best month', wrFinEye: y => `Your ${y}`, wrFinT: 'My year at the gym', wrCardHours: 'at the gym', wrCardVol: 'lifted', wrCardEx: 'Exercise of the year',
-  wrShare: 'Share', wrShareSlide: 'Share this slide', wrSndOn: 'Turn sound on', wrSndOff: 'Mute', wrSave: 'Save image', wrShTitle: 'Share your card', wrShSub: 'Pick what to show.', wrShFront: 'Front', wrShBack: 'Back', wrShMock: 'Both sides', wrShTitleTop: 'Share your exercise', wrShareText: y => `My ${y} in Mekkio 💪`, wrFile: 'year', wrClose: 'Close',
+  wrShare: 'Share', wrShareSlide: 'Share this slide', wrSndOn: 'Turn sound on', wrSndOff: 'Mute', wrSave: 'Save image', wrShTitle: 'Share your card', wrShSub: 'Pick what to show.', wrShFront: 'Front', wrShBack: 'Back', wrShMock: 'Both sides', wrShTitleTop: 'Share your exercise', wrTapHint: 'Tap to reveal a card', wrShareText: y => `My ${y} in Mekkio 💪`, wrFile: 'year', wrClose: 'Close',
   wrMonthsShort: ['Jan', 'Apr', 'Jul', 'Oct', 'Dec'],
   wrAskWk: y => `Can you guess how many workouts you did in *${y}*?`, wrAskVol: 'Can you guess how much your whole *year* weighed?', wrAskType: "What's your training *type*?", wrTons: 'tons',
   wrPraise: ['Not bad!', 'Nice work!', 'Strong!', 'Outstanding!'],
@@ -23084,7 +23090,7 @@ function wrapFc(o, y){
       `${o.foil ? '<i class="wr-fc-foil"><b></b></i>' : ''}</div></div>` +
     `<div class="wr-fc-side wr-fc-back" aria-hidden="true"><div class="wr-fc-in"><div class="wr-fc-holo wr-fc-holo--top"><p class="wr-fc-vt">** ${y} · MEKKIO WRAP **</p>` +
       `<p class="wr-fc-g">${E(o.bg || o.g)}</p><p class="wr-fc-name">${E(o.bname || o.name)}</p>${o.symHtml || `<img class="wr-fc-ico" src="${o.ico}" alt="">`}</div>` +
-      `<div class="wr-fc-panel">${o.stats.map(([v, u, l])=> `<p><b>${E(v)}${u ? `<small>${E(u)}</small>` : ''}</b><span>${E(l)}</span></p>`).join('')}</div></div></div></div>`;
+      `<div class="wr-fc-panel">${o.stats.map(([v, u, l])=> `<p><b>${E(v)}${u ? `<small>${E(u)}</small>` : ''}</b><span>${E(l)}</span></p>`).join('')}</div><i class="wr-fc-cover"><b>?</b></i></div></div></div>`;
 }
 // dopasowanie kart: liczba mieści się w szerokości, nazwy w 2 liniach (zmniejszamy font do minimum, potem zostaje 3. linia); offsetWidth ignoruje skalę minikart
 function wrapFcFit(root){
@@ -23170,7 +23176,7 @@ function wrapSlides(m){
       stats: [[formatDashNum(x.sets, 0), '', lab(0, x.sets)], [formatDashNum(x.reps, 0), '', lab(1, x.reps)], [formatDashNum(x.wk, 0), '', lab(2, x.wk)],
         [...kg(x.bestKg), lab(3)], [x.bestReps > 0 ? formatDashNum(x.bestReps, 0) : dash, '', lab(4)], [...kg(x.e1), lab(5)]] });
     const cards = m.top.map((x, k)=> cardO(x, k + 1));
-    S.push({ sh: { k: 'ex', title: t('wrTopT', n > 1 ? `Top ${n} ${plPlural(n, 'ćwiczenie', 'ćwiczenia', 'ćwiczeń')}` : 'Ćwiczenie roku', n), cards, icon: a.icon, name: a.name, p: setsTxt, top: m.top.slice(1) }, cls: 'wr-s--gold wr-ctr wr-s--deck wr-s--hold', hold: true, lead: n * WRAP_FC_STEP(), html: photo('tecza') +
+    S.push({ sh: { k: 'ex', title: t('wrTopT', n > 1 ? `Top ${n} ${plPlural(n, 'ćwiczenie', 'ćwiczenia', 'ćwiczeń')}` : 'Ćwiczenie roku', n), cards, icon: a.icon, name: a.name, p: setsTxt, top: m.top.slice(1) }, cls: 'wr-s--gold wr-ctr wr-s--deck wr-s--hold', hold: true, tap: true, lead: n * WRAP_FC_STEP(), html: photo('tecza') +
       cond('ch', 0, [E(t('wrTopT', n > 1 ? `Top ${n} ${plPlural(n, 'ćwiczenie', 'ćwiczenia', 'ćwiczeń')}` : 'Ćwiczenie roku', n))], 'wr-cond--top') +
       `<div class="wr-deck${n > 1 ? '' : ' wr-deck--solo'}">${cards.map(o=> wrapFc(o, y)).reverse().join('')}</div>` });
   }
@@ -23346,6 +23352,7 @@ function wrapFx(stage, cues){
 function wrapDeck(stage, cues, shake, base){
   const w = wrap, deck = stage.querySelector('.wr-deck'); if(!deck || !w) return;
   const cards = Array.from(deck.querySelectorAll('.wr-fc')), step = WRAP_FC_STEP(), t0 = base + MOTION.dur.pop, off = 'translateY(115vh)';
+  if(w.slides[w.i].tap){ wrapTapDeck(stage, cards, t0); return; }
   cards.forEach((c, j)=>{
     const start = t0 + j * step;
     if(j < cards.length - 1){
@@ -23378,6 +23385,66 @@ function wrapDeck(stage, cues, shake, base){
     if(foil) w.fx.push(foil.animate([{ transform: 'translateX(-100%)' }, { transform: 'translateX(100%)' }], { duration: MOTION.dur.draw, delay: land + MOTION.dur.snap, easing: MOTION.ease, fill: 'backwards' }));
   });
   cues.push([t0 + (cards.length - 1) * step + WRAP_FC_WALK() + MOTION.dur.snap, ()=> wrapDealt(stage)]);
+}
+// Top 5: odkrywanie karta po karcie (jak otwieranie paczki): następna karta czeka rewersem na środku, dotknięcie ją odwraca,
+// karta chwilę stoi przodem i odjeżdża do rzędu, a z dołu wychodzi kolejna; ostatnia (nr 1) to „walkout” po dotknięciu
+function wrapTapDeck(stage, cards, t0){
+  const w = wrap, off = 'translateY(115vh)';
+  cards.forEach(c=>{ c.style.transform = off; c.classList.add('wr-fc--hid'); });
+  w.tap = { stage, cards, j: 0, busy: true };
+  wrapTapRise(cards[0], t0, true);
+}
+function wrapTapRise(c, delay, first){
+  const w = wrap, tp = w.tap, last = c === tp.cards[tp.cards.length - 1], face = last ? 'rotateY(-900deg)' : 'rotateY(180deg)';
+  c.style.transform = face;
+  w.fx.push(c.animate([{ transform: `translateY(115vh) ${face} rotateZ(-10deg)`, easing: MOTION.sheet }, { transform: `translateY(0) ${face} rotateZ(0deg)` }], { duration: MOTION.dur.pop, delay, fill: 'backwards' }));
+  setTimeout(()=>{
+    if(wrap !== w || w.tap !== tp) return;
+    WRS.play('pop', .35); tp.busy = false; tp.stage.querySelector('.wr-tap-hint')?.classList.remove('is-off');
+    if(first) tp.stage.querySelector('.wr-deck').insertAdjacentHTML('afterend', `<p class="wr-spin-hint wr-tap-hint">${escHtml(t('wrTapHint', 'Dotknij, aby odkryć kartę'))}</p>`);
+  }, delay + MOTION.dur.pop);
+}
+// dotknięcie slajdu Top 5: true = dotknięcie zużyte na kartę (nie przechodzimy dalej)
+function wrapDealNext(){
+  const w = wrap, tp = w && w.tap; if(!tp || w.dealt) return false;
+  if(tp.busy) return true;
+  const c = tp.cards[tp.j], last = tp.j === tp.cards.length - 1, step = WRAP_FC_STEP();
+  tp.busy = true; tp.j++; haptic('light'); tp.stage.querySelector('.wr-tap-hint')?.classList.add('is-off');
+  c.getAnimations().forEach(a=> a.cancel());
+  if(!last){
+    c.style.transform = '';
+    const pose = getComputedStyle(c).transform, total = step * .5 + MOTION.dur.in, o = x => x / total;
+    w.fx.push(c.animate([
+      { transform: 'translateY(0) rotateY(180deg) rotateZ(0deg)', easing: MOTION.ease },
+      { transform: 'translateY(0) rotateY(0deg) rotateZ(0deg)', offset: o(step * .25), easing: 'linear' },
+      { transform: 'translateY(0) rotateY(0deg) rotateZ(0deg)', offset: o(step * .5), easing: MOTION.ease },
+      { transform: pose === 'none' ? 'matrix(1,0,0,1,0,0)' : pose },
+    ], { duration: total, fill: 'backwards' }));
+    setTimeout(()=> c.classList.remove('wr-fc--hid'), step * .125);   // w połowie obrotu, kiedy karta stoi bokiem
+    setTimeout(()=>{ if(wrap === w && w.tap === tp) WRS.play('tick', .3); }, step * .25);
+    wrapTapRise(tp.cards[tp.j], step * .5);
+    return true;
+  }
+  tp.stage.querySelector('.wr-tap-hint')?.remove();
+  const W = WRAP_FC_WALK(), L = W * .7, o = x => x / L, land = W * .52;
+  c.style.transform = '';
+  w.fx.push(c.animate([
+    { transform: 'translateY(0) rotateY(-900deg) rotateZ(0deg) scale(1)' },
+    { transform: 'translateY(0) rotateY(-900deg) rotateZ(2.5deg) scale(1)', offset: o(W * .06) },
+    { transform: 'translateY(0) rotateY(-900deg) rotateZ(-2.5deg) scale(1)', offset: o(W * .12) },
+    { transform: 'translateY(0) rotateY(-900deg) rotateZ(2deg) scale(1)', offset: o(W * .18) },
+    { transform: 'translateY(0) rotateY(-900deg) rotateZ(0deg) scale(1)', offset: o(W * .22), easing: MOTION.exit },
+    { transform: 'translateY(0) rotateY(0deg) rotateZ(0deg) scale(1.14)', offset: o(W * .48), easing: MOTION.spring },
+    { transform: 'translateY(0) rotateY(0deg) rotateZ(0deg) scale(.97)', offset: o(W * .56), easing: MOTION.ease },
+    { transform: 'none' },
+  ], { duration: L, fill: 'backwards' }));
+  const foil = c.querySelector('.wr-fc-foil b');
+  if(foil) w.fx.push(foil.animate([{ transform: 'translateX(-100%)' }, { transform: 'translateX(100%)' }], { duration: MOTION.dur.draw, delay: land + MOTION.dur.snap, easing: MOTION.ease, fill: 'backwards' }));
+  const later = (ms, fn)=> setTimeout(()=>{ if(wrap === w && w.tap === tp) fn(); }, ms);
+  setTimeout(()=> c.classList.remove('wr-fc--hid'), land);
+  later(land, ()=> WRS.play('hit', .9)); later(land + MOTION.dur.snap, ()=> WRS.play('sparkle', .55));
+  later(L + MOTION.dur.snap, ()=> wrapDealt(tp.stage));
+  return true;
 }
 // karty rozdane: od teraz można je obracać palcem (wrapSpin); podpowiedź + jedno lekkie pokołysanie karty, żeby było widać, że się rusza
 function wrapDealt(stage){
@@ -23520,7 +23587,7 @@ function wrapShow(i){
   // zbliżenie tła trwa cały slajd (pytanie i karty go wydłużają), inaczej po 5 s tło wracało do pierwszej klatki
   stage.style.setProperty('--wr-slide', (MOTION_STORY_MS() + (reduce ? 0 : (ask && !s.vid ? MOTION.dur.ask : 0) + (s.lead || 0)) + 1500) + 'ms');
   stage.innerHTML = s.html + (ask ? wrapAskHtml(s.ask, s.vid) : '');
-  wrap.revealed = !s.vid; wrap.dealt = false;
+  wrap.revealed = !s.vid; wrap.dealt = false; wrap.tap = null;
   if(!s.vid) wrapPrep(stage);
   else if(ask){ const q = stage.querySelector('.wr-ask'); wrapSplitChars(q); wrapFit(q); WRS.play('pop', .3); }
   // pasek postępu liczy też czas wideo, pytania i rozdawania kart
@@ -23531,7 +23598,7 @@ function wrapShow(i){
   const cur = bars[wrap.i];
   if(s.fin){ cur.style.transform = 'scaleX(1)'; if(s.vid) wrapVideo(s, stage, wrap.i); else wrapCardPreview()?.catch(()=>{}); return; }
   wrap.anim = cur.animate([{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }], { duration: MOTION_STORY_MS() + lead, easing: 'linear' });
-  wrap.anim.onfinish = ()=>{ if(wrap && !wrap.paused && !s.hold) wrapGo(wrap.i + 1); };   // slajdy z kartą czekają na użytkownika (obraca kartę, sam przechodzi dalej)
+  wrap.anim.onfinish = ()=>{ if(s.hold){ cur.style.transform = 'scaleX(1)'; return; } if(wrap && !wrap.paused) wrapGo(wrap.i + 1); };   // slajd z kartą czeka (pasek zostaje pełny)   // slajdy z kartą czekają na użytkownika (obraca kartę, sam przechodzi dalej)
   if(wrap.paused) wrap.anim.pause();
   if(s.vid) wrapVideo(s, stage, wrap.i);
 }
@@ -23692,6 +23759,7 @@ function wrapWire(){
     if(wrap.held){ wrap.held = false; wrapPause(false); return; }
     if(e.type === 'pointercancel') return;
     const back = e.clientX < window.innerWidth / 3;
+    if(!back && wrap.goTo == null && wrapDealNext()) return;   // Top 5: dotknięcie odkrywa następną kartę
     const cur = wrap.goTo != null ? wrap.goTo : wrap.i;
     if(back){ if(cur > 0){ haptic('select'); wrapGo(cur - 1); } else wrapShow(0); }
     else if(cur < wrap.slides.length - 1){ haptic('select'); wrapGo(cur + 1); }
