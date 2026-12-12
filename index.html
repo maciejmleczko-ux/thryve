@@ -4458,8 +4458,8 @@ html.gymdeck-lock, html.gymdeck-lock body{overflow:hidden;height:100dvh;touch-ac
 .wr-fc-holo--top{height:calc(var(--u) * 292);}
 .wr-fc-vt{position:absolute;left:calc(var(--u) * 4);top:calc(var(--u) * 82.83);writing-mode:vertical-rl;transform:rotate(180deg);font-size:calc(var(--u) * 9);line-height:calc(var(--u) * 11);font-weight:500;letter-spacing:.0222em;color:#1f2227;white-space:nowrap;}
 .wr-fc-dark{position:absolute;left:calc(var(--u) * 20);top:calc(var(--u) * 24);width:calc(var(--u) * 260);height:calc(var(--u) * 372);border-radius:calc(var(--u) * 10);overflow:hidden;background:linear-gradient(180deg,#353639,#15161a);color:#fff;}
-.wr-fc-num{position:absolute;right:calc(var(--u) * 25.13);text-align:right;top:calc(var(--u) * 13.4);font-size:calc(var(--u) * var(--fs,133.68));line-height:1;font-weight:800;letter-spacing:-.0006em;white-space:nowrap;}
-.wr-fc-cap{position:absolute;right:calc(var(--u) * 25.13);top:calc(var(--u) * 136.4);font-size:calc(var(--u) * 12);line-height:1.05;font-weight:800;text-transform:uppercase;text-align:right;}
+.wr-fc-num{position:absolute;right:calc(var(--u) * 14);text-align:right;top:calc(var(--u) * 13.4);font-size:calc(var(--u) * var(--fs,133.68));line-height:1;font-weight:800;letter-spacing:-.0006em;white-space:nowrap;}
+.wr-fc-cap{position:absolute;right:calc(var(--u) * 14);top:calc(var(--u) * 136.4);font-size:calc(var(--u) * 12);line-height:1.05;font-weight:800;text-transform:uppercase;text-align:right;}
 .wr-fc-fig{position:absolute;left:calc(var(--u) * -21.3);top:calc(var(--u) * 77.2);width:calc(var(--u) * 233.5);height:calc(var(--u) * 233.5);object-fit:contain;
   filter:drop-shadow(calc(var(--u) * -3.3) 0 0 rgba(255,51,0,.85)) drop-shadow(calc(var(--u) * 3.3) 0 0 rgba(93,169,233,.7));}
 .wr-fc-fig--3d{left:calc(var(--u) * 45);top:calc(var(--u) * 168);width:calc(var(--u) * 170);height:calc(var(--u) * 148);filter:drop-shadow(0 calc(var(--u) * 12) calc(var(--u) * 16) rgba(0,0,0,.5));}
@@ -23023,7 +23023,7 @@ function wrapFc(o, y){
 function wrapFcFit(root){
   root.querySelectorAll('.wr-fc').forEach(c=>{
     const u = c.offsetWidth / 332; if(!u) return;
-    const n = c.querySelector('.wr-fc-num'); if(n){ n.style.removeProperty('--fs'); const w = n.offsetWidth, mx = 217 * u; if(w > mx) n.style.setProperty('--fs', (133.68 * mx / w).toFixed(2)); }
+    const n = c.querySelector('.wr-fc-num'); if(n){ n.style.removeProperty('--fs'); const w = n.offsetWidth, mx = 228 * u; if(w > mx) n.style.setProperty('--fs', (133.68 * mx / w).toFixed(2)); }
     c.querySelectorAll('.wr-fc-name').forEach(el=>{
       const back = !!el.closest('.wr-fc-holo--top'), [hi, lo, lh] = back ? [20, 12, .95] : [15, 10, 1];
       let fs = hi; el.style.setProperty('--fs', fs);
@@ -23662,9 +23662,9 @@ async function wrapSlideBlob(sh, m, noImg){
     ctx.save(); ctx.font = scFont(500, 9 * u); scLetterSpacing(ctx, 9 * u * .0222); const vt = `** ${m.year} MEKKIO WRAP **`, vw = ctx.measureText(vt).width;
     ctx.translate(hx + 4 * u + 8 * u, hy + 82.83 * u + vw); ctx.rotate(-Math.PI / 2); ctx.fillStyle = '#1f2227'; ctx.textAlign = 'left'; ctx.fillText(vt, 0, 0); scLetterSpacing(ctx, 0); ctx.restore();
     ctx.save(); rr(dx, dy, 260 * u, 372 * u, 10 * u); const dg = ctx.createLinearGradient(0, dy, 0, dy + 372 * u); dg.addColorStop(0, '#353639'); dg.addColorStop(1, '#15161a'); ctx.fillStyle = dg; ctx.fill(); ctx.clip();
-    ctx.font = scFont(800, 133.68 * u); let np = 133.68 * u; const nw = ctx.measureText(String(o.num)).width; if(nw > 217 * u) np *= 217 * u / nw;
-    txt(String(o.num), dx + 234.87 * u, dy + 13.4 * u + np * .84, np, { w: 800, align: 'right', c: '#fff' });
-    o.cap.forEach((l, i)=> txt(l, dx + 234.87 * u, dy + 136.4 * u + 10 * u + i * 12.6 * u, 12 * u, { w: 800, up: true, align: 'right', c: '#fff' }));
+    ctx.font = scFont(800, 133.68 * u); let np = 133.68 * u; const nw = ctx.measureText(String(o.num)).width; if(nw > 228 * u) np *= 228 * u / nw;
+    txt(String(o.num), dx + 246 * u, dy + 13.4 * u + np * .84, np, { w: 800, align: 'right', c: '#fff' });
+    o.cap.forEach((l, i)=> txt(l, dx + 246 * u, dy + 136.4 * u + 10 * u + i * 12.6 * u, 12 * u, { w: 800, up: true, align: 'right', c: '#fff' }));
     const art = o.art && !noImg ? await wrapImg(o.art) : null;
     if(art){ const bx = o.art3d ? 45 : -21.3, by = o.art3d ? 168 : 77.2, bw = o.art3d ? 170 : 233.5, bh = o.art3d ? 148 : 233.5, k = Math.min(bw / art.width, bh / art.height) * u;
       const ax = dx + bx * u + (bw * u - art.width * k) / 2, ay = dy + by * u + (bh * u - art.height * k) / 2, aw = art.width * k, ah = art.height * k;
