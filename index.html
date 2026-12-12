@@ -23818,8 +23818,10 @@ async function wrapSlideBlob(sh, m, noImg){
       txt(v, x - (vw + uw) / 2, yy, 52, { w: 700, align: 'left', c: '#fff' }); if(un) txt(un, x - (vw + uw) / 2 + vw + 4, yy, 22, { w: 400, align: 'left', c: '#aeb5c4' });
       txt(l, x, yy + 38, 16, { w: 400, up: true, ls: .12, c: '#8f97a9', max: cw / 3 - 16 }); });
     const sy = o.sym, si = sy && !noImg ? await wrapImg(`icons/wrap/sym-${sy.n}.webp`) : null, sty = py + ph + 40;
-    if(sy){ const sb = 200; if(si){ const k = Math.min(sb / si.width, sb / si.height), iw = si.width * k, ih = si.height * k, ix = cx0 + (sb - iw) / 2, iy = sty + (sb - ih) / 2;
-        ctx.save(); ctx.shadowColor = 'rgba(120,40,0,.35)'; ctx.shadowBlur = 20; ctx.shadowOffsetY = 12; ctx.drawImage(si, ix, iy, iw, ih); ctx.restore(); }
+    // pomarańczowe szkło symbolu ginie na pomarańczowym tle: symbol na ciemnym kaflu jak panel z wynikami
+    if(sy){ const sb = 200, pad = 26; ctx.save(); ctx.shadowColor = 'rgba(20,16,30,.3)'; ctx.shadowBlur = 30; ctx.shadowOffsetY = 14; rr(cx0, sty, sb, sb, 30); ctx.fillStyle = '#18191d'; ctx.fill(); ctx.restore();
+      if(si){ const k = Math.min((sb - 2 * pad) / si.width, (sb - 2 * pad) / si.height), iw = si.width * k, ih = si.height * k, ix = cx0 + (sb - iw) / 2, iy = sty + (sb - ih) / 2;
+        ctx.drawImage(si, ix, iy, iw, ih); }
       const tx = cx0 + sb + 30;
       txt(o.bg, tx, sty + 70, 26, { w: 300, up: true, ls: .2, align: 'left' });
       txt(sy.name, tx, sty + 122, 50, { w: 800, up: true, align: 'left', max: cw - sb - 30 });
