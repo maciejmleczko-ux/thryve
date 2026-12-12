@@ -4481,8 +4481,6 @@ html.gymdeck-lock, html.gymdeck-lock body{overflow:hidden;height:100dvh;touch-ac
 .wr-fc-yeti{position:absolute;left:calc(var(--u) * -30);bottom:calc(var(--u) * -60);width:calc(var(--u) * 320);height:auto;filter:drop-shadow(0 calc(var(--u) * 10) calc(var(--u) * 16) rgba(0,0,0,.5));}
 .wr-fc-yfade{position:absolute;left:0;right:0;bottom:0;height:calc(var(--u) * 110);background:linear-gradient(180deg,rgba(21,22,26,0),rgba(21,22,26,.92));}
 .wr-fc-yeti ~ .wr-fc-num,.wr-fc-yeti ~ .wr-fc-cap{text-shadow:0 calc(var(--u) * 2) calc(var(--u) * 12) rgba(0,0,0,.35);}
-.wr-fc-sym img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;}
-.wr-fc-symn{position:absolute;display:flex;align-items:center;justify-content:center;font-weight:800;line-height:1;letter-spacing:-.02em;color:var(--m-plum);white-space:nowrap;}
 .wr-fc-symc{position:absolute;left:calc(var(--u) * 20);right:calc(var(--u) * 20);top:calc(var(--u) * 268);font-size:calc(var(--u) * 9);line-height:1.2;letter-spacing:.14em;text-transform:uppercase;font-weight:600;}
 /* slajdy z kartą: karta reaguje na palec (obrót), slajd czeka, aż użytkownik sam przejdzie dalej */
 .wr-s--hold .wr-deck .wr-fc{touch-action:none;cursor:grab;}
@@ -22997,38 +22995,28 @@ function wrapModel(year){
     firstDate: order[0].date, firstEx, top, groups, records, jump, weeks, streak, bestMonth, bestMonthN: months[bestMonth],
     exN: Object.keys(exSets).length, dow: order.reduce((a, w)=>{ a[new Date(w.date + 'T12:00:00').getDay()]++; return a; }, [0, 0, 0, 0, 0, 0, 0]) };
 }
-// symbol roku na rewersie karty roku (szkło z Weavy, icons/wrap/sym-*.webp): najmocniejsza cecha = wynik / próg, liczba użytkownika na kremowym polu symbolu
-// bb = kremowe pole w ułamkach obrazu (x0, y0, x1, y1); kompas i błyskawica bez liczby na symbolu (igła, kształt), liczba tylko w podpisie
-const WRAP_SYM = {
-  slon: { w: 640, h: 620, bb: [.178, .551, .561, .785] }, plomien: { w: 514, h: 640, bb: [.251, .585, .768, .866] },
-  korona: { w: 640, h: 635, bb: [.246, .502, .739, .734] }, szczyt: { w: 610, h: 640, bb: [.301, .596, .724, .849] },
-  pora: { w: 640, h: 627, bb: [.172, .385, .603, .824] }, kotwica: { w: 514, h: 640, bb: [.341, .285, .743, .428] },
-  blyskawica: { w: 546, h: 640 }, kompas: { w: 518, h: 640 },
-};
+// symbol roku na rewersie karty roku (pomarańczowe szkło jak emblematy partii, Weavy, icons/wrap/sym-*.webp): najmocniejsza cecha = wynik / próg; liczba użytkownika w podpisie pod symbolem
+const WRAP_SYM_LIST = ['talerze', 'lancuch', 'pas', 'sztanga', 'klepsydra', 'metronom', 'stoper', 'stojak'];
 function wrapSymbol(m){
-  const y = m.year, avg = m.workouts ? Math.round(m.durationMin / m.workouts) : 0, el = Math.max(1, Math.round(m.volumeKg / 6000));
+  const y = m.year, avg = m.workouts ? Math.round(m.durationMin / m.workouts) : 0, [vn, vu] = wrapVol(m.volumeKg);
   const dowMax = Math.max(...(m.dow || [0])), dowI = (m.dow || []).indexOf(dowMax), dowShare = m.workouts ? dowMax / m.workouts : 0;
-  const DAYS = LANG === 'en' ? ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'] : ['ndz', 'pon', 'wt', 'śr', 'czw', 'pt', 'sob'];
-  const tp = m.type || {}, pora = tp.k === 'morning' || tp.k === 'evening';
+  const DAYS = LANG === 'en' ? ['Sundays', 'Mondays', 'Tuesdays', 'Wednesdays', 'Thursdays', 'Fridays', 'Saturdays'] : ['w niedziele', 'w poniedziałki', 'we wtorki', 'w środy', 'w czwartki', 'w piątki', 'w soboty'];
+  const tp = m.type || {}, pora = tp.k === 'morning' || tp.k === 'evening', pct = Math.round(dowShare * 100);
   const c = [
-    { n: 'slon', sc: m.volumeKg / 6000 / 50, num: formatDashNum(el, 0), name: t('wrSymSlon', 'Siła słonia'), cap: t('wrSymSlonC', `${el} ${plPlural(el, 'słoń', 'słonie', 'słoni')} w ${y}`, el, y) },
-    { n: 'plomien', sc: m.streak / 12, num: formatDashNum(m.streak, 0), name: t('wrSymPlomien', 'Ogień w sercu'), cap: t('wrSymPlomienC', `${m.streak} ${plPlural(m.streak, 'tydzień', 'tygodnie', 'tygodni')} z rzędu`, m.streak) },
-    { n: 'korona', sc: m.records / 40, num: formatDashNum(m.records, 0), name: t('wrSymKorona', 'Król rekordów'), cap: t('wrSymKoronaC', `${m.records} ${plRekordWord(m.records)} w ${y}`, m.records, y) },
-    { n: 'szczyt', sc: m.jump ? m.jump.pct / 40 : 0, num: m.jump ? `+${m.jump.pct}%` : '', name: t('wrSymSzczyt', 'Zdobywca szczytu'), cap: m.jump ? t('wrSymSzczytC', `postęp: ${m.jump.name}`, m.jump.name) : '' },
-    { n: 'pora', sc: pora ? tp.v / .5 : 0, num: pora ? Math.round(tp.v * 100) + '%' : '', name: tp.k === 'morning' ? t('wrSymRano', 'Ranny ptak') : t('wrSymWieczor', 'Nocny marek'), cap: tp.k === 'morning' ? t('wrSymRanoC', 'treningów przed 10:00') : t('wrSymWieczorC', 'treningów po 19:00') },
-    { n: 'kotwica', sc: m.workouts >= 20 ? dowShare / .4 : 0, num: DAYS[dowI] || '', name: t('wrSymKotwica', 'Stały jak kotwica'), cap: t('wrSymKotwicaC', `${Math.round(dowShare * 100)}% treningów w ten sam dzień`, Math.round(dowShare * 100)) },
-    { n: 'blyskawica', sc: avg ? 45 / avg : 0, num: '', name: t('wrSymBlysk', 'Szybki jak błyskawica'), cap: t('wrSymBlyskC', `średnio ${avg} min na trening`, avg) },
-    { n: 'kompas', sc: m.exN / 30, num: '', name: t('wrSymKompas', 'Odkrywca'), cap: t('wrSymKompasC', `${m.exN} różnych ćwiczeń`, m.exN) },
+    { n: 'talerze', sc: m.volumeKg / 6000 / 50, name: t('wrSymTalerze', 'Siłacz'), cap: t('wrSymTalerzeC', `${vn} ${vu} podniesione w ${y}`, vn, vu, y) },
+    { n: 'lancuch', sc: m.streak / 12, name: t('wrSymLancuch', 'Nie do zerwania'), cap: t('wrSymLancuchC', `${m.streak} ${plPlural(m.streak, 'tydzień', 'tygodnie', 'tygodni')} z rzędu`, m.streak) },
+    { n: 'pas', sc: m.records / 40, name: t('wrSymPas', 'Łowca rekordów'), cap: t('wrSymPasC', `${m.records} ${plRekordWord(m.records)} w ${y}`, m.records, y) },
+    { n: 'sztanga', sc: m.jump ? m.jump.pct / 40 : 0, name: t('wrSymSztanga', 'Rosnąca siła'), cap: m.jump ? t('wrSymSztangaC', `+${m.jump.pct}% w ćwiczeniu ${m.jump.name}`, m.jump.pct, m.jump.name) : '' },
+    { n: 'klepsydra', sc: pora ? tp.v / .5 : 0, name: tp.k === 'morning' ? t('wrSymRano', 'Ranny ptak') : t('wrSymWieczor', 'Nocny marek'), cap: pora ? (tp.k === 'morning' ? t('wrSymRanoC', `${Math.round(tp.v * 100)}% treningów przed 10:00`, Math.round(tp.v * 100)) : t('wrSymWieczorC', `${Math.round(tp.v * 100)}% treningów po 19:00`, Math.round(tp.v * 100))) : '' },
+    { n: 'metronom', sc: m.workouts >= 20 ? dowShare / .4 : 0, name: t('wrSymMetronom', 'Jak metronom'), cap: t('wrSymMetronomC', `${pct}% treningów ${DAYS[dowI] || ''}`, pct, DAYS[dowI] || '') },
+    { n: 'stoper', sc: avg ? 45 / avg : 0, name: t('wrSymStoper', 'Krótko i konkretnie'), cap: t('wrSymStoperC', `średnio ${avg} min na trening`, avg) },
+    { n: 'stojak', sc: m.exN / 30, name: t('wrSymStojak', 'Odkrywca'), cap: t('wrSymStojakC', `${m.exN} różnych ćwiczeń`, m.exN) },
   ].filter(x=> x.cap).sort((a, b)=> b.sc - a.sc);
-  return c[0].sc >= 1 ? c[0] : c.find(x=> x.n === 'slon');
+  return c[0].sc >= 1 ? c[0] : c.find(x=> x.n === 'talerze');
 }
-// symbol z liczbą w pudełku ikony rewersu (182,8 × 171 u, object-fit: contain)
+// symbol w pudełku ikony rewersu + podpis z liczbą użytkownika
 function wrapSymHtml(sy){
-  const d = WRAP_SYM[sy.n], BW = 182.8, BH = 171, k = Math.min(BW / d.w, BH / d.h), dw = d.w * k, dh = d.h * k, ox = (BW - dw) / 2, oy = (BH - dh) / 2;
-  let num = '';
-  if(d.bb && sy.num){ const [a, b, c2, e] = d.bb, x0 = ox + a * dw, y0 = oy + b * dh, bw = (c2 - a) * dw, bh = (e - b) * dh, fs = Math.min(bh * .62, bw / (String(sy.num).length * .62));
-    num = `<b class="wr-fc-symn" style="left:calc(var(--u) * ${x0.toFixed(1)});top:calc(var(--u) * ${y0.toFixed(1)});width:calc(var(--u) * ${bw.toFixed(1)});height:calc(var(--u) * ${bh.toFixed(1)});font-size:calc(var(--u) * ${fs.toFixed(1)})">${escHtml(String(sy.num))}</b>`; }
-  return `<div class="wr-fc-ico wr-fc-sym"><img src="icons/wrap/sym-${sy.n}.webp" alt="">${num}</div><p class="wr-fc-symc">${escHtml(plTypo(sy.cap))}</p>`;
+  return `<img class="wr-fc-ico" src="icons/wrap/sym-${sy.n}.webp" alt=""><p class="wr-fc-symc">${escHtml(plTypo(sy.cap))}</p>`;
 }
 let wrap = null;   // { model, slides, i, anim, paused, holdT, drag } dopóki ekran jest otwarty
 function wrapDashCardHtml(animate){
@@ -23818,10 +23806,8 @@ async function wrapSlideBlob(sh, m, noImg){
       txt(v, x - (vw + uw) / 2, yy, 52, { w: 700, align: 'left', c: '#fff' }); if(un) txt(un, x - (vw + uw) / 2 + vw + 4, yy, 22, { w: 400, align: 'left', c: '#aeb5c4' });
       txt(l, x, yy + 38, 16, { w: 400, up: true, ls: .12, c: '#8f97a9', max: cw / 3 - 16 }); });
     const sy = o.sym, si = sy && !noImg ? await wrapImg(`icons/wrap/sym-${sy.n}.webp`) : null, sty = py + ph + 40;
-    if(sy){ const sb = 200; if(si){ const d = WRAP_SYM[sy.n], k = Math.min(sb / d.w, sb / d.h), iw = d.w * k, ih = d.h * k, ix = cx0 + (sb - iw) / 2, iy = sty + (sb - ih) / 2;
-        ctx.save(); ctx.shadowColor = 'rgba(120,40,0,.35)'; ctx.shadowBlur = 20; ctx.shadowOffsetY = 12; ctx.drawImage(si, ix, iy, iw, ih); ctx.restore();
-        if(d.bb && sy.num){ const [a, b, c2, e] = d.bb, bw = (c2 - a) * iw, bh = (e - b) * ih, fs = Math.min(bh * .62, bw / (String(sy.num).length * .62));
-          txt(String(sy.num), ix + (a + (c2 - a) / 2) * iw, iy + (b + (e - b) / 2) * ih + fs * .36, fs, { w: 800, c: plum }); } }
+    if(sy){ const sb = 200; if(si){ const k = Math.min(sb / si.width, sb / si.height), iw = si.width * k, ih = si.height * k, ix = cx0 + (sb - iw) / 2, iy = sty + (sb - ih) / 2;
+        ctx.save(); ctx.shadowColor = 'rgba(120,40,0,.35)'; ctx.shadowBlur = 20; ctx.shadowOffsetY = 12; ctx.drawImage(si, ix, iy, iw, ih); ctx.restore(); }
       const tx = cx0 + sb + 30;
       txt(o.bg, tx, sty + 70, 26, { w: 300, up: true, ls: .2, align: 'left' });
       txt(sy.name, tx, sty + 122, 50, { w: 800, up: true, align: 'left', max: cw - sb - 30 });
