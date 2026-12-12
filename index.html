@@ -4478,9 +4478,11 @@ html.gymdeck-lock, html.gymdeck-lock body{overflow:hidden;height:100dvh;touch-ac
 .wr-fc-foil{position:absolute;inset:0;overflow:hidden;pointer-events:none;border-radius:calc(var(--u) * 18.67);}
 .wr-fc-foil b{position:absolute;inset:-10% -60%;background:linear-gradient(105deg,transparent 38%,rgba(255,255,255,.55) 50%,transparent 62%);transform:translateX(100%);}
 /* karta roku (ostatni slajd): yeti zamiast postaci, rewers z symbolem roku i liczbą użytkownika */
-.wr-fc-yeti{position:absolute;left:calc(var(--u) * -30);bottom:calc(var(--u) * -60);width:calc(var(--u) * 320);height:auto;filter:drop-shadow(0 calc(var(--u) * 10) calc(var(--u) * 16) rgba(0,0,0,.5));}
-.wr-fc-yfade{position:absolute;left:0;right:0;bottom:0;height:calc(var(--u) * 110);background:linear-gradient(180deg,rgba(21,22,26,0),rgba(21,22,26,.92));}
-.wr-fc-yeti ~ .wr-fc-num,.wr-fc-yeti ~ .wr-fc-cap{text-shadow:0 calc(var(--u) * 2) calc(var(--u) * 12) rgba(0,0,0,.35);}
+/* yeti stoi przed dużą liczbą (z-index 2 > 1), podpisy i nazwa nad nim (3); dół lekko przyciemniony pod nazwą */
+.wr-fc-yeti{position:absolute;z-index:2;left:50%;bottom:calc(var(--u) * 6);height:calc(var(--u) * 322);width:auto;max-width:none;transform:translateX(-50%);filter:drop-shadow(0 calc(var(--u) * 10) calc(var(--u) * 16) rgba(0,0,0,.5));}
+.wr-fc-yfade{position:absolute;z-index:2;left:0;right:0;bottom:0;height:calc(var(--u) * 90);background:linear-gradient(180deg,rgba(21,22,26,0),rgba(21,22,26,.8));}
+.wr-fc-yeti ~ .wr-fc-num{z-index:1;}
+.wr-fc-yeti ~ .wr-fc-cap,.wr-fc-yeti ~ .wr-fc-txt,.wr-fc-yeti ~ .wr-fc-rk{z-index:3;text-shadow:0 calc(var(--u) * 2) calc(var(--u) * 8) rgba(0,0,0,.7);}
 .wr-fc-symc{position:absolute;left:calc(var(--u) * 20);right:calc(var(--u) * 20);top:calc(var(--u) * 268);font-size:calc(var(--u) * 9);line-height:1.2;letter-spacing:.14em;text-transform:uppercase;font-weight:600;}
 /* slajdy z kartą: karta reaguje na palec (obrót), slajd czeka, aż użytkownik sam przejdzie dalej */
 .wr-s--hold .wr-deck .wr-fc{touch-action:none;cursor:grab;}
@@ -23071,7 +23073,9 @@ function wrapYearCard(m){
   const y = m.year, [vn, vu] = wrapVol(m.volumeKg), hrs = Math.round(m.durationMin / 60), sy = wrapSymbol(m);
   const L = LANG === 'en' ? t('wrFcYou') : null;
   const lab = (i, n)=> L ? L[i] : [plPlural(n, 'trening', 'treningi', 'treningów'), plPlural(n, 'godzina', 'godziny', 'godzin'), 'podniesione', 'tyg. z rzędu', plPlural(n, 'rekord', 'rekordy', 'rekordów'), 'min na trening'][i];
-  return { num: formatDashNum(m.workouts, 0), cap: [lab(0, m.workouts), LANG === 'en' ? `in ${y}` : `w roku ${y}`], yeti: 'icons/wrap/wrap-final-cut.webp',
+  // yeti w pozie symbolu roku (rekwizyt z tego samego szkła co rewers); pani albo pan według płci z profilu, bez płci pan (jak ikony)
+  const yeti = `icons/wrap/yeti-${sy.n}-${iconSetIsFemale() ? 'f' : 'm'}.webp`;
+  return { num: formatDashNum(m.workouts, 0), cap: [lab(0, m.workouts), LANG === 'en' ? `in ${y}` : `w roku ${y}`], yeti,
     g: t('wrFcYear', 'Twój rok'), name: m.type ? wrapTypeText(m.type)[0] : 'Mekkio', rk: String(y), foil: true, cls: 'wr-fc--hero wr-fc--year',
     bg: t('wrFcSym', 'Twój symbol'), bname: sy.name, sym: sy, symHtml: wrapSymHtml(sy),
     stats: [[formatDashNum(m.workouts, 0), '', lab(0, m.workouts)], [formatDashNum(hrs, 0), '', lab(1, hrs)], [vn, vu, lab(2)],
@@ -23718,11 +23722,13 @@ async function wrapSlideBlob(sh, m, noImg){
     ctx.save(); ctx.font = scFont(500, 9 * u); scLetterSpacing(ctx, 9 * u * .0222); const vt = `** ${m.year} MEKKIO WRAP **`, vw = ctx.measureText(vt).width;
     ctx.translate(hx + 4 * u + 8 * u, hy + 82.83 * u + vw); ctx.rotate(-Math.PI / 2); ctx.fillStyle = '#1f2227'; ctx.textAlign = 'left'; ctx.fillText(vt, 0, 0); scLetterSpacing(ctx, 0); ctx.restore();
     ctx.save(); rr(dx, dy, 260 * u, 372 * u, 10 * u); const dg = ctx.createLinearGradient(0, dy, 0, dy + 372 * u); dg.addColorStop(0, '#353639'); dg.addColorStop(1, '#15161a'); ctx.fillStyle = dg; ctx.fill(); ctx.clip();
-    const yeti = o.yeti && !noImg ? await wrapImg(o.yeti) : null;   // karta roku: yeti pod liczbą, ściemniony dół pod nazwą (jak .wr-fc-yeti / .wr-fc-yfade)
-    if(yeti){ const yw = 320 * u, yh = yeti.height * yw / yeti.width; ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.5)'; ctx.shadowBlur = 16 * u; ctx.shadowOffsetY = 10 * u; ctx.drawImage(yeti, dx - 30 * u, dy + 432 * u - yh, yw, yh); ctx.restore();
-      const fg2 = ctx.createLinearGradient(0, dy + 262 * u, 0, dy + 372 * u); fg2.addColorStop(0, 'rgba(21,22,26,0)'); fg2.addColorStop(1, 'rgba(21,22,26,.92)'); ctx.fillStyle = fg2; ctx.fillRect(dx, dy + 262 * u, 260 * u, 110 * u); }
     ctx.font = scFont(800, 133.68 * u); let np = 133.68 * u; const nw = ctx.measureText(String(o.num)).width; if(nw > 228 * u) np *= 228 * u / nw;
     txt(String(o.num), dx + 246 * u, dy + 13.4 * u + np * .84, np, { w: 800, align: 'right', c: '#fff' });
+    // karta roku: yeti przed liczbą, ściemniony dół pod nazwą, podpisy nad nim (jak .wr-fc-yeti / .wr-fc-yfade)
+    const yeti = o.yeti && !noImg ? await wrapImg(o.yeti) : null;
+    if(yeti){ const yh = 322 * u, yw = yeti.width * yh / yeti.height; ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.5)'; ctx.shadowBlur = 16 * u; ctx.shadowOffsetY = 10 * u; ctx.drawImage(yeti, dx + 130 * u - yw / 2, dy + 366 * u - yh, yw, yh); ctx.restore();
+      const fg2 = ctx.createLinearGradient(0, dy + 282 * u, 0, dy + 372 * u); fg2.addColorStop(0, 'rgba(21,22,26,0)'); fg2.addColorStop(1, 'rgba(21,22,26,.8)'); ctx.fillStyle = fg2; ctx.fillRect(dx, dy + 282 * u, 260 * u, 90 * u); }
+    if(yeti){ ctx.shadowColor = 'rgba(0,0,0,.7)'; ctx.shadowBlur = 8 * u; ctx.shadowOffsetY = 2 * u; }   // cień pod napisami na yeti (zdjęty po ctx.restore() karty)
     o.cap.forEach((l, i)=> txt(l, dx + 246 * u, dy + 136.4 * u + 10 * u + i * 12.6 * u, 12 * u, { w: 800, up: true, align: 'right', c: '#fff' }));
     const art = o.art && !o.yeti && !noImg ? await wrapImg(o.art) : null;
     if(art){ const bx = o.art3d ? 45 : -21.3, by = o.art3d ? 168 : 77.2, bw = o.art3d ? 170 : 233.5, bh = o.art3d ? 148 : 233.5, k = Math.min(bw / art.width, bh / art.height) * u;
