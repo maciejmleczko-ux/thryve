@@ -23002,15 +23002,16 @@ function wrapSymbol(m){
   const dowMax = Math.max(...(m.dow || [0])), dowI = (m.dow || []).indexOf(dowMax), dowShare = m.workouts ? dowMax / m.workouts : 0;
   const DAYS = LANG === 'en' ? ['Sundays', 'Mondays', 'Tuesdays', 'Wednesdays', 'Thursdays', 'Fridays', 'Saturdays'] : ['w niedziele', 'w poniedziałki', 'we wtorki', 'w środy', 'w czwartki', 'w piątki', 'w soboty'];
   const tp = m.type || {}, pora = tp.k === 'morning' || tp.k === 'evening', pct = Math.round(dowShare * 100);
+  const fem = LANG !== 'en' && iconSetIsFemale();   // płeć z profilu: damskie nazwy symboli; bez płci zostają męskie (jak ikony)
   const c = [
-    { n: 'talerze', sc: m.volumeKg / 6000 / 50, name: t('wrSymTalerze', 'Siłacz'), cap: t('wrSymTalerzeC', `${vn} ${vu} podniesione w ${y}`, vn, vu, y) },
+    { n: 'talerze', sc: m.volumeKg / 6000 / 50, name: (fem ? 'Siłaczka' : t('wrSymTalerze', 'Siłacz')), cap: t('wrSymTalerzeC', `${vn} ${vu} podniesione w ${y}`, vn, vu, y) },
     { n: 'lancuch', sc: m.streak / 12, name: t('wrSymLancuch', 'Nie do zerwania'), cap: t('wrSymLancuchC', `${m.streak} ${plPlural(m.streak, 'tydzień', 'tygodnie', 'tygodni')} z rzędu`, m.streak) },
-    { n: 'pas', sc: m.records / 40, name: t('wrSymPas', 'Łowca rekordów'), cap: t('wrSymPasC', `${m.records} ${plRekordWord(m.records)} w ${y}`, m.records, y) },
+    { n: 'pas', sc: m.records / 40, name: (fem ? 'Łowczyni rekordów' : t('wrSymPas', 'Łowca rekordów')), cap: t('wrSymPasC', `${m.records} ${plRekordWord(m.records)} w ${y}`, m.records, y) },
     { n: 'sztanga', sc: m.jump ? m.jump.pct / 40 : 0, name: t('wrSymSztanga', 'Rosnąca siła'), cap: m.jump ? t('wrSymSztangaC', `+${m.jump.pct}% w ćwiczeniu ${m.jump.name}`, m.jump.pct, m.jump.name) : '' },
     { n: 'klepsydra', sc: pora ? tp.v / .5 : 0, name: tp.k === 'morning' ? t('wrSymRano', 'Ranny ptak') : t('wrSymWieczor', 'Nocny marek'), cap: pora ? (tp.k === 'morning' ? t('wrSymRanoC', `${Math.round(tp.v * 100)}% treningów przed 10:00`, Math.round(tp.v * 100)) : t('wrSymWieczorC', `${Math.round(tp.v * 100)}% treningów po 19:00`, Math.round(tp.v * 100))) : '' },
     { n: 'metronom', sc: m.workouts >= 20 ? dowShare / .4 : 0, name: t('wrSymMetronom', 'Jak metronom'), cap: t('wrSymMetronomC', `${pct}% treningów ${DAYS[dowI] || ''}`, pct, DAYS[dowI] || '') },
     { n: 'stoper', sc: avg ? 45 / avg : 0, name: t('wrSymStoper', 'Krótko i konkretnie'), cap: t('wrSymStoperC', `średnio ${avg} min na trening`, avg) },
-    { n: 'stojak', sc: m.exN / 30, name: t('wrSymStojak', 'Odkrywca'), cap: t('wrSymStojakC', `${m.exN} różnych ćwiczeń`, m.exN) },
+    { n: 'stojak', sc: m.exN / 30, name: (fem ? 'Odkrywczyni' : t('wrSymStojak', 'Odkrywca')), cap: t('wrSymStojakC', `${m.exN} różnych ćwiczeń`, m.exN) },
   ].filter(x=> x.cap).sort((a, b)=> b.sc - a.sc);
   return c[0].sc >= 1 ? c[0] : c.find(x=> x.n === 'talerze');
 }
