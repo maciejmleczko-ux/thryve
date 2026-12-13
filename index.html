@@ -4450,6 +4450,10 @@ html.gymdeck-lock, html.gymdeck-lock body{overflow:hidden;height:100dvh;touch-ac
 /* top ćwiczeń: karty kolekcjonerskie, numer 1 z przodu, reszta w wachlarzu za nim */
 .wr-s--deck .wr-stage{justify-content:center;gap:18px;}
 .wr-cond--top{font-size:56px;letter-spacing:-.02em;color:var(--m-ink);}
+/* Top 5: duże „Top 5” w kolorze holo (jak ramka karty), nad nim mały podpis */
+.wr-s--gold .wr-cond--holo{font-size:96px;margin-top:-14px;}
+.wr-cond--holo > span{color:transparent;background:#cfd8ff url(icons/wrap/holo.webp) center/cover no-repeat;-webkit-background-clip:text;background-clip:text;padding:0 .04em;}
+.wr-s--gold .wr-eye{color:rgba(255,255,255,.72);}
 /* karty Wrap (wrapFc, Figma 1610:6): szklana koszulka, folia holo; przód = duża liczba serii + postać, rewers = szklana ikona 3D + 6 statystyk; --u = 1/332 szerokości karty */
 .wr-deck{--cw:min(262px,66vw,31vh);position:relative;width:var(--cw);height:calc(var(--cw) * 1.848 + 24px);margin:4px auto 0;perspective:1100px;flex:none;}
 .wr-deck--solo{height:calc(var(--cw) * 1.3614);}
@@ -4460,7 +4464,8 @@ html.gymdeck-lock, html.gymdeck-lock body{overflow:hidden;height:100dvh;touch-ac
 .wr-fc-back{transform:rotateY(180deg);}
 /* zakryty tył karty czekającej na odkrycie (Top 5): sam znak zapytania, bez nazwy i wyników */
 .wr-fc-cover{display:none;position:absolute;inset:calc(var(--u) * 16);border-radius:calc(var(--u) * 14);overflow:hidden;background:#cfd8ff url(icons/wrap/holo.webp) center/cover no-repeat;}
-.wr-fc-cover b{position:absolute;inset:calc(var(--u) * 24) calc(var(--u) * 20);border-radius:calc(var(--u) * 10);background:linear-gradient(180deg,#353639,#15161a);color:#fff;display:flex;align-items:center;justify-content:center;font-size:calc(var(--u) * 180);font-weight:800;line-height:1;}
+.wr-fc-cover::before{content:'';position:absolute;inset:calc(var(--u) * 24) calc(var(--u) * 20);border-radius:calc(var(--u) * 10);background:linear-gradient(180deg,#353639,#15161a);}
+.wr-fc-cover b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:'Inter',var(--m-font);font-style:normal;font-weight:700;font-size:calc(var(--u) * 400);line-height:1;padding-bottom:calc(var(--u) * 20);color:transparent;background:url(icons/wrap/holo.webp) center/cover no-repeat;-webkit-background-clip:text;background-clip:text;}
 .wr-fc--hid .wr-fc-cover{display:block;}
 .wr-tap-hint{transition:opacity var(--m-dur-fade) ease;}
 .wr-tap-hint.is-off{opacity:0;}
@@ -22924,7 +22929,7 @@ Object.assign(T_EN, {
   wrMonthsShort: ['Jan', 'Apr', 'Jul', 'Oct', 'Dec'],
   wrAskWk: y => `Can you guess how many workouts you did in *${y}*?`, wrAskVol: 'Can you guess how much your whole *year* weighed?', wrAskType: "What's your training *type*?", wrTons: 'tons',
   wrPraise: ['Not bad!', 'Nice work!', 'Strong!', 'Outstanding!'],
-  wrTopT: n => n > 1 ? `Top ${n} exercises` : 'Exercise of the year', wrNr: r => `No. ${r}`, wrBest: 'best', wrBestReps: 'max reps',
+  wrTopT: n => n > 1 ? `Top ${n} exercises` : 'Exercise of the year', wrTopEye: 'Your exercises of the year', wrNr: r => `No. ${r}`, wrBest: 'best', wrBestReps: 'max reps',
   wrTypeEye: 'Your training type',
   wrFcEx: ['sets', 'reps', 'workouts', 'best weight', 'best reps', 'est. 1RM'], wrFcYou: ['workouts', 'hours', 'lifted', 'week streak', 'records', 'min / workout'], wrFcType: 'Your type',
   wrType: {
@@ -23177,7 +23182,8 @@ function wrapSlides(m){
         [...kg(x.bestKg), lab(3)], [x.bestReps > 0 ? formatDashNum(x.bestReps, 0) : dash, '', lab(4)], [...kg(x.e1), lab(5)]] });
     const cards = m.top.map((x, k)=> cardO(x, k + 1));
     S.push({ sh: { k: 'ex', title: t('wrTopT', n > 1 ? `Top ${n} ${plPlural(n, 'ćwiczenie', 'ćwiczenia', 'ćwiczeń')}` : 'Ćwiczenie roku', n), cards, icon: a.icon, name: a.name, p: setsTxt, top: m.top.slice(1) }, cls: 'wr-s--gold wr-ctr wr-s--deck wr-s--hold', hold: true, tap: true, lead: n * WRAP_FC_STEP(), html: photo('tecza') +
-      cond('ch', 0, [E(t('wrTopT', n > 1 ? `Top ${n} ${plPlural(n, 'ćwiczenie', 'ćwiczenia', 'ćwiczeń')}` : 'Ćwiczenie roku', n))], 'wr-cond--top') +
+      (n > 1 ? A('up', 0, `<p class="wr-eye">${E(t('wrTopEye', 'Twoje ćwiczenia roku'))}</p>`) + cond('up', 1, [E(`Top ${n}`)], 'wr-cond--top wr-cond--holo')
+        : cond('ch', 0, [E(t('wrTopT', 'Ćwiczenie roku', n))], 'wr-cond--top')) +
       `<div class="wr-deck${n > 1 ? '' : ' wr-deck--solo'}">${cards.map(o=> wrapFc(o, y)).reverse().join('')}</div>` });
   }
   if(m.groups.length >= 2){
