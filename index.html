@@ -11338,9 +11338,13 @@ function weightTrend(days){
    PATCH — drobne poprawki, zauważone błędy — NIE dostają wpisu w CHANGELOG,
            popup "co nowego" nie pokazuje się dla wersji bez wpisu (patrz init).
    Dopisz nowy wpis na górze CHANGELOG tylko przy bumpie MAJOR lub MINOR. */
-const APP_VERSION = "4.122.0";
+const APP_VERSION = "4.123.0";
 const LS_LAST_SEEN_VERSION = "fitlog_last_seen_version_v1";
 const CHANGELOG = {
+  "4.123.0": {
+    pl: { headline:'Przerwa w tle', improved:['Zwiń ekran przerwy przyciskiem „Zwiń” albo ruchem palca w dół i w trakcie przerwy dodaj ćwiczenie albo zajrzyj do innego.','Po zwinięciu odliczanie widać na ekranie Trening i w menu na dole. Dotknij czasu, a ekran przerwy wróci.'] },
+    en: { headline:'Rest in the background', improved:['Hide the rest screen with the Hide button or a swipe down, then add or open another exercise while you rest.','Once hidden, the countdown stays on the Workout screen and in the bottom menu. Tap the time to bring the rest screen back.'] },
+  },
   "4.122.0": {
     pl: { headline:'Twój rok 2026', added:['Zobacz swój rok w Mekkio: treningi, godziny na siłowni, podniesiony ciężar, ćwiczenie i partię roku, rekordy i najdłuższą serię tygodni.','Udostępnij kartę z podsumowaniem albo zapisz ją jako obraz. Podsumowanie znajdziesz na Pulpicie do 15 stycznia.'] },
     en: { headline:'Your 2026', added:['See your year in Mekkio: workouts, hours at the gym, weight lifted, your exercise and muscle group of the year, records and your longest run of weeks.','Share a card with your year or save it as an image. You\'ll find the summary on the Dashboard until January 15.'] },
@@ -15328,7 +15332,11 @@ function rstMinimize(){
   rstClose();
   restTick();
 }
-function rstMinTap(){ haptic('light'); rstMinimize(); }
+// To samo dotknięcie, które rozwinęło planszę (kulka w menu leży pod „Zakończ przerwę”),
+// nie może jej od razu zamknąć: iOS potrafi dostarczyć opóźnione kliknięcie.
+let rstOpenAt = 0;
+function rstGhost(){ return Date.now() - rstOpenAt < 450; }
+function rstMinTap(){ if(rstGhost()) return; haptic('light'); rstMinimize(); }
 
 /* ---- Ekran przerwy (4.117.0): plansza nad oknem ćwiczenia, CSS „.rst” ----
    Siedzi w #exercisePopupSheetV2 (poza #exercisePopupBoxV2), więc przeżywa każdy re-render okna.
@@ -15359,7 +15367,7 @@ function rstBuild(){
   rstWireDrag(o);
   return o;
 }
-function rstEndTap(){ haptic('light'); rstEnding = false; restStop(); }
+function rstEndTap(){ if(rstGhost()) return; haptic('light'); rstEnding = false; restStop(); }
 // „Następna: seria 3 z 4” + ostatnia wartość; po ostatniej serii nic
 function rstNextHtml(){
   const ex = (restTimer && restTimer.ex) || popupExercise; if(!ex) return '';
@@ -15387,7 +15395,7 @@ function rstOpen(){
   o.querySelector('#rstNext').innerHTML = rstNextHtml();
   o.querySelector('#rstRing').classList.remove('is-pop');
   o.classList.add('on'); o.setAttribute('aria-hidden','false');
-  rstShown = true;
+  rstShown = true; rstOpenAt = Date.now();
   rstFit();
 }
 // Nazwa: 40 px, mniejsza tylko gdy nie mieści się w dwóch linijkach. Zegar: dokładnie na środku okna,

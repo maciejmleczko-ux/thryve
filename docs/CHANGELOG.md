@@ -2,7 +2,7 @@
 
 Pełna historia aplikacji od pierwszego commita (2026-08-21) do teraz: każda wersja, data, co się zmieniło i który commit to zrobił. Służy do szybkiego odnalezienia, **kiedy i dlaczego** coś się zmieniło, oraz do cofnięcia zmiany, jeśli coś się zepsuje.
 
-- **Aktualna wersja:** 4.122.0 (2026-12-10)
+- **Aktualna wersja:** 4.123.0 (2026-12-14)
 - **Liczba wersji:** 285 · **commitów:** 661
 - Wpisy są ułożone od najnowszego. Nowy wpis dopisuje się na górze sekcji „Dziennik wersji” przy każdym bumpie `APP_VERSION`.
 
@@ -119,6 +119,18 @@ Stan na 4.44.0.
 Każdy wpis: numer wersji, typ (MAJOR/MINOR/PATCH), daty, opis dla użytkownika (jeśli wersja go ma), lista commitów od najnowszego. Pełne uzasadnienie zmian jest w opisie commita (`git show <hash>`).
 
 <!-- NOWE WPISY DOPISUJ PONIŻEJ TEJ LINII (najnowszy na górze) -->
+
+### 4.123.0 · MINOR · 2026-12-14
+
+**Dla użytkownika (wpis „Co nowego”):**
+
+> **Przerwa w tle.** Ulepszono: Zwiń ekran przerwy przyciskiem „Zwiń” albo ruchem palca w dół i w trakcie przerwy dodaj ćwiczenie albo zajrzyj do innego. Po zwinięciu odliczanie widać na ekranie Trening i w menu na dole. Dotknij czasu, a ekran przerwy wróci.
+
+**Zakres techniczny:** zgłoszenie użytkownika (plansza przerwy zasłaniała wszystko, nie dało się dodać ćwiczenia). Wariant A + D z makiet `mockups/przerwa-zwijanie/`. Plansza `.rst` ma przycisk `.rst-min` („Zwiń”) i ściąganie w dół (`rstWireDrag`: 1:1 z palcem, rzut >25% wysokości albo vY>0,5 → `rstMinimize()`, inaczej snapback `.is-snap`; dotyk nie przechodzi do `mSheetDrag`). Stan `rstMin`; `restPaint` pokazuje planszę tylko gdy `!rstMin`, czerwony chip `#lgRest` odlicza zawsze i po dotknięciu (`rstChipTap`) rozwija planszę. `restMiniPaint()`: pastylka czasu na Treningu dostaje `.is-rest` („Przerwa 1:04”, pomarańcz z wypełnieniem postępu `--rst-p`, tap → `gymPillTimeTap`), kulka Trening w menu dostaje `.nav-rst` (czas + zamykający się pierścień SVG). `navTap('gym')` w czasie przerwy → `rstExpand()` (przejście na Trening, otwarcie okna ćwiczenia z przerwy i plansza). Otwarcie innego ćwiczenia w trakcie przerwy zostawia ją zwiniętą. `rstFit` czeka, aż okno ma wysokość (tarcza była za mała po rozwinięciu z pastylki). `rstGhost()`: 450 ms po otwarciu planszy „Zakończ przerwę” i „Zwiń” nie reagują (opóźnione kliknięcie z kulki, która leży pod „Zakończ przerwę”). Kod przerwy trafił do repo razem z commitem `b93d9dc` innej sesji (Wrap), poprawki i wersja w osobnym commicie. Bez nowych kluczy localStorage.
+
+**Commity (1):**
+
+- `b93d9dc` 2026-12-14 — 4.122.0: Wrap - slajd Rekordy (zawiera też kod zwijania przerwy)
 
 ### 4.122.0 · MINOR · 2026-12-10
 
