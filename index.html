@@ -3206,7 +3206,20 @@ body.gymv2-bg .pg-bg{display:block;}
 .lg-chip.c-sets .ph,.lg-chip.c-sets .ph svg,.lg-chip.c-reps .ph,.lg-chip.c-reps .ph svg{color:var(--m-white);}
 .lg-chip.rest{background:var(--m-orange);color:var(--m-white);border-color:transparent;transition:background-color var(--m-dur-quick) ease;}
 .lg-chip.rest .ph,.lg-chip.rest .ph svg{color:var(--m-white);}
-.lg-chip.rest.is-count{background:var(--m-danger);}
+.lg-chip.rest.is-count{background:var(--m-danger);cursor:pointer;}
+/* zwinięta przerwa (4.123.0): pastylka czasu na Treningu i kulka Treningu w menu */
+.gy-pill-time.is-rest{background:linear-gradient(rgba(255,255,255,.26),rgba(255,255,255,.26)) left/calc(var(--rst-p,0) * 100%) 100% no-repeat,var(--m-orange);color:var(--m-white);border-color:transparent;}
+.gy-pill-time.is-rest .ph,.gy-pill-time.is-rest .ph svg{color:var(--m-white);}
+.nav-item[data-route="gym"]{position:relative;}
+.nav-rst{position:absolute;inset:-6px;display:flex;align-items:center;justify-content:center;pointer-events:none;}
+.nav-rst svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg);overflow:visible;}
+.nav-rst circle{fill:none;stroke-width:3;}
+.nav-rst-tr{stroke:color-mix(in srgb,var(--m-orange) 18%,transparent);}
+.nav-rst-pr{stroke:var(--m-orange);stroke-linecap:round;}
+.nav-rst b{position:relative;font-size:var(--m-fs-sm);font-weight:500;letter-spacing:-.01em;color:var(--m-ink);font-variant-numeric:normal;}
+.nav-item.active .nav-rst b{color:var(--m-white);}
+.nav-item.is-rest>.ph{opacity:0;}
+.nav-item:not(.is-rest) .nav-rst{display:none;}
 .lg-ai{border-radius:var(--m-r-sm);padding:16px;color:var(--m-white);display:flex;flex-direction:column;gap:14px;background:linear-gradient(47deg,var(--m-ai-fill-from) 9%,var(--m-ai-fill-mid) 66%,var(--m-ai-fill-to) 100%);border:.5px solid rgba(222,116,255,.55);box-shadow:inset 0 0 15px rgba(161,0,255,.9),inset 0 0 6px rgba(222,116,255,.5);}
 .lg-ai-h{display:flex;align-items:center;gap:15px;font-size:var(--m-fs-xs);font-weight:500;letter-spacing:.04em;text-transform:uppercase;color:rgba(255,255,255,.82);}
 .lg-ai-h .ph, .lg-ai-h .ph svg{width:16px;height:16px;display:block;flex:none;}
@@ -4107,6 +4120,10 @@ button.stv2-bt{cursor:pointer;}
 .rst-tk i{position:absolute;left:50%;top:0;width:4px;height:15%;margin-left:-2px;border-radius:2px;background:var(--m-white);transform-origin:50% 100%;}
 .rst-mid{position:absolute;inset:18%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;}
 .rst-time{font-size:76px;font-weight:200;letter-spacing:-.02em;line-height:1;}
+.rst-min{position:absolute;z-index:2;top:12px;left:10px;height:40px;padding:0 10px 0 9px;display:flex;align-items:center;gap:6px;border:0;background:none;color:var(--m-white);font-family:inherit;cursor:pointer;}
+.rst-min svg{width:22px;height:22px;flex:none;}
+.rst.is-drag{transition:none;}
+.rst.is-snap{transition:transform var(--m-dur-snap) var(--m-ease-sheet),opacity var(--m-dur-snap) ease;}
 .rst-end{position:relative;z-index:1;margin-top:auto;width:100%;height:55px;border-radius:var(--m-r-pill);border:0;background:var(--m-white);color:var(--m-orange);
   font-family:inherit;font-size:var(--m-fs-base);font-weight:500;letter-spacing:.12em;text-transform:uppercase;cursor:pointer;}
 @media (prefers-reduced-motion:no-preference){
@@ -4410,7 +4427,7 @@ html.gymdeck-lock, html.gymdeck-lock body{overflow:hidden;height:100dvh;touch-ac
 .wr-cond--streak{font-size:205px;letter-spacing:-.0464em;line-height:.9;}
 .wr-cond--name{font-size:40px;font-weight:900;letter-spacing:.05em;line-height:1.1;}
 .wr-s--mascot.wr-ctr .wr-stage{padding-top:6px;}
-.wr-s--pr .wr-stage{padding-top:52px;}
+.wr-s--mascot.wr-s--pr .wr-stage{padding-top:50px;} .wr-s--pr .wr-cond--pr{margin-top:-24px;}
 .wr-ov .wr-dot{width:131px;height:131px;right:22px;bottom:calc(env(safe-area-inset-bottom) + 76px);rotate:12deg;background:linear-gradient(rgba(251,236,227,.42),rgba(251,236,227,.42)),url(icons/wrap/jedwab.webp) center/cover;}   /* Figma 1616:304: kółko w folii holo, przechylone */
 .wr-ov .wr-dot b{font-size:44px;font-weight:600;letter-spacing:-.02em;} .wr-ov .wr-dot b small{font-size:30px;font-weight:500;letter-spacing:0;} .wr-ov .wr-dot span{font-size:14px;font-weight:600;}
 .wr-stack{display:flex;flex-direction:column;gap:5px;width:100%;}
@@ -4897,7 +4914,7 @@ document.addEventListener('gesturechange', function(e){ e.preventDefault(); });
         <div class="gy-pill" id="gymV2PillEx"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M5.5 12.6 10 17l8.6-9.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span id="gymV2PillExTxt">0/0</span></div>
         <div class="gy-pill" id="gymV2PillKg"><span class="ph" data-ph="barbell"></span><span id="gymV2PillKgTxt">0 kg</span></div>
         <div class="gy-pill gy-pill-date" id="gymV2PillDate" hidden><span class="ph" data-ph="calendar-dots"></span><span id="gymV2PillDateTxt"></span></div>
-        <button type="button" class="gy-pill gy-pill-time" id="gymV2PillTime" onclick="openLiveTime()" aria-label="Czas treningu"><span class="ph" data-ph="clock-countdown"></span><span id="gymV2PillTimeTxt">0:00</span></button>
+        <button type="button" class="gy-pill gy-pill-time" id="gymV2PillTime" onclick="gymPillTimeTap()" aria-label="Czas treningu"><span class="ph" data-ph="clock-countdown"></span><span id="gymV2PillTimeTxt">0:00</span></button>
       </div>
 
       <div class="gymv2-no-plan hidden" id="gymV2NoPlan">
@@ -6883,6 +6900,7 @@ const T_EN = {
   restNotifAskBody: 'If the screen turns off during the rest, a notification will tell you it is time for the next set. The system will ask for permission next.',
   restNotifTitle: 'Rest is over', restNotifBody: 'time for the next set',
   restOvLabel: 'Rest', restOvEnd: 'End rest', restOvNext: (n,m)=>`Next: set ${n} of ${m}`, restOvOf: c=>`of ${c}`,
+  restOvMin: 'Hide', restOvMinA11y: 'Hide the rest screen', restOvOpen: 'Show rest', restPill: c=>`Rest ${c}`,
   suggestTime: 'Try to hold the full time on every set. If it feels easy, add a few seconds.',
   suggestCardio: 'Start easy and build the pace gradually. Next time, try adding a minute or a bit more speed.',
   customGroupFallback: 'Custom',
@@ -13404,6 +13422,7 @@ window.addEventListener('scroll', e=>{
   }
 }, { capture: true, passive: true });
 function navTap(route){
+  if(route === 'gym' && restTimer && !gymFinDismissFn && rstExpand()) return;   // w trakcie przerwy kulka Treningu rozwija ekran przerwy
   const target = (previewMode && PREVIEW_ROUTES[route]) ? PREVIEW_ROUTES[route] : route;
   // Maciej: the History nav icon always lands on today — after browsing
   // other months/years there was no way back to the current day.
@@ -13439,6 +13458,7 @@ function renderBottomNavForContext(){
     `<button class="nav-item${it.cls?' '+it.cls:''}" data-route="${it.route}" onclick="navTap('${it.route}')" aria-label="${t(it.labelKey, it.label)}"><span class="ph" data-ph="${it.icon}"></span></button>`
   ).join('');
   navBlobReady = false;   // fresh blob element — first positionNavBlob() should jump, not glide
+  if(restTimer) setTimeout(restTick, 0);   // nowe menu od razu z zegarem przerwy (po hydratePhIcons)
   // hydratePhIcons() only ran once at page load against the original
   // static markup — freshly-injected [data-ph] spans need it re-run
   // explicitly, or they stay empty (caught via screenshot: all 5 nav
@@ -14426,6 +14446,7 @@ function openExercisePopupV2(ex){
       ? {...ex, sets: draft.setValues.length || ex.sets, setValues: draft.setValues.map(s=>({...s})), rpe: draft.rpe || '', notes: draft.notes || ''}
       : {...ex, sets: freshSets.length || ex.sets, setValues: freshSets, rpe:'', notes:''};
   popupShowWarning = false;
+  if(restTimer && ex.name !== restTimer.exName) rstMin = true;   // inne ćwiczenie w trakcie przerwy (np. superseria): okno bez planszy, przerwa w pastylce
   // snapshot of what's saved for a done exercise — X compares against it
   popupExercise._saved = already ? JSON.stringify(already.setValues.filter(s=>setIsLogged(s, ex.equipment === 'masa ciała'))) : null;
   popupExercise.planned = already ? (already.planned || already.sets) : (draft && draft.planned) ? draft.planned : (freshSets.length || ex.sets);
@@ -15213,7 +15234,8 @@ function restStart(ex, startedAt){
   if(sec <= 0) return;
   const endAt = (startedAt || Date.now()) + sec*1000;
   if(endAt < Date.now() - 5000) return; // already over long ago: same "stale" rule as restTick, no chip, no buzz
-  restTimer = { endAt, total: sec, exName: ex.name, iv: setInterval(restTick, 250) };
+  restTimer = { endAt, total: sec, exName: ex.name, ex, iv: setInterval(restTick, 250) };
+  rstMin = false;   // nowa przerwa zawsze startuje na pełnym ekranie
   restTick();
   if(restTimer) restNotifSchedule(restTimer);
 }
@@ -15232,14 +15254,81 @@ function restTick(){
   restPaint(left);
 }
 function restPaint(left){
-  const live = left !== null && popupExercise && restTimer && restTimer.exName === popupExercise.name;
-  rstPaint(!!live);
+  const on = left !== null && !!restTimer;
+  rstPaint(on && !!popupExercise && !rstMin);
+  restMiniPaint(on ? left : null);
   const chip = document.getElementById('lgRest');
   if(!chip) return;
   const txt = document.getElementById('lgRestTxt');
-  chip.classList.toggle('is-count', !!live);
-  if(txt) txt.textContent = live ? fmtRestClock(left) : (popupExercise ? popupExercise.rest : '');
+  chip.classList.toggle('is-count', on);
+  chip.setAttribute('aria-label', on ? t('restOvOpen','Pokaż przerwę') : '');
+  if(txt) txt.textContent = on ? fmtRestClock(left) : (popupExercise ? popupExercise.rest : '');
 }
+/* ---- Zwinięta przerwa (4.123.0) ----
+   „Zwiń” albo ściągnięcie planszy w dół chowa ekran przerwy, odliczanie biegnie dalej. Czas widać wtedy
+   w trzech miejscach: czerwona pastylka w każdym oknie ćwiczenia, pastylka czasu na Treningu („Przerwa 1:04”)
+   i kulka Treningu w dolnym menu (czas + domykająca się obręcz). Dotknięcie któregokolwiek rozwija planszę. */
+let rstMin = false;
+const RST_NAV_R = 27.5, RST_NAV_C = 2 * Math.PI * RST_NAV_R;
+function restMiniPaint(left){
+  const on = left !== null && !!restTimer;
+  const p = on ? Math.max(0, Math.min(1, 1 - left / (restTimer.total || 1))) : 0;
+  const clock = on ? fmtRestClock(left) : '';
+  // Trening: pastylka czasu treningu na czas przerwy pokazuje przerwę (liveRender jej wtedy nie nadpisuje)
+  const pill = document.getElementById('gymV2PillTime');
+  if(pill){
+    const was = pill.classList.contains('is-rest');
+    pill.classList.toggle('is-rest', on);
+    if(on){
+      pill.style.setProperty('--rst-p', p.toFixed(4));
+      pill.setAttribute('aria-label', t('restOvOpen','Pokaż przerwę'));
+      const txt = document.getElementById('gymV2PillTimeTxt');
+      if(txt) txt.textContent = t('restPill', 'Przerwa ' + clock, clock);
+    } else if(was){
+      pill.style.removeProperty('--rst-p');
+      pill.setAttribute('aria-label', t('gymPillTime','Czas treningu'));
+      liveRender();
+    }
+  }
+  // dolne menu: kulka Treningu
+  const nb = document.querySelector('#bottomNav .nav-item[data-route="gym"]');
+  if(nb){
+    let r = nb.querySelector('.nav-rst');
+    if(on && !r){
+      r = document.createElement('span');
+      r.className = 'nav-rst'; r.setAttribute('aria-hidden','true');
+      r.innerHTML = `<svg viewBox="0 0 62 62"><circle class="nav-rst-tr" cx="31" cy="31" r="${RST_NAV_R}"/><circle class="nav-rst-pr" cx="31" cy="31" r="${RST_NAV_R}" stroke-dasharray="${RST_NAV_C.toFixed(2)}"/></svg><b></b>`;
+      nb.appendChild(r);
+    }
+    nb.classList.toggle('is-rest', on);
+    if(on){
+      r.querySelector('.nav-rst-pr').style.strokeDashoffset = (RST_NAV_C * (1 - p)).toFixed(2);
+      r.querySelector('b').textContent = clock;
+    }
+  }
+}
+// Rozwiń planszę: z okna ćwiczenia od razu; z Treningu albo z menu otwiera okno ćwiczenia, którego dotyczy przerwa.
+function rstExpand(){
+  if(!restTimer) return false;
+  haptic('light');
+  rstMin = false;
+  if(popupExercise){ restTick(); return true; }
+  const gymRoute = (previewMode && PREVIEW_ROUTES.gym) || 'gym';
+  if(!String(currentRoute || '').startsWith('gym')) goRoute(gymRoute);
+  openExercisePopupV2(restTimer.ex);
+  restTick();
+  return true;
+}
+function rstChipTap(){ if(restTimer) rstExpand(); }
+function gymPillTimeTap(){ if(!rstExpand()) openLiveTime(); }
+function rstMinimize(){
+  if(!restTimer) return;
+  rstMin = true;
+  rstEnding = false;
+  rstClose();
+  restTick();
+}
+function rstMinTap(){ haptic('light'); rstMinimize(); }
 
 /* ---- Ekran przerwy (4.117.0): plansza nad oknem ćwiczenia, CSS „.rst” ----
    Siedzi w #exercisePopupSheetV2 (poza #exercisePopupBoxV2), więc przeżywa każdy re-render okna.
@@ -15254,7 +15343,8 @@ function rstBuild(){
   if(rstEl && rstEl.parentNode === sheet) return rstEl;
   const o = document.createElement('div');
   o.className = 'rst'; o.id = 'rstOv'; o.setAttribute('role','timer'); o.setAttribute('aria-hidden','true');
-  o.innerHTML = `<div class="rst-top">
+  o.innerHTML = `<button type="button" class="rst-min m-press" onclick="rstMinTap()" aria-label="${escHtml(t('restOvMinA11y','Zwiń przerwę'))}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M5 9l7 7 7-7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="rst-lab">${t('restOvMin','Zwiń')}</span></button>
+    <div class="rst-top">
       <span class="rst-lab rst-in" style="--i:0">${t('restOvLabel','Przerwa')}</span>
       <div class="rst-name rst-in" id="rstName" style="--i:1"></div>
       <div class="rst-next rst-in" id="rstNext" style="--i:2"></div>
@@ -15266,12 +15356,13 @@ function rstBuild(){
     <button type="button" class="rst-end m-press rst-in" style="--i:4" onclick="rstEndTap()">${t('restOvEnd','Zakończ przerwę')}</button>`;
   sheet.appendChild(o);
   rstEl = o; rstBars = [...o.querySelectorAll('.rst-tk i')];
+  rstWireDrag(o);
   return o;
 }
 function rstEndTap(){ haptic('light'); rstEnding = false; restStop(); }
 // „Następna: seria 3 z 4” + ostatnia wartość; po ostatniej serii nic
 function rstNextHtml(){
-  const ex = popupExercise; if(!ex) return '';
+  const ex = (restTimer && restTimer.ex) || popupExercise; if(!ex) return '';
   const sv = ex.setValues || [];
   const bw = ex.equipment === 'masa ciała';
   const logged = sv.filter(s=> setIsLogged(s, bw));
@@ -15290,7 +15381,8 @@ function rstOpen(){
   const o = rstBuild(); if(!o) return;
   clearTimeout(rstCloseT);
   rstTotal = restTimer ? restTimer.total : 0;
-  o.querySelector('#rstName').textContent = popupExercise ? popupExercise.name : '';
+  const rex = (restTimer && restTimer.ex) || popupExercise;
+  o.querySelector('#rstName').textContent = rex ? rex.name : '';
   o.querySelector('#rstOf').textContent = t('restOvOf', 'z ' + fmtRestClock(rstTotal), fmtRestClock(rstTotal));
   o.querySelector('#rstNext').innerHTML = rstNextHtml();
   o.querySelector('#rstRing').classList.remove('is-pop');
@@ -15300,8 +15392,10 @@ function rstOpen(){
 }
 // Nazwa: 40 px, mniejsza tylko gdy nie mieści się w dwóch linijkach. Zegar: dokładnie na środku okna,
 // a gdy tam zachodzi na nazwę albo przycisk (niższy ekran), na środku wolnego miejsca między nimi.
-function rstFit(){
+function rstFit(tries){
   const o = rstEl; if(!o || !rstShown) return;
+  // okno ćwiczenia jeszcze ukryte (plansza otwarta razem z oknem, np. z pastylki na Treningu): zmierz w następnej klatce
+  if(!o.offsetHeight){ if((tries || 0) < 20) requestAnimationFrame(()=> rstFit((tries || 0) + 1)); return; }
   const name = o.querySelector('#rstName');
   const sizes = [40, 36, 32, 28, 26];
   for(const px of sizes){
@@ -15322,6 +15416,61 @@ function rstFit(){
 function rstClose(){
   rstShown = false;
   if(rstEl){ rstEl.classList.remove('on'); rstEl.setAttribute('aria-hidden','true'); }
+}
+// Ściągnięcie planszy w dół = „Zwiń”. Plansza jedzie 1:1 z palcem; dotyk nie dochodzi do okna ćwiczenia
+// (mSheetDrag zamknąłby całe okno). Puszczenie za 25% wysokości albo rzut: zwinięcie, inaczej powrót.
+function rstWireDrag(o){
+  let st = null, y0 = 0, x0 = 0, dy = 0, lastY = 0, lastT = 0, vY = 0;
+  const stop = e=> e.stopPropagation();
+  o.addEventListener('touchstart', e=>{
+    stop(e);
+    if(e.touches.length !== 1 || !rstShown){ st = null; return; }
+    const t = e.touches[0]; x0 = t.clientX; y0 = lastY = t.clientY; lastT = e.timeStamp; dy = 0; vY = 0; st = 'pending';
+  }, {passive:true});
+  o.addEventListener('touchmove', e=>{
+    stop(e);
+    if(st !== 'pending' && st !== 'drag') return;
+    const t = e.touches[0];
+    if(st === 'pending'){
+      const ddx = t.clientX - x0, ddy = t.clientY - y0;
+      if(ddy > 0 && ddy >= Math.abs(ddx) && e.cancelable){ st = 'drag'; o.classList.add('is-drag'); }
+      else { st = null; return; }
+    }
+    e.preventDefault();
+    dy = Math.max(0, t.clientY - y0);
+    if(e.timeStamp !== lastT){ vY = (t.clientY - lastY) / (e.timeStamp - lastT); lastY = t.clientY; lastT = e.timeStamp; }
+    o.style.transform = 'translateY(' + dy.toFixed(1) + 'px)';
+    o.style.opacity = Math.max(.2, 1 - dy / (o.offsetHeight || 1)).toFixed(3);
+  }, {passive:false});
+  const end = e=>{
+    stop(e);
+    if(st !== 'drag'){ st = null; return; }
+    st = null;
+    o.classList.remove('is-drag');
+    const h = o.offsetHeight || 1;
+    if(dy > h * .25 || vY > .5){
+      const from = getComputedStyle(o).opacity;
+      const a = o.animate([{transform:'translateY(' + dy.toFixed(1) + 'px)', opacity:from}, {transform:'translateY(' + h + 'px)', opacity:0}],
+        {duration: Math.round(Math.min(300, Math.max(160, (h - dy) / Math.max(vY, 1.5)))), easing: MOTION.throw, fill:'forwards'});
+      let done = false;
+      const land = ()=>{
+        if(done) return; done = true;
+        o.style.transition = 'none';
+        rstMinimize();
+        o.style.transform = ''; o.style.opacity = '';
+        a.cancel();
+        void o.offsetWidth; o.style.transition = '';
+      };
+      a.onfinish = land; setTimeout(land, 360);
+      haptic('light');
+    } else {
+      o.classList.add('is-snap');
+      o.style.transform = ''; o.style.opacity = '';
+      setTimeout(()=> o.classList.remove('is-snap'), 320);
+    }
+  };
+  o.addEventListener('touchend', end);
+  o.addEventListener('touchcancel', end);
 }
 function rstPaint(live){
   if(live){
@@ -16167,7 +16316,7 @@ function renderExercisePopupV2(animate){
         <div class="lg-chips">
           <span class="lg-chip c-sets">${ph('stack')}<span>${t('statSetsCount', `${ex.sets} ${plPlural(ex.sets,'seria','serie','serii')}`, ex.sets)}</span></span>
           <span class="lg-chip c-reps">${ph('arrow-clockwise')}<span>${time ? escHtml(fmtDur(timeDurFor(ex), ex.perSide)) : `${ex.repLow}-${ex.repHigh} ${t('repsUnit','powt.')}`}</span></span>
-          ${parseRestSeconds(ex.rest) > 0 ? `<span class="lg-chip rest" id="lgRest">${ph('clock-countdown')}<span id="lgRestTxt">${escHtml(ex.rest)}</span></span>` : ''}
+          ${parseRestSeconds(ex.rest) > 0 || restTimer ? `<span class="lg-chip rest" id="lgRest" role="button" tabindex="0" onclick="rstChipTap()">${ph('clock-countdown')}<span id="lgRestTxt">${escHtml(ex.rest)}</span></span>` : ''}
         </div>
         <div class="lg-sum" id="lgSum" aria-live="polite" hidden></div>
       </div>
@@ -25026,6 +25175,7 @@ function liveRender(){
   if(!pill || !txt) return;
   const g = gymLive;
   pill.classList.toggle('is-paused', g.started && !g.running && g.manualMin == null);
+  if(restTimer && pill.classList.contains('is-rest')) return;   // w trakcie przerwy pastylka pokazuje przerwę (restMiniPaint)
   txt.textContent = g.manualMin != null ? g.manualMin + ' min' : !g.started ? '0:00' : (!g.running ? t('gymPaused','Wstrzymano') : fmtLiveClock(liveElapsedMs(Date.now())));
 }
 function gymSessionVolumeKg(){
