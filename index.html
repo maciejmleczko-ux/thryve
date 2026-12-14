@@ -4474,7 +4474,11 @@ html.gymdeck-lock, html.gymdeck-lock body{overflow:hidden;height:100dvh;touch-ac
 /* karty Wrap (wrapFc, Figma 1610:6): szklana koszulka, folia holo; przód = duża liczba serii + postać, rewers = szklana ikona 3D + 6 statystyk; --u = 1/332 szerokości karty */
 .wr-deck{--cw:min(262px,66vw,31vh);position:relative;width:var(--cw);height:calc(var(--cw) * 1.848 + 24px);margin:4px auto 0;perspective:1100px;flex:none;}
 .wr-deck--solo{height:calc(var(--cw) * 1.3614);}
-.wr-s--type .wr-deck{--cw:min(300px,74vw,40vh);margin:6px auto 10px;}
+/* typ treningowy: nazwa w dwóch liniach za szklanym obiektem */
+.wr-type{position:relative;width:100%;display:flex;flex-direction:column;align-items:center;margin:4px 0 6px;}
+.wr-cond--type{width:100%;font-size:118px;line-height:.86;letter-spacing:0;color:var(--m-page-top);}
+.wr-type .wr-a-pop{position:relative;z-index:1;margin-top:-34px;}   /* obiekt nachodzi tylko na dół drugiej linii, nazwa zostaje czytelna */
+.wr-type-obj{display:block;width:min(190px,48vw,23vh);height:auto;filter:drop-shadow(0 24px 40px rgba(0,0,0,.35));}
 .wr-fc{--u:calc(var(--cw) / 332);text-align:left;position:absolute;left:0;top:0;width:var(--cw);height:calc(var(--u) * 452);transform-style:preserve-3d;}
 .wr-fc--mini{transform:translate(calc((var(--k) - 1.5) * (var(--cw) * .32 + 6px)), calc(var(--cw) * .924 + 20px)) scale(.32);}
 .wr-fc-side{position:absolute;inset:0;-webkit-backface-visibility:hidden;backface-visibility:hidden;filter:drop-shadow(0 calc(var(--u) * 18) calc(var(--u) * 24) rgba(20,16,30,.34));}
@@ -23113,6 +23117,14 @@ const WRAP_TYPE_PL = {
   steady: ['Jak w zegarku', 'Treningi trzymają rytm tydzień po tygodniu, bez długich przerw.', 'treningu w tygodniu, średnio'],
   all: ['Wszystkiego po trochu', 'Bez jednej ulubionej pory i jednej partii. Każdy trening wygląda trochę inaczej.', ''],
 };
+// nazwa typu w dwóch liniach o możliwie równej długości („Siła przede wszystkim” → „Siła przede” / „wszystkim”)
+function wrapTypeLines(tt){
+  const w = String(tt).split(' '); if(w.length < 2) return [tt];
+  let best = null; for(let i = 1; i < w.length; i++){ if(w[i - 1].length === 1) continue;   // „a, i, o, u, w, z” nie zostaje na końcu linii
+    const l = [w.slice(0, i).join(' '), w.slice(i).join(' ')], d = Math.max(l[0].length, l[1].length); if(!best || d < best[0]) best = [d, l]; }
+  if(!best) return [tt];
+  return best[1];
+}
 // typ treningowy → [tytuł, opis, wartość, podpis]
 function wrapTypeText(tp){
   const tx = t('wrType', WRAP_TYPE_PL)[tp.k];
@@ -23375,19 +23387,12 @@ function wrapSlides(m){
     A('up', 9, `<p class="wr-eye">${E(t('wrRgEye2', 'Najdłuższa seria'))}</p>`) + clock + A('up', 14, `<p class="wr-p wr-p--rg">${E(t('wrRgD', 'Twoja najdłuższa seria bez tygodnia przerwy.'))}</p>`) +
     A('up', 16, `<p class="wr-box-l">${E(t('wrRgBest', 'Najlepszy miesiąc'))}</p><p class="wr-box-m">${E(MONTH_NAMES[m.bestMonth])}</p><p class="wr-box-s">${bmN} ${E(bmWord)}</p>`, 'div', 'wr-box wr-box--glass') });
   if(m.type){
-    // typ treningowy jako Twoja karta zawodnika: obiekt 3D z Weavy zamiast zdjęcia, statystyki całego roku
-    const [tt, td, tv, tl] = wrapTypeText(m.type), [vn, vu] = wrapVol(m.volumeKg);
-    const li = Math.round((MOTION.dur.pop + WRAP_FC_WALK() * .82) / WR_STEP);   // opis wchodzi, kiedy karta wyląduje (wrapDeck)
-    const L = LANG === 'en' ? t('wrFcYou') : null, hrs = Math.round(m.durationMin / 60);
-    const lab = (i, n)=> L ? L[i] : [plPlural(n, 'trening', 'treningi', 'treningów'), plPlural(n, 'godzina', 'godziny', 'godzin'), 'podniesione', 'tyg. z rzędu', plPlural(n, 'rekord', 'rekordy', 'rekordów'), 'min na trening'][i];
-    const fo = { num: formatDashNum(m.workouts, 0), cap: [lab(0, m.workouts), LANG === 'en' ? `in ${y}` : `w roku ${y}`], art: `icons/wrap/type-${m.type.obj}.webp`, art3d: true,
-      g: t('wrFcType', 'Twój typ'), name: tt, rk: '', ico: 'icons/wrap/grp-laur.webp', foil: true, cls: 'wr-fc--hero',
-      stats: [[formatDashNum(m.workouts, 0), '', lab(0, m.workouts)], [formatDashNum(hrs, 0), '', lab(1, hrs)], [vn, vu, lab(2)],
-        [formatDashNum(m.streak, 0), '', lab(3)], [formatDashNum(m.records, 0), '', lab(4, m.records)], [formatDashNum(Math.round(m.durationMin / m.workouts), 0), '', lab(5)]] };
-    S.push({ sh: { k: 'type', card: fo, obj: m.type.obj, eye: t('wrTypeEye', 'Twój typ treningowy'), title: tt, p: td, v: tv, l: tl }, cls: 'wr-s--blue wr-ctr wr-s--type wr-s--hold', hold: true, ask: t('wrAskType', 'Jaki jest|Twój typ|*treningowy?*'), lead: WRAP_FC_STEP(),
+    // typ treningowy: ogromna nazwa w dwóch liniach za szklanym obiektem (bez karty; karta jest tylko na końcu, jako karta roku)
+    const [tt, td, tv, tl] = wrapTypeText(m.type), lines = wrapTypeLines(tt), img = `icons/wrap/typeg-${m.type.obj}.webp`;
+    S.push({ sh: { k: 'type', obj: m.type.obj, img, lines, eye: t('wrTypeEye', 'Twój typ treningowy'), title: tt, p: td, v: tv, l: tl }, cls: 'wr-s--blue wr-ctr wr-s--type', ask: t('wrAskType', 'Jaki jest|Twój typ|*treningowy?*'),
       html: A('up', 0, `<p class="wr-eye">${E(t('wrTypeEye', 'Twój typ treningowy'))}</p>`) +
-      `<div class="wr-deck wr-deck--solo">${wrapFc(fo, y)}</div>` +
-      A('up', li, `<p class="wr-p wr-p--type">${E(td)}</p>`) + A('up', li + 2, `<p class="wr-tag">${E(tv)} ${E(tl)}</p>`) });
+      `<div class="wr-type">${cond('up', 1, lines.map(E), 'wr-cond--type')}${A('pop', 3, `<img class="wr-type-obj" src="${img}" alt="" aria-hidden="true">`)}</div>` +
+      A('up', 5, `<p class="wr-p wr-p--type">${E(td)}</p>`) + A('up', 6, `<p class="wr-tag">${E(tv)} ${E(tl)}</p>`) });
   }
   // karta roku: przód = liczba treningów + yeti, rewers = symbol roku z liczbą + 6 wyników; użytkownik obraca ją palcem (wrapSpin)
   const yc = wrapYearCard(m);
@@ -24109,9 +24114,11 @@ async function wrapSlideBlob(sh, m, noImg){
         ctx.beginPath(); path(ctx); ctx.lineTo(x0 + w, y0 + h); ctx.lineTo(x0, y0 + h); ctx.closePath(); ctx.fillStyle = g; ctx.fill();
         ctx.beginPath(); path(ctx); ctx.strokeStyle = green; ctx.lineWidth = 12; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.stroke(); }
       txt(`${fmtW0(j.fromKg)} ${wUnit()}`, M + 44, by + bh - 40, 34, { w: 400, align: 'left' }); txt(`${fmtW0(j.toKg)} ${wUnit()}`, W - M - 44, by + bh - 40, 34, { w: 400, align: 'right' }); }
-  } else if(sh.k === 'type' && sh.card){
-    txt(sh.eye, CX, 300, 40, { w: 500, ls: .0884, up: true });
-    await fcDraw(sh.card, CX - 340, 370, 680);
+  } else if(sh.k === 'type'){
+    txt(sh.eye, CX, 330, 40, { w: 500, ls: .0884, up: true });
+    (sh.lines || [sh.title]).forEach((l, i)=> txt(l, CX, 640 + i * 250, 290, { ls: 0, up: true, max: IW }));
+    const ob = noImg ? null : await wrapImg(sh.img);
+    if(ob){ const s2 = 560 / Math.max(ob.width, ob.height), w2 = ob.width * s2, h2 = ob.height * s2; ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.35)'; ctx.shadowBlur = 70; ctx.shadowOffsetY = 40; ctx.drawImage(ob, CX - w2 / 2, 790, w2, h2); ctx.restore(); }
     const y = para(sh.p, CX, 1440, 46, IW, { w: 300 });
     tag(sh.v + ' ' + sh.l, CX, y + 60, '#ff580a', 88);
   } else if((sh.k === 'fin' || sh.k === 'fcm') && sh.card){
