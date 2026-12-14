@@ -4508,7 +4508,7 @@ html.gymdeck-lock, html.gymdeck-lock body{overflow:hidden;height:100dvh;touch-ac
 .wr-fc-holo--top{color:#17181d;text-align:center;}
 .wr-fc-holo--top .wr-fc-g{position:absolute;left:0;right:0;top:calc(var(--u) * 18);margin:0;}
 .wr-fc-holo--top .wr-fc-name{position:absolute;left:calc(var(--u) * 31);right:calc(var(--u) * 31);top:calc(var(--u) * 31);font-size:calc(var(--u) * var(--fs,20));line-height:.95;letter-spacing:.05em;}
-.wr-fc-ico{position:absolute;left:calc(var(--u) * 58.6);top:calc(var(--u) * 94);width:calc(var(--u) * 182.8);height:calc(var(--u) * 171);object-fit:contain;filter:drop-shadow(0 calc(var(--u) * 10) calc(var(--u) * 14) rgba(120,40,0,.28));}
+.wr-fc-ico{position:absolute;left:calc(var(--u) * 58.6);top:calc(var(--u) * 76);width:calc(var(--u) * 182.8);height:calc(var(--u) * 172);object-fit:contain;filter:drop-shadow(0 calc(var(--u) * 10) calc(var(--u) * 14) rgba(120,40,0,.28));}
 .wr-fc-panel{position:relative;flex:none;height:calc(var(--u) * 128);border-radius:calc(var(--u) * 14);background:#18191d;color:#fff;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(2,calc(var(--u) * 57.92));padding:calc(var(--u) * 6) calc(var(--u) * 21.6) 0;}
 .wr-fc-panel p{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(var(--u) * 7.7);min-width:0;}
 .wr-fc-panel p:not(:nth-child(3n+1)){padding-left:calc(var(--u) * 10.46);}
@@ -24049,8 +24049,8 @@ async function wrapSlideBlob(sh, m, noImg){
     let fp = 20 * u, NL = brk(fp); while(NL.length > 2 && fp > 12 * u){ fp -= .5 * u; NL = brk(fp); }
     NL.forEach((l, i)=> txt(l, cx, hy + 31 * u + fp * .8 + i * fp * .95, fp, { w: 800, ls: .05, c: ink2, max: 238 * u }));
     const sy = o.sym, si = noImg ? null : sy ? await wrapImg(`icons/wrap/sym-${sy.n}.webp`) : o.ico ? await wrapImg(o.ico) : null;
-    if(si){ const bw = 182.8 * u, bh = 171 * u, k = Math.min(bw / si.width, bh / si.height), iw = si.width * k, ih = si.height * k;
-      ctx.save(); ctx.shadowColor = 'rgba(120,40,0,.28)'; ctx.shadowBlur = 14 * u; ctx.shadowOffsetY = 10 * u; ctx.drawImage(si, hx + 58.6 * u + (bw - iw) / 2, hy + 94 * u + (bh - ih) / 2, iw, ih); ctx.restore(); }
+    if(si){ const bw = 182.8 * u, bh = 172 * u, k = Math.min(bw / si.width, bh / si.height), iw = si.width * k, ih = si.height * k;   // pole ikony na środku między nazwą a podpisem
+      ctx.save(); ctx.shadowColor = 'rgba(120,40,0,.28)'; ctx.shadowBlur = 14 * u; ctx.shadowOffsetY = 10 * u; ctx.drawImage(si, hx + 58.6 * u + (bw - iw) / 2, hy + 76 * u + (bh - ih) / 2, iw, ih); ctx.restore(); }
     if(sy && sy.cap){ ctx.font = scFont(600, 9 * u); scLetterSpacing(ctx, 9 * u * .14); const CL = []; let cur = '';
       plTypo(String(sy.cap)).toUpperCase().split(' ').forEach(wd=>{ const tt = cur ? cur + ' ' + wd : wd; if(ctx.measureText(tt).width > 260 * u && cur){ CL.push(cur); cur = wd; } else cur = tt; }); if(cur) CL.push(cur); scLetterSpacing(ctx, 0);
       CL.forEach((l, i)=> txt(l, cx, hy + 276 * u + i * 10.8 * u - (CL.length - 1) * 10.8 * u, 9 * u, { w: 600, ls: .14, c: ink2 })); }
