@@ -23675,7 +23675,9 @@ const WRS = (()=>{
   };
   document.addEventListener('visibilitychange', ()=>{ if(!ctx) return; if(document.hidden) ctx.suspend().catch(()=>{}); else if(musWant) ctx.resume().catch(()=>{}); });
   // „ambient” milknie przy przełączniku wyciszenia; na czas Wrapu z dźwiękiem „playback” (jak film), po zamknięciu wraca „ambient”
-  const sess = t=>{ try{ if(navigator.audioSession) navigator.audioSession.type = t; }catch(e){} };
+  const sess = t=>{ try{ if(navigator.audioSession) navigator.audioSession.type = t; }catch(e){}
+    // w aplikacji iOS WKWebView nie słucha navigator.audioSession: sesję przełącza wtyczka natywna
+    try{ const P = IS_NATIVE && window.Capacitor.Plugins && window.Capacitor.Plugins.MekkioSound; if(P && P.setPlayback) P.setPlayback({ on: t === 'playback' }).catch(()=>{}); }catch(e){} };
   const on = ()=>{ try{ const v = localStorage.getItem(WRAP_SND_KEY); return v === null ? !!soundOn : v === '1'; }catch(e){ return !!soundOn; } };
   return {
     on,
@@ -23690,12 +23692,12 @@ const WRS = (()=>{
       g.gain.cancelScheduledValues(t); g.gain.setValueAtTime(Math.max(0.0001, g.gain.value), t); g.gain.linearRampToValueAtTime(0.0001, t + MOTION.dur.exit / 1000);
       try{ s.stop(t + MOTION.dur.exit / 1000 + .05); }catch(e){}
     },
-    init(){   // wywołane z dotknięcia (otwarcie Wrap), inaczej Safari nie odblokuje dźwięku
+    init(){   // wywołane z dotknięcia (otwarcie Wrap), inaczej Safari nie odblokuje dźwięku; w aplikacji iOS pliki .m4a przychodzą ze statusem 0 (Capacitor), dane są
       const AC = window.AudioContext || window.webkitAudioContext; if(!AC) return;
       sess(musWant && on() ? 'playback' : 'ambient');
       if(!ctx){ try{ ctx = new AC(); }catch(e){ return; } }
       if(ctx.state === 'suspended') ctx.resume().catch(()=>{});
-      if(!loading) loading = Promise.all(['hit', 'tick', 'sparkle', 'success', 'pop', 'music'].map(n=> fetch(`icons/wrap/sfx/${n}.m4a`).then(r=> r.ok ? r.arrayBuffer() : Promise.reject(r.status))
+      if(!loading) loading = Promise.all(['hit', 'tick', 'sparkle', 'success', 'pop', 'music'].map(n=> fetch(`icons/wrap/sfx/${n}.m4a`).then(r=> (r.ok || r.status === 0) ? r.arrayBuffer() : Promise.reject(r.status))
         .then(a=> new Promise((res, rej)=> ctx.decodeAudioData(a, res, rej))).then(b=>{ buf[n] = b; if(n === 'music') musStart(); }).catch(()=>{})));
     },
     play(n, vol){

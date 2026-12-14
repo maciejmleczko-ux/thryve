@@ -16,10 +16,34 @@ public class MekkioSoundPlugin: CAPPlugin, CAPBridgedPlugin, AVAudioPlayerDelega
     public let jsName = "MekkioSound"
     public let pluginMethods: [CAPPluginMethod] = [
         CAPPluginMethod(name: "play", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "playEvent", returnType: CAPPluginReturnPromise)
+        CAPPluginMethod(name: "playEvent", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "setPlayback", returnType: CAPPluginReturnPromise)
     ]
 
     private var players: [AVAudioPlayer] = []
+    /// true while Mekkio Wrap plays its music: the web view's audio is heard with the
+    /// silent switch on (like a video) and the user's own music pauses; back to ambient on close.
+    private var longPlayback = false
+
+    @objc public func setPlayback(_ call: CAPPluginCall) {
+        let on = call.getBool("on") ?? false
+        DispatchQueue.main.async {
+            let session = AVAudioSession.sharedInstance()
+            self.longPlayback = on
+            do {
+                if on {
+                    try session.setCategory(.playback, mode: .default, options: [])
+                    try session.setActive(true)
+                } else if self.players.isEmpty {
+                    try? session.setActive(false, options: .notifyOthersOnDeactivation)
+                    try session.setCategory(.ambient, mode: .default, options: [])
+                }
+                call.resolve()
+            } catch {
+                call.reject("audio session: \(error.localizedDescription)")
+            }
+        }
+    }
 
     /// Signals that use an iOS system sound file instead of the app's own clip.
     /// health_notification = Health app alert, New/Fanfare = Fanfare, warsaw = Warsaw.
@@ -50,8 +74,10 @@ public class MekkioSoundPlugin: CAPPlugin, CAPBridgedPlugin, AVAudioPlayerDelega
         DispatchQueue.main.async {
             let session = AVAudioSession.sharedInstance()
             do {
-                try session.setCategory(.playback, mode: .default, options: [.mixWithOthers])
-                try session.setActive(true)
+                if !self.longPlayback {
+                    try session.setCategory(.playback, mode: .default, options: [.mixWithOthers])
+                    try session.setActive(true)
+                }
                 let player: AVAudioPlayer
                 if systemOK, let url = systemFile {
                     player = try AVAudioPlayer(contentsOf: url)
@@ -78,7 +104,7 @@ public class MekkioSoundPlugin: CAPPlugin, CAPBridgedPlugin, AVAudioPlayerDelega
 
     public func audioPlayerDidFinishPlaying(_ player: AVAudioPlayer, successfully flag: Bool) {
         players.removeAll { $0 === player }
-        if players.isEmpty {
+        if players.isEmpty && !longPlayback {
             // back to the plain ambient session so the rest of the app behaves as before
             let session = AVAudioSession.sharedInstance()
             try? session.setActive(false, options: .notifyOthersOnDeactivation)
