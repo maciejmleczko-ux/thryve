@@ -3208,7 +3208,7 @@ body.gymv2-bg .pg-bg{display:block;}
 .lg-chip.rest .ph,.lg-chip.rest .ph svg{color:var(--m-white);}
 .lg-chip.rest.is-count{background:var(--m-danger);cursor:pointer;}
 /* zwinięta przerwa (4.123.0): pastylka czasu na Treningu i kulka Treningu w menu */
-.gy-pill-time.is-rest{background:linear-gradient(rgba(255,255,255,.26),rgba(255,255,255,.26)) left/calc(var(--rst-p,0) * 100%) 100% no-repeat,var(--m-orange);color:var(--m-white);border-color:transparent;}
+.gy-pill-time.is-rest{background:linear-gradient(rgba(255,255,255,.26),rgba(255,255,255,.26)) right/calc(var(--rst-p,0) * 100%) 100% no-repeat,var(--m-orange);color:var(--m-white);border-color:transparent;}
 .gy-pill-time.is-rest .ph,.gy-pill-time.is-rest .ph svg{color:var(--m-white);}
 .nav-item[data-route="gym"]{position:relative;}
 .nav-rst{position:absolute;inset:-6px;display:flex;align-items:center;justify-content:center;pointer-events:none;}
@@ -15306,7 +15306,7 @@ function restMiniPaint(left){
     }
     nb.classList.toggle('is-rest', on);
     if(on){
-      r.querySelector('.nav-rst-pr').style.strokeDashoffset = (RST_NAV_C * (1 - p)).toFixed(2);
+      r.querySelector('.nav-rst-pr').style.strokeDashoffset = (RST_NAV_C * p).toFixed(2);   // łuk = zostało, jak tarcza przerwy
       r.querySelector('b').textContent = clock;
     }
   }
@@ -15325,13 +15325,20 @@ function rstExpand(){
 }
 function rstChipTap(){ if(restTimer) rstExpand(); }
 function gymPillTimeTap(){ if(!rstExpand()) openLiveTime(); }
+// Zwinięcie: plansza i okno ćwiczenia znikają razem, zostaje Trening z pastylką „Przerwa”
+// i kulką w menu (stamtąd dodasz ćwiczenie); chip w oknie liczy dalej po ponownym otwarciu.
 function rstMinimize(){
   if(!restTimer) return;
   rstMin = true;
   rstEnding = false;
   rstClose();
+  rstShieldUntil = Date.now() + 400;
+  if(popupExercise) closeExercisePopupV2();
   restTick();
 }
+// Po zwinięciu pod palcem jest X Treningu („Przerwij trening”): opóźnione kliknięcie nie może go trafić.
+let rstShieldUntil = 0;
+document.addEventListener('click', e=>{ if(Date.now() < rstShieldUntil){ e.stopPropagation(); e.preventDefault(); } }, true);
 // To samo dotknięcie, które rozwinęło planszę (kulka w menu leży pod „Zakończ przerwę”),
 // nie może jej od razu zamknąć: iOS potrafi dostarczyć opóźnione kliknięcie.
 let rstOpenAt = 0;
