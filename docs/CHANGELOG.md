@@ -143,6 +143,8 @@ Każdy wpis: numer wersji, typ (MAJOR/MINOR/PATCH), daty, opis dla użytkownika 
 
 **Uzupełnienie 2026-12-15 (ruch całego Wrapu):** przejście między slajdami to przejazd kamery w bok zamiast gaśnięcia: każdy slajd jest osobną sceną `.wr-scene` w `#wrapScenes`, nagłówek `#wrapHead` stoi nad nimi, a klasa slajdu (`wr-s--*`) siedzi na scenie i nagłówku, nie na `#wrapOverlay` (`wrapGo` / `wrapShow(i, dir)` / `wrapDrop`; przerwany przejazd rusza z bieżącego miejsca). Start treści: `wrapBase()` / `--wr-base`. Slajd ciężaru: stado szklanych zwierząt z dokładną liczbą (słonie od 6 t, hipopotamy od 1,5 t, konie niżej; `WR_HERD`, `wrapHerd`, pliki `*-chod.webp/.mov`) zamiast maskotki. Slajd partii: stykające się słupki od najmniejszego (`wrapGb`, `wrapGbT`, `wrapGbFit`), oddalenie, słupek zwycięzcy rośnie na cały ekran i zjeżdża, odsłaniając białą kartę; karta PNG przerysowana w tym samym stylu. Pełny film na slajdzie 1. Nowe tokeny `--m-dur-pan`, `--m-dur-zoom`. Naprawione: przy ograniczonym ruchu slajd 1 trwał około sekundy.
 
+**Uzupełnienie 2026-12-15 (dźwięk Wrapu):** nowa muzyka „Fractured riff flow” (`music.m4a`, stereo, 2 min, `MUS_VOL` .45, 1,45 s ciszy na początku); mocne wejście (`MUS_DROP`) trafia w slajd po intro, a przy wcześniejszym przejściu `WRS.musicDrop()` przeskakuje do niego z krótkim przenikaniem. Nowe pyknięcie (`pop.m4a`, `GAIN.pop` 1,5) i osobny dźwięk odkrycia karty w Top 5 (`card.m4a`). Poprawka: zakończenie starego źródła muzyki nie zeruje już nowo uruchomionego.
+
 **Commity (1):**
 
 - `335845b` 2026-12-10 — 4.121.1: ptaszek zapisuje domyślne wartości przy pierwszej serii nowego ćwiczenia
