@@ -145,6 +145,8 @@ Każdy wpis: numer wersji, typ (MAJOR/MINOR/PATCH), daty, opis dla użytkownika 
 
 **Uzupełnienie 2026-12-15 (dźwięk Wrapu):** nowa muzyka „Fractured riff flow” (`music.m4a`, stereo, 2 min, `MUS_VOL` .45, 1,45 s ciszy na początku); mocne wejście (`MUS_DROP`) trafia w slajd po intro, a przy wcześniejszym przejściu `WRS.musicDrop()` przeskakuje do niego z krótkim przenikaniem. Nowe pyknięcie (`pop.m4a`, `GAIN.pop` 1,5) i osobny dźwięk odkrycia karty w Top 5 (`card.m4a`). Poprawka: zakończenie starego źródła muzyki nie zeruje już nowo uruchomionego.
 
+**Uzupełnienie 2026-12-15 (różowa yeti):** kobiety (płeć z profilu, `iconSetIsFemale()`) widzą osobne filmy `wrap-{intro,rekordy,final}-f.mp4` z klatkami `-start` / `-end`, także w obrazach do udostępniania; wybór w `wrVidF()`, bez płci zostaje niebieski yeti. Filmy MP4 muszą mieć `moov` przed `mdat` (z indeksem na końcu intro nie ruszyło na iPhonie). Zabezpieczenie w `wrapVideo()`: film bez postępu przez 1,2 s zastępuje ostatnia klatka i teksty wchodzą. Obrazy karty roku liczą się dopiero, gdy karta stoi.
+
 **Commity (1):**
 
 - `335845b` 2026-12-10 — 4.121.1: ptaszek zapisuje domyślne wartości przy pierwszej serii nowego ćwiczenia

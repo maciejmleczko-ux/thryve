@@ -4313,8 +4313,9 @@ html.gymdeck-lock, html.gymdeck-lock body{overflow:hidden;height:100dvh;touch-ac
 /* wideo yeti na cały ekran pod treścią; po filmie przyciemnienie u góry i u dołu, żeby tekst był czytelny na ostatniej klatce */
 .wr-vid{position:absolute;inset:0;z-index:0;width:100%;height:100%;object-fit:cover;object-position:center 40%;pointer-events:none;background:var(--m-orange);transition:opacity var(--m-dur-fade) ease;}
 .wr-vid.is-out{opacity:0;}
-.wr-vid--intro{-webkit-mask-image:linear-gradient(to bottom,transparent,#000 14%);mask-image:linear-gradient(to bottom,transparent,#000 14%);}
+.wr-vid--intro,.wr-vid--rekordy.wr-vid--f{-webkit-mask-image:linear-gradient(to bottom,transparent,#000 14%);mask-image:linear-gradient(to bottom,transparent,#000 14%);}
 .wr-scene:not(.wr-vplay) .wr-vid--intro{transform:translateY(var(--wr-iy,20%));}   /* intro: po filmie yeti zjeżdża w dół i robi miejsce na nagłówek (hantla „2026” jest wysoko w kadrze) */
+@media (min-height:741px){ .wr-scene:not(.wr-vplay) .wr-vid--rekordy.wr-vid--f{transform:translateY(10%);} }   /* różowa yeti: po filmie zjeżdża, żeby hantla była pod napisem „rekordów”; na niskim ekranie panel zakryłby twarz */
 @media (prefers-reduced-motion:no-preference){ .wr-vid{transition:opacity var(--m-dur-fade) ease,transform var(--m-dur-in) var(--m-ease-sheet);} }
 .wr-vplay{color:var(--m-page-top);} .wr-hd.wr-vplay .wr-x{border-color:currentColor;background:transparent;}
 .wr-scene.wr-s--mascot::before{content:'';position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(180deg,rgba(128,26,0,.45),rgba(128,26,0,0) 50%,rgba(128,26,0,0) 72%,rgba(128,26,0,.3));opacity:0;transition:opacity var(--m-dur-fade) ease;}
@@ -23332,7 +23333,7 @@ function wrapSlides(m){
   // animacje Wrap (CSS, tylko przy braku ograniczenia ruchu): kind = up | pop | ch (litery) | zoom | spin; --i = kolejność (90 ms na krok)
   const A = (kind, i, inner, tag, cls) => `<${tag || 'div'} class="wr-a-${kind} ${cls || ''}" style="--i:${i}">${inner}</${tag || 'div'}>`;
   // wideo yeti (Kive, 4 s): gra raz, zatrzymuje się na ostatniej klatce, dopiero potem wchodzi tekst (s.after, wrapReveal)
-  const vid = n => `<video class="wr-vid wr-vid--${n}" src="icons/wrap/wrap-${n}.mp4" poster="icons/wrap/wrap-${n}-start.webp" muted playsinline preload="auto" disablepictureinpicture aria-hidden="true"></video>`;
+  const vid = n => `<video class="wr-vid wr-vid--${n}${wrVidF(n) !== n ? ' wr-vid--f' : ''}" src="icons/wrap/wrap-${wrVidF(n)}.mp4" poster="icons/wrap/wrap-${wrVidF(n)}-start.webp" muted playsinline preload="auto" disablepictureinpicture aria-hidden="true"></video>`;
   // delikatne zdjęcie siłowni (Magnific, czarno-białe) na slajdach bez yeti, powoli się przybliża
   const photo = n => `<img class="wr-photo" src="icons/wrap/bg-${n}.webp" alt="" aria-hidden="true" onerror="this.remove()">`;
   const num = (v, dec) => `<span class="wr-count" data-v="${v}" data-d="${dec}">${formatDashNum(v, dec)}</span>`;
@@ -24007,11 +24008,13 @@ const WR_VID_MS = 4040;   // długość filmów yeti z Kive (4 s, 24 kl./s)
 // rekordy przycięte (skok kamery na początku filmu), więc mają własną długość; intro gra całe (na początku widać całą sztangę „2026”)
 const WR_VID_RATE = {};
 const WR_VID_LEN = { rekordy: 3540 };
-const wrVidMs = n => WR_VID_LEN[n] || WR_VID_MS;
+// kobiety (płeć z profilu) widzą różową yeti: osobne filmy „-f”, wszystkie po 4 s; bez płci zostaje niebieski (jak ikony i karta roku)
+const wrVidF = n => iconSetIsFemale() && ['intro', 'rekordy', 'final'].includes(n) ? n + '-f' : n;
+const wrVidMs = n => wrVidF(n) === n && WR_VID_LEN[n] || WR_VID_MS;
 // odtwarza wideo slajdu; tekst wchodzi po końcu filmu. Ograniczony ruch, brak autoodtwarzania (np. tryb oszczędzania energii) albo błąd: od razu ostatnia klatka + tekst
 function wrapVideo(s, stage, idx){
-  const v = stage.querySelector('video.wr-vid'), end = `icons/wrap/wrap-${s.vid}-end.webp`;
-  const still = ()=>{ const im = document.createElement('img'); im.className = `wr-vid wr-vid--${s.vid}`; im.alt = ''; im.src = end; if(v && v.isConnected) v.replaceWith(im); wrapReveal(idx, true); };
+  const v = stage.querySelector('video.wr-vid'), fem = wrVidF(s.vid) !== s.vid, end = `icons/wrap/wrap-${wrVidF(s.vid)}-end.webp`;
+  const still = ()=>{ const im = document.createElement('img'); im.className = `wr-vid wr-vid--${s.vid}${fem ? ' wr-vid--f' : ''}`; im.alt = ''; im.src = end; if(v && v.isConnected) v.replaceWith(im); wrapReveal(idx, true); };
   if(!v || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return still();
   // film zostaje na ostatniej klatce (bez podmiany na obraz: podmiana w trakcie zjazdu yeti przeskakiwała na koniec ruchu)
   v.addEventListener('ended', ()=> wrapReveal(idx), { once: true });
@@ -24020,6 +24023,14 @@ function wrapVideo(s, stage, idx){
   const p = v.play();
   if(p && p.catch) p.catch(e=>{ if(e && e.name === 'AbortError') return; still(); });
   if(wrap.paused) v.pause();
+  // film, który nie rusza albo staje w połowie (iOS), nie może zabrać tekstu: po 1,2 s bez postępu od razu ostatnia klatka + tekst
+  let seen = -1, idle = 0; const w = wrap;
+  const tick = setInterval(()=>{
+    if(wrap !== w || w.i !== idx || w.revealed || !v.isConnected) return clearInterval(tick);
+    if(w.paused || document.hidden){ idle = 0; return; }
+    if(v.currentTime > seen + .01){ seen = v.currentTime; idle = 0; return; }
+    if((idle += 200) >= 1200){ clearInterval(tick); still(); }
+  }, 200);
 }
 function wrapReveal(idx, skip){
   if(!wrap || wrap.i !== idx || wrap.revealed) return;
@@ -24033,10 +24044,10 @@ function wrapReveal(idx, skip){
   wrapPrep(stage);
   if(s.vid === 'intro') wrapIntroFit(stage);
   if(skip && !window.matchMedia('(prefers-reduced-motion: reduce)').matches && wrap.anim && s.vid && wrap.anim.currentTime < wrVidMs(s.vid)) wrap.anim.currentTime = wrVidMs(s.vid);
-  if(s.fin){ WRS.play('success', .8); wrapCardPreview()?.catch(()=>{}); }
+  if(s.fin){ WRS.play('success', .8); const w = wrap; setTimeout(()=>{ if(wrap === w) wrapCardPreview()?.catch(()=>{}); }, (s.lead || 0) + MOTION.dur.race); }   // obrazy do udostępnienia dopiero, gdy karta stoi: liczenie blokuje klatki
 }
 // intro: yeti zjeżdża tak nisko, żeby hantla „2026” zaczynała się pod tekstem (wysokość tekstu zależy od telefonu i długości opisu)
-const WR_INTRO_BAR = .215;   // góra hantli w kadrze filmu intro (ułamki wysokości klatki 720×1280)
+const WR_INTRO_BAR = { m: { h: 1280, bar: .215, min: .12 }, f: { h: 1438, bar: .46, min: 0 } };   // góra hantli (u kobiet: sztangi) w kadrze filmu intro, ułamki wysokości klatki 720×h; min: najmniejszy zjazd
 function wrapIntroFit(stage){
   const v = stage.querySelector('.wr-vid--intro'); if(!v) return;
   const sr = stage.getBoundingClientRect(), H = v.offsetHeight, W = v.offsetWidth; if(!H) return;
@@ -24046,9 +24057,9 @@ function wrapIntroFit(stage){
   });
   // film leży w nakładce, nie w scenie: wszystko w układzie ekranu, bez bieżącego przesunięcia filmu
   const op = v.offsetParent ? v.offsetParent.getBoundingClientRect().top : 0;
-  const sc = Math.max(W / 720, H / 1280), dh = 1280 * sc, y0 = op + v.offsetTop + (H - dh) * .4;
-  const top = y0 + dh * WR_INTRO_BAR;
-  stage.style.setProperty('--wr-iy', Math.round(Math.max(H * .12, bottom + 12 - top)) + 'px');
+  const B = WR_INTRO_BAR[wrVidF('intro') === 'intro' ? 'm' : 'f'], sc = Math.max(W / 720, H / B.h), dh = B.h * sc, y0 = op + v.offsetTop + (H - dh) * .4;
+  const top = y0 + dh * B.bar;
+  stage.style.setProperty('--wr-iy', Math.round(Math.max(H * B.min, bottom + 12 - top)) + 'px');
 }
 // trzy obrazy karty roku (przód, tył, obie strony) liczone z wyprzedzeniem na ostatnim slajdzie, potem z pamięci; okno udostępniania czeka na tę samą obietnicę
 const WSH_V = ['front', 'back', 'mock'];
@@ -24191,10 +24202,11 @@ async function wrapSlideBlob(sh, m, noImg){
   const cover = (img, op, mode, posY, dy)=>{ const k = Math.max(W / img.width, H / img.height), iw = img.width * k, ih = img.height * k;
     ctx.save(); ctx.globalAlpha = op; ctx.globalCompositeOperation = mode || 'source-over'; ctx.drawImage(img, (W - iw) / 2, (H - ih) * posY + (dy || 0), iw, ih); ctx.restore(); };
   const vidN = { intro: 'intro', vol: 'ciezar', pr: 'rekordy' }[sh.k], photoN = { wk: 'treningi', ex: 'tecza', fcm: 'tecza', grp: 'partia', rg: 'regularnosc' }[sh.k];
-  const img = noImg || sh.k === 'type' || sh.k === 'fin' || sh.k === 'grp' || sh.herd ? null : await wrapImg(vidN ? `icons/wrap/wrap-${vidN}-end.webp` : `icons/wrap/bg-${photoN}.webp`);
+  const img = noImg || sh.k === 'type' || sh.k === 'fin' || sh.k === 'grp' || sh.herd ? null : await wrapImg(vidN ? `icons/wrap/wrap-${wrVidF(vidN)}-end.webp` : `icons/wrap/bg-${photoN}.webp`);
   if(img && vidN){
-    cover(img, 1, null, .4, sh.k === 'intro' ? H * .27 : 0);
-    if(sh.k === 'intro'){ const g = ctx.createLinearGradient(0, H * .27, 0, H * .4); g.addColorStop(0, orange); g.addColorStop(1, 'rgba(255,51,0,0)'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H * .4); ctx.fillStyle = orange; ctx.fillRect(0, 0, W, H * .27); }
+    const low = sh.k === 'intro' && wrVidF('intro') === 'intro';   // różowa yeti stoi nisko w kadrze, nie trzeba jej zsuwać
+    cover(img, 1, null, .4, low ? H * .27 : 0);
+    if(low){ const g = ctx.createLinearGradient(0, H * .27, 0, H * .4); g.addColorStop(0, orange); g.addColorStop(1, 'rgba(255,51,0,0)'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H * .4); ctx.fillStyle = orange; ctx.fillRect(0, 0, W, H * .27); }
     const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, 'rgba(128,26,0,.45)'); g.addColorStop(.5, 'rgba(128,26,0,0)'); g.addColorStop(.72, 'rgba(128,26,0,0)'); g.addColorStop(1, 'rgba(128,26,0,.3)');
     ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
   }
