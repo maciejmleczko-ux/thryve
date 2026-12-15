@@ -70,6 +70,8 @@
   --m-dur-fill:.7s;        /* rozlew zieleni po zapisie serii */
   --m-dur-auto:3s;         /* odliczanie do automatycznego zapisu serii (== LG_COMMIT_MS) */
   --m-dur-race:1.3s;       /* wyścig pasków w Mekkio Wrap (partie): wszystkie ruszają razem, zwycięzca znany dopiero na mecie */
+  --m-dur-pan:1.15s;       /* partie w Mekkio Wrap: przejazd kamery o jeden słupek */
+  --m-dur-zoom:2.1s;       /* partie w Mekkio Wrap: oddalenie do całego wykresu */
   --m-dur-story:5s;        /* jeden slajd podsumowania roku (Mekkio Wrap), potem automatycznie następny */
   --m-dur-deal:1.8s;       /* jedna karta w Mekkio Wrap: wychodzi rewersem, odwraca się, chwilę stoi do przeczytania, odjeżdża do rzędu */
   --m-dur-ask:1.6s;        /* pytanie przed odpowiedzią w Mekkio Wrap („Zgadniesz…?”), potem wchodzi liczba */
@@ -4297,23 +4299,27 @@ html.gymdeck-lock, html.gymdeck-lock body{overflow:hidden;height:100dvh;touch-ac
 /* ---- Mekkio Wrap (#wrapOverlay): podsumowanie roku, pełny ekran w stylu stories. Kolor tła zmienia klasa slajdu (.wr-s--*) ---- */
 .wr-ov{position:fixed;inset:0;z-index:9700;display:flex;flex-direction:column;gap:14px;box-sizing:border-box;padding:calc(env(safe-area-inset-top) + 10px) 20px calc(env(safe-area-inset-bottom) + 28px);touch-action:none;-webkit-user-select:none;user-select:none;color:#fff;background:var(--wr-bg,#17181b);transition:background-color var(--m-dur-fade) ease;font-family:var(--m-font);overflow:hidden;}
 .wr-ov.hidden{display:none;}
+/* jedno ujęcie: każdy slajd to osobna scena, a przejście to przejazd kamery w bok (stara scena wyjeżdża, nowa wjeżdża tuż za nią). Klasa slajdu siedzi na scenie i na nagłówku, nie na nakładce */
+.wr-scenes{position:absolute;inset:0;z-index:0;}
+.wr-scene{position:absolute;inset:0;z-index:0;overflow:hidden;display:flex;flex-direction:column;box-sizing:border-box;padding:calc(env(safe-area-inset-top) + 81px) 20px calc(env(safe-area-inset-bottom) + 28px);background:var(--wr-bg,#17181b);}
+.wr-scene.is-ghost{pointer-events:none;}
+.wr-hd{position:relative;z-index:3;display:flex;flex-direction:column;gap:14px;transition:color var(--m-dur-fade) ease;}
 /* trzy motywy jak w aplikacji: pomarańcz z maskotką (karta wydania v4), niebieski karty „Ten tydzień”, jasny ekran ze szkłem (Pulpit) */
 .wr-s--mascot{--wr-bg:var(--m-orange);} .wr-s--blue{--wr-bg:var(--m-plan-hard);} .wr-s--plum{--wr-bg:var(--m-plum);}
 .wr-s--gold{--wr-bg:#050302;}   /* Top 5: tęczowe szkło (bg-tecza) na czerni */
 .wr-s--mascot,.wr-s--blue,.wr-s--plum,.wr-s--gold{color:var(--m-page-top);}   /* kremowy jak na plakacie, nie czysta biel */
-.wr-ov.wr-s--light{--wr-bg:var(--m-page-edge);background:linear-gradient(180deg,var(--m-page-top),var(--m-page-bot));color:var(--m-ink);}
+.wr-s--light{--wr-bg:var(--m-page-edge);color:var(--m-ink);} .wr-scene.wr-s--light{background:linear-gradient(180deg,var(--m-page-top),var(--m-page-bot));}
 .wr-s--mascot .wr-stage{justify-content:flex-start;padding-top:12px;}
 /* wideo yeti na cały ekran pod treścią; po filmie przyciemnienie u góry i u dołu, żeby tekst był czytelny na ostatniej klatce */
-.wr-prog,.wr-topbar{position:relative;z-index:3;}
 .wr-vid{position:absolute;inset:0;z-index:0;width:100%;height:100%;object-fit:cover;object-position:center 40%;pointer-events:none;background:var(--m-orange);transition:opacity var(--m-dur-fade) ease;}
 .wr-vid.is-out{opacity:0;}
 .wr-vid--intro{-webkit-mask-image:linear-gradient(to bottom,transparent,#000 14%);mask-image:linear-gradient(to bottom,transparent,#000 14%);}
-.wr-ov:not(.wr-vplay) .wr-vid--intro{transform:translateY(var(--wr-iy,20%));}   /* intro: po filmie yeti zjeżdża w dół i robi miejsce na nagłówek (hantla „2026” jest wysoko w kadrze) */
+.wr-scene:not(.wr-vplay) .wr-vid--intro{transform:translateY(var(--wr-iy,20%));}   /* intro: po filmie yeti zjeżdża w dół i robi miejsce na nagłówek (hantla „2026” jest wysoko w kadrze) */
 @media (prefers-reduced-motion:no-preference){ .wr-vid{transition:opacity var(--m-dur-fade) ease,transform var(--m-dur-in) var(--m-ease-sheet);} }
-.wr-ov.wr-vplay{color:var(--m-page-top);} .wr-ov.wr-vplay .wr-x{border-color:currentColor;background:transparent;}
-.wr-ov.wr-s--mascot::before{content:'';position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(180deg,rgba(128,26,0,.45),rgba(128,26,0,0) 50%,rgba(128,26,0,0) 72%,rgba(128,26,0,.3));opacity:0;transition:opacity var(--m-dur-fade) ease;}
-.wr-ov.wr-s--mascot:not(.wr-vplay)::before{opacity:1;}
-.wr-stage > :not(.wr-vid):not(.wr-photo):not(.wr-bleed):not(.wr-dot):not(.wr-ask){position:relative;z-index:1;}
+.wr-vplay{color:var(--m-page-top);} .wr-hd.wr-vplay .wr-x{border-color:currentColor;background:transparent;}
+.wr-scene.wr-s--mascot::before{content:'';position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(180deg,rgba(128,26,0,.45),rgba(128,26,0,0) 50%,rgba(128,26,0,0) 72%,rgba(128,26,0,.3));opacity:0;transition:opacity var(--m-dur-fade) ease;}
+.wr-scene.wr-s--mascot:not(.wr-vplay)::before{opacity:1;}
+.wr-stage > :not(.wr-vid):not(.wr-photo):not(.wr-bleed):not(.wr-dot):not(.wr-ask):not(.wr-herd):not(.wr-gb){position:relative;z-index:1;}
 .wr-bottom{margin-top:auto;}
 .wr-prog{display:flex;gap:4px;}
 .wr-prog i{flex:1;height:3px;border-radius:2px;background:color-mix(in srgb,currentColor 25%,transparent);overflow:hidden;}
@@ -4321,11 +4327,11 @@ html.gymdeck-lock, html.gymdeck-lock body{overflow:hidden;height:100dvh;touch-ac
 .wr-topbar{display:flex;justify-content:space-between;align-items:center;}
 .wr-brand{display:block;width:88px;height:22px;}   /* logo Mekkio w kolorze tekstu slajdu */
 .wr-brand svg{display:block;width:88px;height:22px;}
-.wr-x{width:40px;height:40px;border-radius:50%;border:1px solid currentColor;background:transparent;color:inherit;display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer;transition:transform var(--m-dur-press-out) var(--m-ease);}
+.wr-x{width:40px;height:40px;border-radius:50%;border:1px solid currentColor;background:transparent;color:inherit;display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer;transition:transform var(--m-dur-press-out) var(--m-ease),background-color var(--m-dur-fade) ease,border-color var(--m-dur-fade) ease;}
 .wr-x:active{transform:scale(.92);transition-duration:var(--m-dur-press-in);}
 .wr-tb-r{display:flex;gap:8px;}
-.wr-ov.wr-s--light .wr-sh{background:var(--m-orange);border-color:var(--m-orange);color:#fff;}   /* udostępnij = przycisk główny; na kolorze i na zdjęciu biała ramka jak ✕ */
-.wr-ov.wr-vplay .wr-sh{visibility:hidden;}
+.wr-hd.wr-s--light .wr-sh{background:var(--m-orange);border-color:var(--m-orange);color:#fff;}   /* udostępnij = przycisk główny; na kolorze i na zdjęciu biała ramka jak ✕ */
+.wr-hd.wr-vplay .wr-sh{visibility:hidden;}
 /* bębny cyfr: każda cyfra dużej liczby to pasek 0–9 przewijany w pionie (tylko transform), znaki inne niż cyfry stoją */
 .wr-a-slam{position:relative;}
 .is-reel{display:inline-flex;align-items:center;height:1lh;vertical-align:top;}
@@ -4337,9 +4343,6 @@ html.gymdeck-lock, html.gymdeck-lock body{overflow:hidden;height:100dvh;touch-ac
 /* rozbłysk: krótkie kreski wylatują z liczby, kiedy ostatnia cyfra stanie */
 .wr-burst{position:absolute;left:50%;top:50%;width:0;height:0;pointer-events:none;}
 .wr-burst i{position:absolute;left:0;top:-2px;width:44px;height:4px;border-radius:2px;background:currentColor;opacity:0;transform-origin:0 50%;}
-/* wyjście slajdu: treść gaśnie i lekko rośnie, zanim wejdzie następny */
-.wr-stage.wr-leaving{opacity:0;transition:opacity var(--m-dur-quick) ease;}
-.wr-stage.wr-leaving > :not(.wr-vid):not(.wr-photo){scale:1.05;transition:scale var(--m-dur-quick) var(--m-ease-exit);}
 .wr-s--light .wr-x{border-color:var(--m-orange);background:rgba(255,255,255,.6);}
 .wr-stage{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;gap:14px;}
 .wr-stage p{margin:0;}
@@ -4356,6 +4359,7 @@ html.gymdeck-lock, html.gymdeck-lock body{overflow:hidden;height:100dvh;touch-ac
 .wr-tap{font-size:12px;font-weight:600;letter-spacing:.0884em;text-transform:uppercase;opacity:.8;}
 .wr-dot{position:absolute;z-index:2;right:20px;bottom:calc(env(safe-area-inset-bottom) + 96px);width:112px;height:112px;border-radius:50%;background:var(--m-page-top);color:var(--m-ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;text-align:center;padding:12px;box-sizing:border-box;}
 .wr-dot b{font-size:26px;font-weight:700;letter-spacing:-.02em;line-height:1;} .wr-dot span{font-size:12px;font-weight:600;line-height:1.2;}
+.wr-gb .wr-eye{transition:color var(--m-dur-fade) ease;}
 .wr-eye--or{color:var(--m-orange);} .wr-eye--plum{color:var(--m-plum);}
 .wr-year{font-size:clamp(96px,32vw,150px);line-height:.85;font-weight:200;letter-spacing:-.04em;}
 .wr-h{font-size:28px;line-height:1.1;font-weight:300;letter-spacing:-.02em;} .wr-h--lg{font-size:34px;} .wr-h--xl{font-size:56px;line-height:1;}
@@ -4375,13 +4379,6 @@ html.gymdeck-lock, html.gymdeck-lock body{overflow:hidden;height:100dvh;touch-ac
 .wr-ico svg{width:50%;height:50%;}
 .wr-top{list-style:none;margin:4px 0 0;padding:0;display:flex;flex-direction:column;gap:10px;font-size:16px;}
 .wr-top li{display:flex;gap:12px;align-items:baseline;} .wr-top b{color:var(--m-orange);width:18px;} .wr-top span{flex:1;min-width:0;} .wr-top em{font-style:normal;opacity:.7;font-variant-numeric:tabular-nums;}
-.wr-bars{display:flex;flex-direction:column;gap:10px;}
-.wr-bar p{display:flex;justify-content:space-between;font-size:14px;font-weight:600;margin-bottom:4px !important;}
-.wr-bar i{display:block;height:12px;border-radius:6px;background:var(--m-orange-wash-2);overflow:hidden;}
-.wr-bar b{display:block;height:100%;border-radius:6px;background:var(--m-orange);transform-origin:left;}
-.wr-s--grp{--wr-fin:calc(var(--m-dur-quick) + 5 * var(--wr-step,90ms) + var(--m-dur-race));}   /* meta wyścigu: ostatni pasek startuje po 5 krokach */
-.wr-race .wr-bar b{background:var(--m-ink);opacity:.28;} .wr-race .wr-bar:first-child b{background:var(--m-orange);opacity:1;}
-.wr-race .wr-bar p span:last-child{font-variant-numeric:tabular-nums;}
 /* tygodnie z rzędu: rok w kropkach, rząd = kwartał; trening = kremowa, seria = pomarańczowa, przerwa = pusty krąg */
 .wr-clock{position:relative;width:340px;height:340px;margin:0 auto;flex:none;}
 .wr-clock-t b{position:absolute;left:50%;top:50%;width:0;height:0;}
@@ -4422,7 +4419,6 @@ html.gymdeck-lock, html.gymdeck-lock body{overflow:hidden;height:100dvh;touch-ac
 .wr-cond--vol{font-size:158px;letter-spacing:-.045em;line-height:.82;}
 .wr-vol-u{font-size:44px;font-weight:400;line-height:1;text-transform:uppercase;margin-top:-4px !important;}   /* jednostka pod liczbą: TON / KG / LB */
 .wr-cond--ex{font-size:64px;letter-spacing:.0313em;color:var(--m-ink);}
-.wr-cond--grp{font-size:130px;letter-spacing:.0136em;line-height:.82;}
 .wr-cond--pr{font-size:50px;font-weight:400;letter-spacing:.02em;line-height:1.1;}
 .wr-cond--streak{font-size:205px;letter-spacing:-.0464em;line-height:.9;}
 .wr-cond--name{font-size:40px;font-weight:900;letter-spacing:.05em;line-height:1.1;}
@@ -4439,9 +4435,6 @@ html.gymdeck-lock, html.gymdeck-lock body{overflow:hidden;height:100dvh;touch-ac
 .wr-s--ex .wr-top{width:100%;text-align:left;gap:0;}
 .wr-s--ex .wr-top li{padding:10px 0;border-top:1px solid rgba(86,90,95,.3);}
 .wr-s--ex .wr-top li:first-child{border-top:0;}
-.wr-s--grp .wr-stage{gap:22px;}
-.wr-bars{width:100%;text-align:left;}
-.wr-bar i{background:#d0d0d0;}
 .wr-q{font-size:32px;line-height:45px;font-weight:900;}
 .wr-s--rg .wr-stage{justify-content:space-between;}
 .wr-p--rg{line-height:22px;max-width:210px;}
@@ -4453,7 +4446,7 @@ html.gymdeck-lock, html.gymdeck-lock body{overflow:hidden;height:100dvh;touch-ac
 .wr-line-l{display:flex;justify-content:space-between;font-size:12.4px;margin-top:7px !important;}
 .wr-c,.wr-sp{display:inline-block;white-space:pre;font-style:normal;}
 /* pytanie przed odpowiedzią (Zgadniesz…?): na środku ekranu, znika tuż przed liczbą; na slajdzie z filmem nad yeti */
-.wr-ask{position:absolute;inset:0;z-index:2;display:flex;align-items:center;justify-content:center;padding:0 24px;pointer-events:none;--wr-base:0s;transition:opacity var(--m-dur-fade) ease,transform var(--m-dur-fade) var(--m-ease-exit);}
+.wr-ask{position:absolute;inset:0;z-index:2;display:flex;align-items:center;justify-content:center;padding:0 24px;pointer-events:none;--wr-base:var(--wr-lead,0s);transition:opacity var(--m-dur-fade) ease,transform var(--m-dur-fade) var(--m-ease-exit);}
 .wr-ask.is-out{opacity:0;transform:translateY(-16px);}
 .wr-ask--vid{align-items:flex-start;padding-top:calc(env(safe-area-inset-top) + 104px);}
 .wr-ask-q{font-size:40px;line-height:1;font-weight:200;letter-spacing:.05em;text-align:center;width:100%;}   /* Figma 1616:57: cienkie wersaliki, kluczowe słowo grubsze */
@@ -4464,6 +4457,41 @@ html.gymdeck-lock, html.gymdeck-lock body{overflow:hidden;height:100dvh;touch-ac
 .wr-ask-q > span{margin:0 auto;}
 .wr-praise{font-size:20px;font-weight:500;letter-spacing:.05em;text-transform:uppercase;min-height:1.2em;line-height:1.2;}
 .wr-s--vol .wr-praise{font-size:16px;}
+/* PROTOTYP: stado słoni (slajd ciężaru) na jasnym tle; kamera = skala całego pola od pierwszego słonia */
+.wr-scene.wr-s--herd{background:linear-gradient(180deg,#f7f6f4,var(--m-page-bot));}
+.wr-s--herd .wr-stage{justify-content:flex-start;padding-top:12px;}
+.wr-s--herd .wr-cond--vol{color:var(--m-orange);}
+.wr-s--herd .wr-praise{color:var(--m-orange);}
+.wr-s--herd .wr-tag--blue{color:#fff;}
+.wr-s--herd .wr-stack .wr-box{background:rgba(255,255,255,.72);box-shadow:var(--m-glass-edge);}   /* jasne szkło jak na innych jasnych slajdach; stado prześwieca */
+.wr-s--herd .wr-stack .wr-box-big{color:var(--m-orange);}
+.wr-s--herd .wr-stack .wr-box-l{color:var(--m-ink);opacity:.6;}
+.wr-herd{position:absolute;left:0;right:0;top:30%;bottom:172px;z-index:0;pointer-events:none;overflow:hidden;-webkit-mask-image:linear-gradient(180deg,transparent,#000 8%);mask-image:linear-gradient(180deg,transparent,#000 8%);}
+.wr-herd-cam{position:absolute;inset:0;}
+/* partie: stykające się słupki od dolnej krawędzi (kamera jedzie od najmniejszego do zwycięzcy, oddala się), potem biała karta zwycięzcy.
+   Style bez animacji = stan końcowy (słupki zjechane, widać kartę); świat jest rysowany w rozmiarze zbliżenia i tylko zmniejszany, żeby cyfry były ostre */
+.wr-gb{position:absolute;inset:0;z-index:0;overflow:hidden;pointer-events:none;text-align:center;}
+.wr-gb-w{position:absolute;left:0;bottom:0;width:0;height:0;transform-origin:0 100%;}
+.wr-gb-pan,.wr-gb-pi,.wr-gb-fill{position:absolute;inset:0;}
+.wr-gb-pan{overflow:hidden;translate:0 100%;}   /* słupek zwycięzcy, który rośnie na cały ekran i zjeżdża, odsłaniając białą kartę; liczba w środku stoi w miejscu i zmienia kolor dokładnie na krawędzi */
+.wr-gb-fill{background:var(--m-orange);transform-origin:100% 100%;}
+.wr-gb-pan .wr-gb-pct{color:#fff;}
+.wr-gb-c{position:absolute;bottom:0;overflow:hidden;translate:0 100%;background:var(--c);color:var(--k);}
+.wr-gb-c em{position:absolute;left:8.5%;top:0;font-style:normal;font-weight:700;letter-spacing:-.01em;line-height:1;white-space:nowrap;}
+.wr-gb-c strong{position:absolute;left:50%;writing-mode:vertical-rl;transform:translateX(-50%) rotate(180deg);white-space:nowrap;font-weight:800;letter-spacing:-.045em;line-height:.8;}
+.wr-gb-win{position:absolute;inset:0;background:#fff;}
+.wr-gb .wr-eye{position:absolute;left:20px;right:20px;top:calc(env(safe-area-inset-top) + 84px);text-align:left;}
+.wr-gb-name,.wr-gb-pct{position:absolute;left:0;right:0;top:50%;font-size:150px;line-height:.8;font-weight:800;white-space:nowrap;display:flex;justify-content:center;}
+.wr-gb-name{text-transform:uppercase;letter-spacing:-.06em;color:var(--m-orange-wash-2);transform:translateY(-78%);}
+.wr-gb-pct{letter-spacing:-.045em;color:var(--m-orange);top:calc(50% - .144em);translate:0 0;}
+.wr-gb-cap{position:absolute;left:24px;right:24px;top:64%;font-size:17px;line-height:1.4;font-weight:500;}
+.wr-gb-foot{position:absolute;left:24px;right:24px;bottom:calc(env(safe-area-inset-bottom) + 40px);}
+.wr-gb-foot .wr-p{max-width:none;}
+.wr-s--grp .wr-x:not(.wr-sh){color:var(--m-ink);}   /* logo i pasek biorą kolor słupka pod spodem, ikona na jasnym kole zostaje ciemna */
+.wr-el{position:absolute;display:block;transform:translateX(-50%);}
+.wr-walk{position:relative;display:block;width:100%;overflow:hidden;}
+.wr-walk-v{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;pointer-events:none;}
+.wr-walk-s{position:absolute;left:0;top:0;display:block;height:auto;max-width:none;}
 /* top ćwiczeń: karty kolekcjonerskie, numer 1 z przodu, reszta w wachlarzu za nim */
 .wr-s--deck .wr-stage{justify-content:center;gap:18px;}
 .wr-cond--top{font-size:56px;letter-spacing:-.02em;color:var(--m-ink);}
@@ -4542,10 +4570,10 @@ html.gymdeck-lock, html.gymdeck-lock body{overflow:hidden;height:100dvh;touch-ac
 .wr-s--vol .wr-box-big{font-size:43px;letter-spacing:0;color:#fff;}
 .wr-s--vol .wr-box-l{font-size:13.3px;letter-spacing:.12em;text-transform:uppercase;color:#b3bdd3;opacity:1;}
 .wr-ov.is-paused *,.wr-ov.is-paused *::after{animation-play-state:paused !important;}
-/* choreografia: kolejność --i (90 ms); .wr-late wchodzi dopiero po wyścigu pasków (partie) */
+/* choreografia: kolejność --i (90 ms) */
 @media (prefers-reduced-motion:no-preference){
   .wr-ov{--wr-step:90ms;}
-  .wr-asking .wr-stage{--wr-base:var(--m-dur-ask);}   /* najpierw pytanie, odpowiedź wchodzi po nim */
+  /* --wr-base (start treści: przejazd + pytanie) ustawia wrapShow na scenie */
   .wr-a-up,.wr-a-pop,.wr-a-zoom,.wr-a-spin,.wr-a-ch .wr-c{animation-fill-mode:backwards;animation-delay:calc(var(--wr-base,0s) + var(--i,0) * var(--wr-step));}
   .wr-a-up{animation:wrUp var(--m-dur-pop) var(--m-ease) backwards;animation-delay:calc(var(--wr-base,0s) + var(--i,0) * var(--wr-step));}
   .wr-a-pop{animation:wrPop var(--m-dur-tile) var(--m-ease-spring) backwards;animation-delay:calc(var(--wr-base,0s) + var(--i,0) * var(--wr-step));}
@@ -4556,21 +4584,16 @@ html.gymdeck-lock, html.gymdeck-lock body{overflow:hidden;height:100dvh;touch-ac
   .wr-a-spin{animation:wrSpin var(--m-dur-tile) var(--m-ease-spring) backwards;animation-delay:calc(var(--wr-base,0s) + var(--i,0) * var(--wr-step));}
   .wr-a-ch .wr-c{animation:wrCh var(--m-dur-pop) var(--m-ease-spring) backwards;animation-delay:calc(var(--wr-base,0s) + var(--i,0) * var(--wr-step) + var(--c,0) * 40ms);}
   .wr-a-ch--deep .wr-c{animation-name:wrChDeep;animation-duration:var(--m-dur-tile);}
-  .wr-photo{animation:wrKen var(--wr-slide,var(--m-dur-story)) var(--m-ease) backwards,wrFade var(--m-dur-draw) ease backwards;}
-  .wr-bar b{animation:wrGrowX var(--m-dur-race) var(--m-ease) backwards;animation-delay:calc(var(--m-dur-quick) + var(--k,0) * var(--wr-step));}
-  /* meta wyścigu: lider robi się pomarańczowy, reszta blednie, potem nazwa partii i podpis */
-  .wr-race .wr-bar b{animation:wrGrowX var(--m-dur-race) var(--m-ease) backwards,wrDim var(--m-dur-fade) ease backwards;animation-delay:calc(var(--m-dur-quick) + var(--k,0) * var(--wr-step)),var(--wr-fin);}
-  .wr-race .wr-bar:first-child b{animation-name:wrGrowX,wrLead;}
-  .wr-late{--wr-base:var(--wr-fin);}
-  .wr-clock-t i{animation:wrTick var(--m-dur-in) var(--m-ease-spring) backwards;animation-delay:calc(var(--m-dur-quick) + var(--k,0) * 14ms);}
-  .wr-clock-t i.st{animation:wrTick var(--m-dur-in) var(--m-ease-spring) backwards,wrLit var(--m-dur-quick) ease backwards;animation-delay:calc(var(--m-dur-quick) + var(--k,0) * 14ms),calc(var(--m-dur-draw) + var(--s,0) * 42ms);}
+  .wr-photo{animation:wrKen var(--wr-slide,var(--m-dur-story)) var(--m-ease) backwards;}
+  .wr-clock-t i{animation:wrTick var(--m-dur-in) var(--m-ease-spring) backwards;animation-delay:calc(var(--wr-base,0s) + var(--k,0) * 14ms);}
+  .wr-clock-t i.st{animation:wrTick var(--m-dur-in) var(--m-ease-spring) backwards,wrLit var(--m-dur-quick) ease backwards;animation-delay:calc(var(--wr-base,0s) + var(--k,0) * 14ms),calc(var(--wr-base,0s) + var(--m-dur-draw) + var(--s,0) * 42ms);}
   .wr-s--ex .wr-top li{animation:wrUp var(--m-dur-pop) var(--m-ease) backwards;animation-delay:calc(var(--i,0) * var(--wr-step));}
   .wr-line-p{stroke-dasharray:1;animation:wrDraw var(--m-dur-draw) var(--m-ease) backwards;animation-delay:calc(var(--i,3) * var(--wr-step) + var(--m-dur-pop));}
   .wr-line-a{animation:wrFade var(--m-dur-tile) ease backwards;animation-delay:calc(var(--m-dur-draw) + var(--m-dur-pop));}
   @keyframes wrUp{from{opacity:0;transform:translateY(24px)}}
   @keyframes wrPop{from{opacity:0;transform:scale(.55)}}
-  /* uderzenie: liczba spada z 1,8× i ląduje w 55% (dźwięk + drgnięcie ekranu w tym momencie), potem lekko się odbija */
-  @keyframes wrSlam{0%{opacity:0;transform:scale(1.8);animation-timing-function:var(--m-ease-exit)} 55%{opacity:1;transform:scale(.97);animation-timing-function:var(--m-ease)} 100%{transform:none}}
+  /* uderzenie: liczba spada z 1,35× (większa najeżdżała na podpisy) i ląduje w 55% (dźwięk + drgnięcie ekranu w tym momencie), potem lekko się odbija */
+  @keyframes wrSlam{0%{opacity:0;transform:scale(1.35);animation-timing-function:var(--m-ease-exit)} 55%{opacity:1;transform:scale(.97);animation-timing-function:var(--m-ease)} 100%{transform:none}}
   @keyframes wrReel{from{transform:translateY(0)}}
   @keyframes wrBurst{0%{opacity:0;transform:rotate(var(--a)) translateX(var(--s)) scaleX(.2)} 12%{opacity:1} 100%{opacity:0;transform:rotate(var(--a)) translateX(var(--e)) scaleX(1)}}
   @keyframes wrZoom{from{opacity:0;transform:scale(1.6)}}
@@ -4587,9 +4610,6 @@ html.gymdeck-lock, html.gymdeck-lock body{overflow:hidden;height:100dvh;touch-ac
   .wr-ov:not(.hidden){animation:wrIn var(--m-dur-in) var(--m-ease-sheet) backwards;}
   .wr-ov.wr-closing{transform:translateY(24px);transition:opacity var(--m-dur-exit) ease,transform var(--m-dur-exit) var(--m-ease-exit);}
   @keyframes wrIn{from{opacity:0;transform:translateY(24px)}}
-  @keyframes wrGrowX{from{transform:scaleX(0)}}
-  @keyframes wrDim{from{opacity:1}}
-  @keyframes wrLead{from{background-color:var(--m-ink)}}
   @keyframes wrTick{from{opacity:0;transform:scaleY(0)}}
   @keyframes wrLit{from{background-color:var(--m-page-top)}}
 }
@@ -4785,9 +4805,9 @@ const MOTION = (()=>{
   const v = n => cs.getPropertyValue(n).trim();
   const ms = n => { const x = v(n); return Math.round(parseFloat(x) * (/ms$/.test(x) ? 1 : 1000)); };   // '.26s' -> 260
   return { ease:v('--m-ease'), sheet:v('--m-ease-sheet'), exit:v('--m-ease-exit'),
-           throw:v('--m-ease-throw'), land:v('--m-ease-land'), spring:v('--m-ease-spring'),
+           throw:v('--m-ease-throw'), land:v('--m-ease-land'), spring:v('--m-ease-spring'), fill:v('--m-ease-fill'),
            dur:{ quick:ms('--m-dur-quick'), fade:ms('--m-dur-fade'), exit:ms('--m-dur-exit'), snap:ms('--m-dur-snap'),
-                 in:ms('--m-dur-in'), pop:ms('--m-dur-pop'), tile:ms('--m-dur-tile'), draw:ms('--m-dur-draw'), race:ms('--m-dur-race'), ask:ms('--m-dur-ask'), deal:ms('--m-dur-deal') } };
+                 in:ms('--m-dur-in'), pop:ms('--m-dur-pop'), tile:ms('--m-dur-tile'), draw:ms('--m-dur-draw'), race:ms('--m-dur-race'), pan:ms('--m-dur-pan'), zoom:ms('--m-dur-zoom'), ask:ms('--m-dur-ask'), deal:ms('--m-dur-deal') } };
 })();
 // iOS Safari only applies :active when a touchstart listener exists
 // on the element or an ancestor — this empty passive one turns on
@@ -5848,9 +5868,11 @@ document.addEventListener('gesturechange', function(e){ e.preventDefault(); });
 <!-- Szczegół odznaki (Figma 08 / 09): wejście z kafla w arkuszu Odznaki i z ikon w sekcji Odznaki; tylko odczyt, bez zapisu stanu -->
 <!-- Mekkio Wrap: podsumowanie roku (wrapOpen / wrapShow / wrapClose). Treść slajdów renderuje wrapSlides(). -->
 <div class="wr-ov hidden" id="wrapOverlay" role="dialog" aria-modal="true" aria-label="Mekkio Wrap">
+  <div class="wr-scenes" id="wrapScenes" aria-live="polite"></div>
+  <div class="wr-hd" id="wrapHead">
   <div class="wr-prog" id="wrapBars" aria-hidden="true"></div>
   <div class="wr-topbar"><span class="wr-brand" id="wrapBrand" role="img" aria-label="Mekkio"></span><span class="wr-tb-r"><button type="button" class="wr-x wr-snd" id="wrapSndBtn" onclick="wrapSnd()" aria-label="Wycisz"></button><button type="button" class="wr-x wr-sh" id="wrapShareBtn" onclick="wrapShareSlide()" aria-label="Udostępnij"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M7.5 7.5 12 3l4.5 4.5M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg></button><button type="button" class="wr-x" id="wrapClose" onclick="wrapClose()" aria-label="Zamknij"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></span></div>
-  <div class="wr-stage" id="wrapStage" aria-live="polite"></div>
+  </div>
 </div>
 <div class="onboard-overlay hidden plansv2-customize-overlay m-sheet2" id="monthSumSheet" onclick="if(event.target===this) msCloseSheet()">
   <div class="plansv2-customize-stack">
@@ -23086,12 +23108,12 @@ Object.assign(T_EN, {
   wrWkEye: 'Workouts', wrWkLead: 'Behind you', wrWkWord: n => n === 1 ? 'workout' : 'workouts', wrHours: 'h at the gym',
   wrIntroEye: 'Year in review', wrHoursD: avg => `${avg} min per workout on average.`,
   wrVolEye: 'Weight', wrVolLead: 'Lifted in total', wrSets: 'sets', wrReps: 'reps',
-  wrCmp: (n, k) => `That's about ${n} ${k === 'el' ? (n === 1 ? 'African elephant' : 'African elephants') : k === 'car' ? (n === 1 ? 'car' : 'cars') : (n === 1 ? 'piano' : 'pianos')}.`,
+  wrCmp: (n, k) => `That's about ${n} ${k === 'el' ? (n === 1 ? 'African elephant' : 'African elephants') : k === 'hip' ? (n === 1 ? 'hippo' : 'hippos') : (n === 1 ? 'horse' : 'horses')}.`,
   wrExEye: 'Exercise of the year', wrExSets: n => `${n} ${n === 1 ? 'set' : 'sets'} this year`,
   wrGrEye: 'Muscle group of the year', wrGrLeast: (g, y) => `Least attention: ${g}. Maybe in ${y}?`,
   wrPrEye: 'Records broken', wrPrWord: n => n === 1 ? 'record' : 'records', wrPrBest: 'Biggest progress', wrPrEst: 'estimated max (1RM)',
   wrRgEye: 'Consistency', wrRgT: n => `${n} ${n === 1 ? 'week' : 'weeks'} in a row`, wrRgD: 'Your longest run without a week off.',
-  wrRgWord: n => `${n === 1 ? 'week' : 'weeks'} in a row`, wrGrLeastA: g => `Least attention: ${g}.`, wrGrEye: 'Most trained muscle group', wrQStart: ['Jan', 'Apr', 'Jul', 'Oct'], wrRgEye2: 'Longest streak', wrGrLeastB: y => `Maybe in ${y}?`,
+  wrRgWord: n => `${n === 1 ? 'week' : 'weeks'} in a row`, wrGrLeastA: g => `Least attention: ${g}.`, wrGrCap: (g, p) => `${g}: ${p}% of all your sets`, wrGrEye: 'Most trained muscle group', wrQStart: ['Jan', 'Apr', 'Jul', 'Oct'], wrRgEye2: 'Longest streak', wrGrLeastB: y => `Maybe in ${y}?`,
   wrRgBest: 'Best month', wrFinEye: y => `Your ${y}`, wrFinT: 'My year at the gym', wrCardHours: 'at the gym', wrCardVol: 'lifted', wrCardEx: 'Exercise of the year',
   wrShare: 'Share', wrShareSlide: 'Share this slide', wrSndOn: 'Turn sound on', wrSndOff: 'Mute', wrSave: 'Save image', wrShTitle: 'Share your card', wrShSub: 'Pick what to show.', wrShFront: 'Front', wrShBack: 'Back', wrShMock: 'Both sides', wrShTitleTop: 'Share your exercise', wrTapHint: 'Tap to reveal a card', wrShareText: y => `My ${y} in Mekkio 💪`, wrFile: 'year', wrClose: 'Close',
   wrMonthsShort: ['Jan', 'Apr', 'Jul', 'Oct', 'Dec'],
@@ -23328,22 +23350,27 @@ function wrapSlides(m){
   const h = Math.round(m.durationMin / 60);
   const wkWord = LANG === 'en' ? t('wrWkWord', '', m.workouts) : plTreningWord(m.workouts);
   S.push({ sh: { k: 'wk', lead: t('wrWkLead', 'Za Tobą'), n: m.workouts, word: wkWord, p: t('wrHoursD', `Średnio ${Math.round(m.durationMin / m.workouts)} min na trening.`, Math.round(m.durationMin / m.workouts)), h }, cls: 'wr-s--blue wr-ctr', ask: t('wrAskWk', `Zgadniesz,|ile treningów|w *${y}*|masz za sobą?`, y), html: photo('treningi') + praise() +
-    cond('slam', 1, [num(m.workouts, 0)], 'wr-cond--xl') + cond('ch', 2, [E(wkWord)], 'wr-cond--wk') +
-    A('up', 4, `<p class="wr-tag">${E(t('wrHoursD', `Średnio ${Math.round(m.durationMin / m.workouts)} min na trening.`, Math.round(m.durationMin / m.workouts)))}</p>`) +
-    (h > 0 ? A('spin', 6, `<b>${formatDashNum(h, 0)}<small>h</small></b><span>${E(t('wrCardHours', 'na siłowni'))}</span>`, 'div', 'wr-dot') : '') });
+    cond('slam', 1, [num(m.workouts, 0)], 'wr-cond--xl') + cond('ch', 4, [E(wkWord)], 'wr-cond--wk') +
+    A('up', 7, `<p class="wr-tag">${E(t('wrHoursD', `Średnio ${Math.round(m.durationMin / m.workouts)} min na trening.`, Math.round(m.durationMin / m.workouts)))}</p>`) +
+    (h > 0 ? A('spin', 9, `<b>${formatDashNum(h, 0)}<small>h</small></b><span>${E(t('wrCardHours', 'na siłowni'))}</span>`, 'div', 'wr-dot') : '') });
   if(m.volumeKg > 0){
     const [vn, vu] = wrapVol(m.volumeKg);
     // jednostka pod liczbą słowem: 1137 ton, 12,4 tony; kg i lb bez zmian
     const vw = vu !== 't' ? vu : LANG === 'en' ? t('wrTons', 'tons') : /[,.]/.test(vn) ? 'tony' : plPlural(Math.round(m.volumeKg / 1000), 'tona', 'tony', 'ton');
-    const k = m.volumeKg >= 6000 ? 'el' : m.volumeKg >= 1500 ? 'car' : 'pi', per = k === 'el' ? 6000 : k === 'car' ? 1500 : 300;
+    const k = m.volumeKg >= 6000 ? 'el' : m.volumeKg >= 1500 ? 'hip' : 'kon', per = k === 'el' ? 6000 : k === 'hip' ? 1500 : 500;
     const n = Math.max(1, Math.round(m.volumeKg / per));
-    const thing = k === 'el' ? plPlural(n, 'słoń afrykański', 'słonie afrykańskie', 'słoni afrykańskich') : k === 'car' ? plPlural(n, 'samochód osobowy', 'samochody osobowe', 'samochodów osobowych') : plPlural(n, 'pianino', 'pianina', 'pianin');
+    const thing = k === 'el' ? plPlural(n, 'słoń afrykański', 'słonie afrykańskie', 'słoni afrykańskich') : k === 'hip' ? plPlural(n, 'hipopotam', 'hipopotamy', 'hipopotamów') : plPlural(n, 'koń', 'konie', 'koni');
     const box = (i, v, l) => A('up', i, `<p class="wr-box-big">${v}</p><p class="wr-box-l">${E(l)}</p>`, 'div', 'wr-box wr-box--glass');
-    S.push({ sh: { k: 'vol', big: vn, unit: vw, p: t('wrCmp', `To mniej więcej ${n} ${thing}.`, n, k),
-      boxes: [[m.sets, LANG === 'en' ? t('wrSets', 'sets') : plPlural(m.sets, 'seria', 'serie', 'serii')], [m.reps, LANG === 'en' ? t('wrReps', 'reps') : plPlural(m.reps, 'powtórzenie', 'powtórzenia', 'powtórzeń')]] }, cls: 'wr-s--mascot wr-ctr wr-s--vol', vid: 'ciezar', ask: t('wrAskVol', 'Zgadniesz,|ile ważył|cały Twój|*rok?*'), html: vid('ciezar'), after: praise() +
-      cond('slam', 1, [`<span class="wr-num">${E(vn)}</span>`], 'wr-cond--vol') + A('up', 2, `<p class="wr-vol-u">${E(vw)}</p>`) + A('up', 3, `<p class="wr-tag wr-tag--blue">${E(t('wrCmp', `To mniej więcej ${n} ${thing}.`, n, k))}</p>`) +
-      `<div class="wr-stack wr-bottom">${box(4, num(m.sets, 0), LANG === 'en' ? t('wrSets', 'sets') : plPlural(m.sets, 'seria', 'serie', 'serii'))}` +
-        `${box(5, num(m.reps, 0), LANG === 'en' ? t('wrReps', 'reps') : plPlural(m.reps, 'powtórzenie', 'powtórzenia', 'powtórzeń'))}</div>` });
+    // PROTOTYP: zamiast maskotki stado szklanych słoni / samochodów / pianin (kamera odjeżdża, licznik w pastylce rośnie)
+    const herd = !!WR_HERD[k];
+    S.push({ sh: { k: 'vol', herd: herd ? n : 0, hk: k, big: vn, unit: vw, p: t('wrCmp', `To mniej więcej ${n} ${thing}.`, n, k),
+      boxes: [[m.sets, LANG === 'en' ? t('wrSets', 'sets') : plPlural(m.sets, 'seria', 'serie', 'serii')], [m.reps, LANG === 'en' ? t('wrReps', 'reps') : plPlural(m.reps, 'powtórzenie', 'powtórzenia', 'powtórzeń')]] },
+      cls: herd ? 'wr-s--light wr-ctr wr-s--vol wr-s--herd' : 'wr-s--mascot wr-ctr wr-s--vol', vid: herd ? undefined : 'ciezar', herdN: herd ? n : 0, lead: herd ? MOTION.dur.race * 2 : 0,
+      ask: t('wrAskVol', 'Zgadniesz,|ile ważył|cały Twój|*rok?*'), html: herd ? wrapHerdHtml(n, k) : vid('ciezar'), after: praise() +
+      cond('slam', 1, [`<span class="wr-num">${E(vn)}</span>`], 'wr-cond--vol') + A('up', 4, `<p class="wr-vol-u">${E(vw)}</p>`) + A('up', 6, `<p class="wr-tag wr-tag--blue">${E(t('wrCmp', `To mniej więcej ${n} ${thing}.`, n, k))}</p>`) +
+      `<div class="wr-stack wr-bottom">${box(8, num(m.sets, 0), LANG === 'en' ? t('wrSets', 'sets') : plPlural(m.sets, 'seria', 'serie', 'serii'))}` +
+        `${box(9, num(m.reps, 0), LANG === 'en' ? t('wrReps', 'reps') : plPlural(m.reps, 'powtórzenie', 'powtórzenia', 'powtórzeń'))}</div>` });
+    if(herd){ const L = S[S.length - 1]; L.html += L.after; delete L.after; }   // bez filmu treść wchodzi od razu
   }
   if(m.top.length){
     // top ćwiczeń jak karty piłkarskie: ocena, partia, 6 statystyk; 5→2 wychodzą z rewersu, odwracają się i lądują w rzędzie, nr 1 wchodzi jak „walkout” (wrapDeck)
@@ -23363,17 +23390,20 @@ function wrapSlides(m){
       `<div class="wr-deck${n > 1 ? '' : ' wr-deck--solo'}">${cards.map(o=> wrapFc(o, y)).reverse().join('')}</div>` });
   }
   if(m.groups.length >= 2){
-    const g0 = m.groups[0], max = g0.pct || 1, least = m.groups[m.groups.length - 1];
-    S.push({ sh: { k: 'grp', label: g0.label, groups: m.groups.slice(0, 6), a: t('wrGrLeastA', `Najrzadziej: ${least.label.toLowerCase()}.`, least.label.toLowerCase()), b: t('wrGrLeastB', `Może w ${y + 1}?`, y + 1) }, cls: 'wr-s--light wr-ctr wr-s--grp', html: photo('partia') + A('up', 0, `<p class="wr-eye">${E(t('wrGrEye', 'Najczęściej trenowana partia'))}</p>`) + cond('ch', 0, [E(g0.label)], 'wr-cond--grp wr-cond--or wr-late') +
-      `<div class="wr-bars wr-race">${m.groups.slice(0, 6).map((g, i)=> `<div class="wr-bar" style="--k:${i};--i:${i}"><p><span>${E(g.label)}</span><span><span class="wr-count" data-v="${g.pct}" data-d="0">${g.pct}</span>%</span></p><i><b style="transform:scaleX(${(g.pct / max).toFixed(3)})"></b></i></div>`).join('')}</div>` +
-      A('up', 3, `<p class="wr-p">${E(t('wrGrLeastA', `Najrzadziej: ${least.label.toLowerCase()}.`, least.label.toLowerCase()))}</p><p class="wr-q">${E(t('wrGrLeastB', `Może w ${y + 1}?`, y + 1))}</p>`, 'div', 'wr-late') });
+    const g0 = m.groups[0], least = m.groups[m.groups.length - 1], gs = m.groups.slice(0, 6);
+    const la = t('wrGrLeastA', `Najrzadziej: ${least.label.toLowerCase()}.`, least.label.toLowerCase()), lb = t('wrGrLeastB', `Może w ${y + 1}?`, y + 1), cap = t('wrGrCap', `${g0.label} to ${g0.pct}% wszystkich Twoich serii`, g0.label, g0.pct);
+    S.push({ sh: { k: 'grp', label: g0.label, groups: gs, cap, a: la, b: lb }, cls: 'wr-s--light wr-ctr wr-s--grp', lead: Math.max(0, wrapGbT(gs.length).end - MOTION_STORY_MS()),
+      html: `<div class="wr-gb"><div class="wr-gb-win"></div><p class="wr-gb-name" aria-hidden="true"><span>${E(g0.label)}</span></p><p class="wr-gb-pct"><span>${g0.pct}%</span></p>` +
+        `<div class="wr-gb-w" aria-hidden="true">${gs.slice().reverse().map((g, i)=>{ const [c, k] = wrapGbCol(i, gs.length); return `<div class="wr-gb-c" data-p="${g.pct}" style="--c:${c};--k:${k}"><em>${E(g.label)}</em><strong>${g.pct}%</strong></div>`; }).join('')}</div>` +
+        `<div class="wr-gb-pan" aria-hidden="true"><div class="wr-gb-fill"></div><div class="wr-gb-pi"><p class="wr-gb-pct"><span>${g0.pct}%</span></p></div></div><p class="wr-eye">${E(t('wrGrEye', 'Najczęściej trenowana partia'))}</p>` +
+        `<p class="wr-gb-cap">${E(cap)}</p><div class="wr-gb-foot"><p class="wr-p">${E(la)}</p><p class="wr-q">${E(lb)}</p></div></div>` });
   }
   if(m.records > 0 || m.jump){
     const j = m.jump;
     S.push({ sh: { k: 'pr', n: m.records, word: LANG === 'en' ? t('wrPrWord', '', m.records) : plRekordWord(m.records), best: t('wrPrBest', 'Największy postęp'), j }, cls: 'wr-s--mascot wr-ctr wr-s--pr', vid: 'rekordy', html: vid('rekordy'), after: cond('slam', 0, [num(m.records, 0)], 'wr-cond--xl') +
-      cond('ch', 1, [E(LANG === 'en' ? t('wrPrWord', '', m.records) : plRekordWord(m.records))], 'wr-cond--pr') +
-      (j ? A('up', 3, `<p class="wr-box-l">${E(t('wrPrBest', 'Największy postęp'))}</p><p class="wr-cond wr-cond--name"><span>${escHtml(j.name)}</span></p>` +
-        wrapLine(j.pts) + `<p class="wr-line-l"><span class="wr-a-pop" style="--i:6">${fmtW0(j.fromKg)} ${wUnit()}</span><span class="wr-a-pop" style="--i:8">${fmtW0(j.toKg)} ${wUnit()}</span></p>`, 'div', 'wr-box wr-box--glass wr-bottom wr-box--pr') : '') });
+      cond('ch', 4, [E(LANG === 'en' ? t('wrPrWord', '', m.records) : plRekordWord(m.records))], 'wr-cond--pr') +
+      (j ? A('up', 7, `<p class="wr-box-l">${E(t('wrPrBest', 'Największy postęp'))}</p><p class="wr-cond wr-cond--name"><span>${escHtml(j.name)}</span></p>` +
+        wrapLine(j.pts) + `<p class="wr-line-l"><span class="wr-a-pop" style="--i:11">${fmtW0(j.fromKg)} ${wUnit()}</span><span class="wr-a-pop" style="--i:19">${fmtW0(j.toKg)} ${wUnit()}</span></p>`, 'div', 'wr-box wr-box--glass wr-bottom wr-box--pr') : '') });
   }
   // najdłuższa seria jako łuk na zegarze roku: kreska = tydzień (wysokość = liczba treningów), seria zapala się po kolei
   let s0 = 0, sl = 0; m.weeks.reduce((run, v, k)=>{ run = v ? run + 1 : 0; if(run > sl){ sl = run; s0 = k - run + 1; } return run; }, 0);
@@ -23381,11 +23411,11 @@ function wrapSlides(m){
   const rgWord = t('wrRgWord', `${plPlural(m.streak, 'tydzień', 'tygodnie', 'tygodni')} z rzędu`, m.streak);
   const clock = `<div class="wr-clock"><div class="wr-clock-t" aria-hidden="true">${m.weeks.map((v, k)=>{ const st = k >= s0 && k < s0 + sl;
     return `<b style="transform:rotate(${(k * 360 / nW).toFixed(2)}deg)"><i class="${v ? '' : 'z'}${st ? ' st' : ''}" style="--k:${k};height:${v ? Math.round(13 + 29 * v / wMax) : 7}px${st ? `;--s:${k - s0}` : ''}"></i></b>`; }).join('')}` +
-    qlab.map((q, r)=> `<span class="wr-clock-l wr-clock-l${r}">${E(q)}</span>`).join('') + `</div><div class="wr-clock-m">${cond('slam', 10, [num(m.streak, 0)], 'wr-cond--clock')}${cond('ch', 11, [E(rgWord)], 'wr-cond--clockw')}</div></div>`;
+    qlab.map((q, r)=> `<span class="wr-clock-l wr-clock-l${r}">${E(q)}</span>`).join('') + `</div><div class="wr-clock-m">${cond('slam', 10, [num(m.streak, 0)], 'wr-cond--clock')}${cond('ch', 13, [E(rgWord)], 'wr-cond--clockw')}</div></div>`;
   const bmN = m.bestMonthN, bmWord = LANG === 'en' ? t('wrWkWord', '', bmN) : plTreningWord(bmN);
   S.push({ sh: { k: 'rg', n: m.streak, word: rgWord, eye: t('wrRgEye2', 'Najdłuższa seria'), p: t('wrRgD', 'Twoja najdłuższa seria bez tygodnia przerwy.'), weeks: m.weeks, wMax, qlab, st: [s0, sl], best: t('wrRgBest', 'Najlepszy miesiąc'), month: MONTH_NAMES[m.bestMonth], sub: `${bmN} ${bmWord}` }, cls: 'wr-s--plum wr-ctr wr-s--rg', html: photo('regularnosc') +
-    A('up', 9, `<p class="wr-eye">${E(t('wrRgEye2', 'Najdłuższa seria'))}</p>`) + clock + A('up', 14, `<p class="wr-p wr-p--rg">${E(t('wrRgD', 'Twoja najdłuższa seria bez tygodnia przerwy.'))}</p>`) +
-    A('up', 16, `<p class="wr-box-l">${E(t('wrRgBest', 'Najlepszy miesiąc'))}</p><p class="wr-box-m">${E(MONTH_NAMES[m.bestMonth])}</p><p class="wr-box-s">${bmN} ${E(bmWord)}</p>`, 'div', 'wr-box wr-box--glass') });
+    A('up', 1, `<p class="wr-eye">${E(t('wrRgEye2', 'Najdłuższa seria'))}</p>`) + clock + A('up', 17, `<p class="wr-p wr-p--rg">${E(t('wrRgD', 'Twoja najdłuższa seria bez tygodnia przerwy.'))}</p>`) +
+    A('up', 19, `<p class="wr-box-l">${E(t('wrRgBest', 'Najlepszy miesiąc'))}</p><p class="wr-box-m">${E(MONTH_NAMES[m.bestMonth])}</p><p class="wr-box-s">${bmN} ${E(bmWord)}</p>`, 'div', 'wr-box wr-box--glass') });
   if(m.type){
     // typ treningowy: ogromna nazwa w dwóch liniach za szklanym obiektem (bez karty; karta jest tylko na końcu, jako karta roku)
     const [tt, td, tv, tl] = wrapTypeText(m.type), lines = wrapTypeLines(tt), img = `icons/wrap/typeg-${m.type.obj}.webp`;
@@ -23398,7 +23428,7 @@ function wrapSlides(m){
   const yc = wrapYearCard(m);
   if(yc.yetiAnim !== yc.yeti) (new Image()).src = yc.yetiAnim;   // animacja ma ok. 2,5 MB: wczytuje się od pierwszego slajdu, na ostatnim jest gotowa
   S.push({ sh: { k: 'fin', card: yc }, cls: 'wr-s--mascot wr-ctr wr-s--fin wr-s--hold', fin: true, hold: true, vid: 'final', lead: WRAP_FC_STEP(), html: vid('final'), after: `<div class="wr-deck wr-deck--solo wr-deck--year">${wrapFc(yc, y)}</div>` +
-    A('up', 4, `<button type="button" class="wr-btn wr-btn--main m-press" onclick="wrapShareOpen()">${E(t('wrShare', 'Udostępnij'))}</button>` +
+    A('up', 14, `<button type="button" class="wr-btn wr-btn--main m-press" onclick="wrapShareOpen()">${E(t('wrShare', 'Udostępnij'))}</button>` +
       `<button type="button" class="wr-btn wr-btn--ghost m-press" onclick="wrapShareOpen()">${E(t('wrSave', 'Zapisz obraz'))}</button>`, 'div', 'wr-actions') });
   return S;
 }
@@ -23420,8 +23450,7 @@ function wrapPrep(stage){
   const cues = reduce ? [] : wrapReelify(stage);
   wrapFit(stage);
   wrapFcFit(stage);
-  if(!reduce){
-  }
+  wrapGbFit(stage);
   wrapCountUp(stage);
   if(!reduce) wrapFx(stage, cues);
   else if(stage.querySelector('.wr-deck')) wrapDealt(stage);
@@ -23448,8 +23477,8 @@ function wrapAskHtml(q, vid){
   return `<div class="wr-ask${vid ? ' wr-ask--vid' : ''}"><p class="wr-cond wr-ask-q wr-a-ch" style="--i:0">${lines.map(l=> `<span>${em(l)}</span>`).join('')}</p></div>`;
 }
 const WR_STEP = 90;   // = --wr-step w CSS (kolejność wejść)
-function wrapBase(){ return document.getElementById('wrapOverlay').classList.contains('wr-asking') ? MOTION.dur.ask : 0; }
-const wrapRaceEnd = ()=> MOTION.dur.quick + 5 * WR_STEP + MOTION.dur.race;   // = --wr-fin
+function wrapBase(){ return (wrap && wrap.base) || 0; }   // start treści slajdu (ms): przejazd kamery + pytanie; ustawia wrapShow / wrapReveal
+function wrapSetBase(stage, ms){ if(wrap) wrap.base = ms; stage.style.setProperty('--wr-base', ms + 'ms'); }
 // bębny: każda cyfra dużej liczby kręci się jak w automacie i staje po kolei od lewej; zwraca znaczniki czasu dźwięków
 function wrapReelify(stage){
   const cues = [], base = wrapBase();
@@ -23471,16 +23500,170 @@ function wrapReelify(stage){
   });
   return cues;
 }
+// stado na slajdzie ciężaru (słonie / samochody / pianina): rzędy w głąb, liczba sztuk = liczba z pastylki (najwyżej WR_HERD_MAX, przy większej stado wychodzi poza ekran)
+const WR_HERD_MAX = 130;
+// tło pod liczbami zawsze pełne niezależnie od wyniku; pastylka podaje prawdziwą liczbę
+// rodzaje: klatki ruchu z filmu (Seedance) w siatce cols×rows, film HEVC z przezroczystością dla pierwszego, olbrzymiego egzemplarza; pianino stoi (jedna klatka) i spada z góry
+const WR_HERD = {
+  el:  { sheet: 'slon-chod.webp', mov: 'slon-chod.mov', n: 47, cols: 8, rows: 6, fps: 24, ar: 360 / 244, enter: 'walk', hw: 94, v: .2 },
+  hip: { sheet: 'hipo-chod.webp', mov: 'hipo-chod.mov', n: 32, cols: 6, rows: 6, fps: 24, ar: 1.9438, enter: 'walk', hw: 96, v: .18 },
+  kon: { sheet: 'kon-chod.webp', mov: 'kon-chod.mov', n: 36, cols: 6, rows: 6, fps: 24, ar: 1.3333, enter: 'walk', hw: 82, v: .25 },
+};
+const wrapCmpTxt = (v, k)=> t('wrCmp', `To mniej więcej ${v} ${k === 'el' ? plPlural(v, 'słoń afrykański', 'słonie afrykańskie', 'słoni afrykańskich') : k === 'hip' ? plPlural(v, 'hipopotam', 'hipopotamy', 'hipopotamów') : plPlural(v, 'koń', 'konie', 'koni')}.`, v, k);
+function wrapHerdLayout(n, kind){
+  // dokładnie tyle zwierząt, ile podaje pastylka (najwyżej WR_HERD_MAX); pierwsze duże na środku, reszta mniejsza na tej samej linii,
+  // na zmianę z prawej i z lewej coraz dalej (przy dużej liczbie poza ekranem, to nie problem); wszyscy idą w miejscu, lekko dryfując
+  const K = WR_HERD[kind] || WR_HERD.el, m = Math.min(Math.max(1, n), WR_HERD_MAX);
+  let seed = 7; const rnd = ()=> (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const all = [{ x: 50, y: 0, w: K.hw, s: 1, v: 0, hero: true, d: -1 }];
+  let dr = K.hw * .3, dl = K.hw * .3;   // dalsze stoją za dużym, niewiele mniejsze (naturalna skala stada), trochę zasłonięte
+  for(let k = 1; k < m; k++){
+    const f = .68 + rnd() * .14, w = K.hw * f, right = k % 2 === 1, step = w * .42 * (.75 + rnd() * .5);
+    const x = right ? 50 + (dr += step) - step * .5 : 50 - (dl += step) + step * .5;
+    all.push({ x, y: rnd() * 2, w, s: f, v: w * K.v * .15, hero: false, d: k });
+  }
+  return all;
+}
+function wrapHerdHtml(n, kind){
+  const K = WR_HERD[kind], pick = wrapHerdLayout(n, kind), H = pick[0];
+  const one = e=> e.hero && K.mov && WR_WALK_VID ? `<video class="wr-walk-v" src="icons/wrap/${K.mov}" muted playsinline loop preload="auto" disablepictureinpicture></video>`
+    : `<img class="wr-walk-s" src="icons/wrap/${K.sheet}" alt="" style="width:${K.cols * 100}%">`;
+  return `<div class="wr-herd" aria-hidden="true" data-k="${kind}" style="--hx:${H.x}%;--hw:${H.w.toFixed(2)}"><div class="wr-herd-cam">${pick.map(e=>
+    `<i class="wr-el${e.hero ? ' is-hero' : ''}" style="left:${e.x.toFixed(1)}%;bottom:${e.y.toFixed(1)}%;width:${e.w.toFixed(2)}vw;z-index:${e.hero ? 1100 : 1000 - e.d};opacity:${(e.hero ? 1 : .55 + .6 * e.s).toFixed(2)}" data-v="${e.v.toFixed(2)}"><span class="wr-walk" style="aspect-ratio:${K.ar.toFixed(4)}">${one(e)}</span></i>`).join('')}</div></div>`;
+}
+// pierwszy, olbrzymi egzemplarz jako film HEVC z przezroczystością (ostry przy dużym powiększeniu); tylko Safari / aplikacja iOS, gdzie indziej klatki
+const WR_WALK_VID = IS_NATIVE || (/Safari/.test(navigator.userAgent) && !/Chrome|CriOS|Android/.test(navigator.userAgent));
+// cykl ruchu: klatki zmieniają się skokowo (transform), każdy egzemplarz w innej fazie
+function wrapWalk(img, K, phase, speed){
+  if(K.n < 2) return null;
+  const kf = []; for(let k = 0; k <= K.n; k++){ const f = k % K.n;
+    kf.push({ offset: k / K.n, easing: 'steps(1, end)', transform: `translate(${(-(f % K.cols) * 100 / K.cols).toFixed(4)}%, ${(-Math.floor(f / K.cols) * 100 / K.rows).toFixed(4)}%)` }); }
+  return img.animate(kf, { duration: K.n / K.fps * 1000 / (speed || 1), iterations: Infinity, iterationStart: phase || 0 });
+}
+// najpierw jeden olbrzymi egzemplarz (słoń idzie, samochód jedzie z prawej, pianino spada z góry), potem kamera odjeżdża do całego stada; licznik w pastylce liczy razem z nim
+function wrapHerd(stage, cues, at){
+  const w = wrap, s = w && w.slides[w.i], herd = stage.querySelector('.wr-herd'); if(!herd || !s) return;
+  const kind = herd.dataset.k, K = WR_HERD[kind];
+  const cam = herd.querySelector('.wr-herd-cam'), els = [...herd.querySelectorAll('.wr-el')], pill = stage.querySelector('.wr-tag--blue');
+  const N = s.herdN, m = els.length, base = wrapBase(), hw = parseFloat(herd.style.getPropertyValue('--hw')) || 30;
+  const S = 1, Wk = K.enter === 'drop' ? MOTION.dur.tile : MOTION.dur.race * 2, t0 = base + Wk + (K.enter === 'drop' ? MOTION.dur.in : MOTION.dur.quick), D = MOTION.dur.race * 2.6;   // pierwszy na wysokość do pastylki, potem spokojne oddalenie
+  const txt = v => wrapCmpTxt(v, kind);
+  if(pill) pill.textContent = txt(1);
+  // każdy egzemplarz we własnym tempie i fazie ruchu; szybsi powoli wyprzedzają resztę (kamera jedzie razem ze stadem)
+  let sd = 11; const rnd = ()=> (sd = (sd * 16807) % 2147483647) / 2147483647;
+  const slideMs = MOTION_STORY_MS() + (s.lead || 0) + MOTION.dur.ask, moving = K.n > 1;
+  els.forEach((el, k)=>{
+    const sp = k ? .9 + rnd() * .2 : 1, v = el.querySelector('.wr-walk-v');
+    if(v){ v.playbackRate = sp; const p = v.play(); if(p && p.catch) p.catch(()=>{}); }
+    else { const a = wrapWalk(el.querySelector('.wr-walk-s'), K, k ? rnd() : 0, sp); if(a) w.fx.push(a); }
+    // cały rząd idzie w lewo od chwili, gdy kamera zaczyna się oddalać; z prawej wchodzą następni
+    const vv = +el.dataset.v; if(vv > 0) w.fx.push(el.animate([{ translate: '0 0' }, { translate: `${(-vv * slideMs / 1000).toFixed(2)}vw 0` }], { duration: slideMs, easing: 'linear', delay: t0 }));
+  });
+  cam.style.transformOrigin = `${herd.style.getPropertyValue('--hx')} 100%`;
+  if(K.enter === 'drop'){
+    // pianino spada z góry ekranu i ląduje z mocnym uderzeniem
+    const dy = innerHeight * .9 / S;
+    w.fx.push(els[0].firstChild.animate([{ transform: `translateY(${(-dy).toFixed(1)}px)` }, { transform: 'none' }], { duration: Wk, easing: 'cubic-bezier(.55,0,1,.45)', fill: 'backwards', delay: base }));
+    cues.push([base + Wk, ()=> WRS.play('hit', .9)]);
+  } else {
+    // pierwszy wchodzi z prawej (kroki = lekkie stuknięcia)
+    const dx = innerWidth * 1.1 / S, steps = 5;
+    w.fx.push(els[0].firstChild.animate([{ transform: `translateX(${dx.toFixed(1)}px)` }, { transform: 'none' }], { duration: Wk, easing: MOTION.land, fill: 'backwards', delay: base }));
+    for(let i = 1; i <= steps; i++) cues.push([base + Wk * i / (steps + 1), ()=> WRS.play('pop', .3)]);
+  }
+  els.slice(1).forEach((el, j)=>{
+    const k = j + 1, dt = t0 + D * .08 + D * .8 * Math.pow(k / m, .8);
+    w.fx.push(el.firstChild.animate([{ opacity: 0, transform: K.enter === 'drop' ? 'translateY(-18px)' : 'translateY(10px)' }, { opacity: 1, transform: 'none' }], { duration: MOTION.dur.in, easing: MOTION.ease, fill: 'backwards', delay: dt }));
+    const v = k === m - 1 ? N : Math.max(1, Math.round((k + 1) * N / m));
+    cues.push([dt, ()=>{ if(pill) pill.textContent = txt(v); if(k % Math.max(1, Math.round(m / 12)) === 0) WRS.play('tick', .25); }]);
+  });
+  cues.push([t0 + D, ()=>{ if(pill) pill.textContent = txt(N); WRS.play('sparkle', .5); }]);
+}
+// partie: słupki od najmniejszego do zwycięzcy (ostatni). Kolory z palety, zwycięzca zawsze pomarańczowy z białym napisem
+const WR_GB_COL = [['--m-mint', '--m-mint-ink'], ['--m-amber', '--m-ink'], ['--m-sky', '--m-navy-ink'], ['--m-plan-mid', ''], ['--m-plum', ''], ['--m-orange', '']];
+const wrapGbCol = (i, n)=> WR_GB_COL[i === n - 1 ? 5 : i + Math.max(0, 5 - n)].map(v=> v ? `var(${v})` : '#fff');
+const wrapSmooth = p => p <= 0 ? 0 : p >= 1 ? 1 : p * p * p * (p * (6 * p - 15) + 10);   // start i koniec bez szarpnięcia (zerowe przyspieszenie na obu końcach)
+const wrapSamp = (n, f)=> Array.from({ length: n + 1 }, (_, k)=> f(k / n));   // ruch, którego nie opisze jedna krzywa: klatki kluczowe co 1/n
+// oś czasu (ms): przejazd kamery, oddalenie (zaczyna się przed końcem przejazdu, żeby kamera nie stawała), słupek zwycięzcy rośnie na cały ekran (full), zjeżdża (drop) i odsłania białą kartę (win)
+function wrapGbT(n){
+  const D = MOTION.dur, pan0 = D.pop * 2, glide = D.pan * (n - 1), zo = pan0 + glide - D.tile, out = zo + D.zoom + D.pop * 2, full = out + D.draw, drop = full + D.pop, win = drop + D.draw;
+  return { pan0, glide, zo, out, full, drop, win, end: win + 3500 };
+}
+// rozmiary zależą od ekranu i liczby partii: w pełnym widoku słupki zajmują całą szerokość, w zbliżeniu jeden ma 62% szerokości
+function wrapGbFit(stage){
+  const gb = stage.querySelector('.wr-gb'); if(!gb) return null;
+  const SW = gb.clientWidth, SH = gb.clientHeight, cols = [...gb.querySelectorAll('.wr-gb-c')], n = cols.length;
+  const Z = .62 * n, cw = SW * .62, f = Math.min(.8 * SW / n, SH * .115) * Z, pad = cw * .085, max = Math.max(1, ...cols.map(c=> +c.dataset.p));
+  const el = Math.min(cw * .19, 22 * Z);
+  cols.forEach((c, i)=>{
+    const em = c.querySelector('em'), st = c.querySelector('strong');
+    c.style.left = i * cw + 'px'; c.style.width = cw + 1 + 'px';   // +1 px: bez szpary między słupkami
+    em.style.top = pad + 'px'; em.style.fontSize = el + 'px';
+    if(em.offsetWidth > cw - 2 * pad) em.style.fontSize = el * (cw - 2 * pad) / em.offsetWidth + 'px';
+    st.style.fontSize = f + 'px'; st.style.bottom = pad * 1.6 + 'px';
+    c._h = Math.max(SH * .55 * Z * c.dataset.p / max, st.offsetHeight + el + pad * 3.6);   // mały słupek musi pomieścić liczbę i nazwę
+    c.style.height = c._h + 'px';
+  });
+  gb.querySelector('.wr-gb-w').style.transform = `scale(${1 / Z})`;
+  gb.querySelectorAll('.wr-gb-name, .wr-gb-pct').forEach(p=>{ const w = p.firstChild.offsetWidth, lim = SW - 32; if(w > lim) p.style.fontSize = 150 * lim / w + 'px'; });
+  return { gb, cols, n, SW, SH, Z, cw };
+}
+function wrapGb(stage, cues){
+  const w = wrap, G = wrapGbFit(stage); if(!w || !G) return;
+  const { gb, cols, n, SW, SH, Z, cw } = G, D = MOTION.dur, T = wrapGbT(n), L = wrapBase(), world = gb.querySelector('.wr-gb-w');
+  const fx = (el, kf, duration, delay, easing)=> w.fx.push(el.animate(kf, { duration, delay: L + delay, easing: easing || 'linear', fill: 'backwards' })), cue = (t, fn)=> cues.push([L + t, fn]);
+  // kamera = jedno przesunięcie; zwycięzca zatrzymuje się tam, gdzie stoi w pełnym widoku, a oddalenie jest na nim zakotwiczone (nic nie zawraca)
+  const A = (n - .5) * cw, x0 = SW / 2 - cw / 2, x1 = SW * (n - .5) / n - A, zoom = t => wrapSmooth((t - T.zo) / D.zoom);
+  const glide = t => x0 + (x1 - x0) * wrapSmooth((t - T.pan0) / T.glide), sc = t => Math.pow(1 / Z, zoom(t)), tx = t => glide(t) + A * (1 - sc(t));
+  const camMs = T.zo + D.zoom, box = gb.getBoundingClientRect(), eye = gb.querySelector('.wr-eye'), free = SH - (eye.getBoundingClientRect().bottom - box.top) - 14;
+  fx(world, wrapSamp(Math.round(camMs / 33), p=> ({ transform: `translateX(${tx(p * camMs).toFixed(2)}px) scale(${sc(p * camMs).toFixed(5)})` })), camMs, 0);
+  // słupek wysuwa się spod ekranu, kiedy jego lewa krawędź jest już w kadrze
+  const t0 = cols.map((c, i)=>{ let t = 0; while(t < camMs && glide(t) + i * cw > SW - 60) t += 8; return Math.max(i * D.pop, t); });
+  cols.forEach((c, i)=>{
+    fx(c, wrapSamp(24, p=> ({ transform: `translateY(${((1 - wrapSmooth(p)) * 100).toFixed(2)}%)` })), D.race, t0[i]);
+    fx(c.querySelector('strong'), [{ opacity: 0 }, { opacity: 1 }], D.tile, t0[i] + D.pop, 'ease');
+    fx(c, [{ translate: '0 0' }, { translate: '0 0' }], T.full, 0);   // potem znika pod pełnym ekranem zwycięzcy
+    // wysoki słupek: nazwa czeka pod nagłówkiem (nie pod logo) i wraca na szczyt razem z oddaleniem
+    const d = c._h - free; if(d > 0) fx(c.querySelector('em'), wrapSamp(40, p=> ({ transform: `translateY(${(d * (1 - zoom(p * camMs))).toFixed(1)}px)` })), camMs, 0);
+    cue(t0[i] + D.snap, ()=> WRS.play('pop', .3));
+  });
+  // słupek zwycięzcy rośnie na cały ekran, jego liczba obraca się i rośnie na środek; potem słupek zjeżdża, a liczba zostaje
+  const win = cols[n - 1], st = win.querySelector('strong'), pan = gb.querySelector('.wr-gb-pan'), pi = gb.querySelector('.wr-gb-pi'), num = pan.querySelector('.wr-gb-pct'), hw = win._h / Z;
+  const r = num.getBoundingClientRect(), pr = pan.getBoundingClientRect(), nx = r.left - pr.left + r.width / 2, ny = r.top - pr.top + r.height / 2;
+  const sx = SW * (n - .5) / n, sy = SH - (parseFloat(st.style.bottom) + st.offsetHeight / 2) / Z, k0 = parseFloat(st.style.fontSize) / Z / parseFloat(getComputedStyle(num).fontSize);
+  const e = wrapSmooth, N = 30, at = x => x / T.win;
+  fx(win.querySelector('em'), [{ opacity: 1 }, { opacity: 0 }], D.fade, T.out - D.fade, 'ease');
+  fx(gb.querySelector('.wr-gb-fill'), wrapSamp(N, p=> ({ transform: `scale(${(1 / n + (1 - 1 / n) * e(p)).toFixed(5)}, ${(hw / SH + (1 - hw / SH) * e(p)).toFixed(5)})` })), D.draw, T.out);
+  fx(num, wrapSamp(N, p=>{ const q = e(p); return { transform: `translate(${((sx - nx) * (1 - q)).toFixed(2)}px, ${((sy - ny) * (1 - q)).toFixed(2)}px) rotate(${(-90 * (1 - q)).toFixed(2)}deg) scale(${(k0 + (1 - k0) * q).toFixed(5)})` }; }), D.draw, T.out);
+  fx(pan, [{ opacity: 0, translate: '0 0' }, { opacity: 0, translate: '0 0', offset: at(T.out) }, { opacity: 1, translate: '0 0', offset: at(T.out) },
+    ...wrapSamp(N, p=> ({ opacity: 1, translate: `0 ${(e(p) * 100).toFixed(3)}%`, offset: Math.min(1, at(T.drop + p * D.draw)) }))], T.win, 0);
+  fx(pi, wrapSamp(N, p=> ({ translate: `0 ${(-e(p) * 100).toFixed(3)}%` })), D.draw, T.drop);
+  // wynik pod słupkami jest niewidoczny, dopóki pełny ekran zwycięzcy go nie zasłoni
+  gb.querySelectorAll(':scope > .wr-gb-win, :scope > .wr-gb-name, :scope > .wr-gb-pct').forEach(el=> fx(el, [{ opacity: 0 }, { opacity: 0 }], T.full, 0));
+  const up = (q, d)=> fx(gb.querySelector(q), [{ opacity: 0, transform: 'translateY(16px)' }, { opacity: 1, transform: 'none' }], D.tile, d, MOTION.ease);
+  up('.wr-gb-cap', T.win - D.fade); up('.wr-gb-foot', T.win + D.pop);
+  cue(T.out, ()=> WRS.play('pop', .4)); cue(T.full - D.quick, ()=> WRS.play('hit', .7)); cue(T.drop + D.snap, ()=> WRS.play('sparkle', .5)); cue(T.win + D.pop, ()=> WRS.play('pop', .25));
+  // nagłówek i podpis przejmują kolor napisu z powierzchni, na której akurat leżą (słupek, pełny ekran zwycięzcy, biała karta)
+  const hd = document.getElementById('wrapHead');
+  const under = (el, t)=>{ const b = el.getBoundingClientRect(), x = b.left + Math.min(b.width, SW * .5) / 2, y = b.top + b.height / 2;   // prostokąty względem ekranu; scena stoi jeszcze w miejscu docelowym
+    const X = x - box.left, Y = y - box.top;
+    if(t >= T.drop) return SH * e((t - T.drop) / D.draw) < Y ? n - 1 : -1;
+    if(t >= T.out){ const q = e((t - T.out) / D.draw); if(SH * (1 - (hw / SH + (1 - hw / SH) * q)) < Y && SW * (1 - (1 / n + (1 - 1 / n) * q)) < X) return n - 1; }
+    const s = sc(t), i = Math.floor((X - tx(t)) / (cw * s));
+    return i < 0 || i >= n ? -1 : cols[i]._h * s * e((t - t0[i]) / D.race) > SH - Y ? i : -1; };
+  [[hd, document.getElementById('wrapBrand')], [eye, eye]].forEach(([host, el])=>{ let last = -1;
+    for(let t = 0; t <= T.win + 40; t += 40){ const i = under(el, t); if(i === last) continue; last = i; cue(t, ()=>{ host.style.color = i < 0 ? '' : cols[i].style.getPropertyValue('--k'); }); } });
+}
 // rytm slajdu: dźwięki i wibracje w momentach, w których coś ląduje, powolny dryf treści (głębia), drgnięcie ekranu przy uderzeniu liczby
 function wrapFx(stage, cues){
   const w = wrap; if(!w) return;
-  const s = w.slides[w.i], ov = document.getElementById('wrapOverlay'), base = wrapBase();
+  const s = w.slides[w.i], base = wrapBase();
   const at = el => base + (+(el.style.getPropertyValue('--i') || 0)) * WR_STEP;
   const shake = ()=>{};   // bez trzęsienia ekranu i bez wibracji przy animacjach (mylące); haptyka tylko przy tapnięciu
   stage.querySelectorAll('.wr-a-slam').forEach(el=>{
     cues.push([at(el) + MOTION.dur.pop * .55, ()=>{ WRS.play('hit', .9); }]);
     const n = el.querySelector('.is-reel'), end = +el.dataset.end;
-    if(!n || !end || !ov.matches('.wr-s--pr')) return;
+    if(!n || !end || (s.sh || {}).k !== 'pr') return;
     // rozbłysk po zatrzymaniu ostatniej cyfry: kreski startują tuż za obrysem liczby (elipsa), lecą 70 px dalej
     const rx = n.offsetWidth / 2 + 10, ry = n.offsetHeight / 2;
     el.insertAdjacentHTML('beforeend', `<i class="wr-burst" style="--d:${(end / 1000).toFixed(3)}s" aria-hidden="true">${Array.from({ length: 10 }, (_, k)=>{ const a = k * 36 + 18, c = Math.cos(a * Math.PI / 180), si = Math.sin(a * Math.PI / 180), r0 = rx * ry / Math.hypot(ry * c, rx * si);
@@ -23489,13 +23672,11 @@ function wrapFx(stage, cues){
   });
   stage.querySelectorAll('.wr-bleed').forEach(el=> cues.push([at(el) + MOTION.dur.tile * .5, ()=>{ WRS.play('hit', .55); }]));
   stage.querySelectorAll('.wr-box--glass, .wr-dot').forEach(el=> cues.push([at(el) + MOTION.dur.pop * .3, ()=> WRS.play('pop', .35)]));
-  // partie: tyknięcie na starcie każdego paska, zwycięzca na mecie; tygodnie: tyknięcia, gdy seria zapala się kropka po kropce
-  stage.querySelectorAll('.wr-race .wr-bar').forEach((b, k)=> cues.push([MOTION.dur.quick + k * WR_STEP, ()=>{ WRS.play('tick', .2); }]));
-  if(stage.querySelector('.wr-race')) cues.push([wrapRaceEnd(), ()=>{ WRS.play('sparkle', .5); }]);
-  stage.querySelectorAll('.wr-clock i.st').forEach(d=>{ const n = +d.style.getPropertyValue('--s'); if(n % 3) return; cues.push([MOTION.dur.draw + n * 42, ()=>{ WRS.play('tick', .18); }]); });
+  // tygodnie: tyknięcia, gdy seria zapala się kropka po kropce
+  stage.querySelectorAll('.wr-clock i.st').forEach(d=>{ const n = +d.style.getPropertyValue('--s'); if(n % 3) return; cues.push([base + MOTION.dur.draw + n * 42, ()=>{ WRS.play('tick', .18); }]); });
   // pytanie: dźwięk na wejściu, znika tuż przed odpowiedzią
-  const ask = ov.classList.contains('wr-asking') && stage.querySelector('.wr-ask');
-  if(ask){ cues.push([0, ()=> WRS.play('pop', .3)], [MOTION.dur.ask - MOTION.dur.fade, ()=> ask.classList.add('is-out')], [MOTION.dur.ask, ()=> ask.remove()]); }
+  const ask = !s.vid && stage.querySelector('.wr-ask');
+  if(ask){ cues.push([base - MOTION.dur.ask + MOTION.dur.fade, ()=> WRS.play('pop', .3)], [base - MOTION.dur.quick, ()=> ask.classList.add('is-out')], [base + MOTION.dur.fade, ()=> ask.remove()]); }
   // pochwała nad liczbą: kolejne słowa między lądowaniem liczby a zatrzymaniem ostatniej cyfry
   stage.querySelectorAll('.wr-praise').forEach(el=>{
     const host = el.parentElement.querySelector('.wr-a-slam'); let words = []; try{ words = JSON.parse(el.dataset.w); }catch(e){}
@@ -23508,17 +23689,24 @@ function wrapFx(stage, cues){
     }]));
   });
   wrapDeck(stage, cues, shake, base);
+  wrapHerd(stage, cues, at);
+  wrapGb(stage, cues);
   if(s.fin) cues.push([MOTION.dur.draw, ()=> WRS.play('sparkle', .45)]);
   // dryf trwa do końca slajdu (pytanie, film i karty go wydłużają), inaczej po 5 s treść wskakiwała z powrotem w dół
   // (przy filmie wrapFx rusza po filmie, pasek już biegnie; bez filmu pasek jeszcze nie powstał, więc liczymy jak wrapShow)
   const left = s.vid && w.anim ? Math.max(0, w.anim.effect.getTiming().duration - (w.anim.currentTime || 0))
-    : MOTION_STORY_MS() + (s.ask ? MOTION.dur.ask : 0) + (s.lead || 0);
+    : MOTION_STORY_MS() + base + (s.lead || 0);
   const driftMs = Math.max(MOTION_STORY_MS(), left) + 2000;
-  if(!s.fin && !s.hold) stage.querySelectorAll(':scope > :not(.wr-vid):not(.wr-photo):not(.wr-ask)').forEach(el=>{
+  if(!s.fin && !s.hold) stage.querySelectorAll(':scope > :not(.wr-vid):not(.wr-photo):not(.wr-ask):not(.wr-herd):not(.wr-gb)').forEach(el=>{
     // dryf przez cały slajd: duże liczby bliżej (szybciej w górę), tło dalej; liniowo, żeby ekran nigdy nie stał
     const dy = el.classList.contains('wr-bleed') ? -6 : (el.matches('.wr-a-slam') || el.querySelector('.wr-a-slam')) ? -22 : -10;
     w.fx.push(el.animate([{ translate: '0 0' }, { translate: `0 ${dy * driftMs / MOTION_STORY_MS()}px` }], { duration: driftMs, easing: 'linear' }));
   });
+  // po filmie kadr nie staje: ostatnia klatka bardzo powoli się zbliża; szklany obiekt typu lekko się kołysze
+  const vv = !s.fin && s.vid && stage.querySelector('.wr-vid');
+  if(vv) w.fx.push(vv.animate([{ scale: 1 }, { scale: 1.07 }], { duration: driftMs, easing: 'linear' }));
+  const ob = stage.querySelector('.wr-type-obj');
+  if(ob) w.fx.push(ob.animate([{ transform: 'none' }, { transform: 'translateY(-8px) rotate(5deg)' }, { transform: 'none' }, { transform: 'translateY(-8px) rotate(-5deg)' }, { transform: 'none' }], { duration: MOTION.dur.zoom * 2, delay: base + 3 * WR_STEP + MOTION.dur.tile, iterations: Infinity, easing: 'linear' }));
   if(w.paused) w.fx.forEach(a=> a.pause());
   wrapCues(cues);
 }
@@ -23526,7 +23714,7 @@ function wrapFx(stage, cues){
 // ostatnia (nr 1 albo Twoja karta) to „walkout”: promienie, rewers drży, karta kręci się, ląduje z uderzeniem, rozbłyskiem i połyskiem folii
 function wrapDeck(stage, cues, shake, base){
   const w = wrap, deck = stage.querySelector('.wr-deck'); if(!deck || !w) return;
-  const cards = Array.from(deck.querySelectorAll('.wr-fc')), step = WRAP_FC_STEP(), t0 = base + MOTION.dur.pop, off = 'translateY(115vh)';
+  const cards = Array.from(deck.querySelectorAll('.wr-fc')), step = WRAP_FC_STEP(), t0 = base + MOTION.dur.quick, off = 'translateY(115vh)';
   if(w.slides[w.i].tap){ wrapTapDeck(stage, cards, t0); return; }
   cards.forEach((c, j)=>{
     const start = t0 + j * step;
@@ -23564,7 +23752,7 @@ function wrapDeck(stage, cues, shake, base){
 // Top 5: odkrywanie karta po karcie (jak otwieranie paczki): następna karta czeka rewersem na środku, dotknięcie ją odwraca,
 // karta chwilę stoi przodem i odjeżdża do rzędu, a z dołu wychodzi kolejna; ostatnia (nr 1) to „walkout” po dotknięciu
 function wrapTapDeck(stage, cards, t0){
-  const w = wrap, off = 'translateY(115vh)';
+  const w = wrap, off = 'translateX(115vw)';   // z prawej, w kierunku kamery; od dołu karta przejeżdżała po rzędzie małych
   cards.forEach(c=>{ c.style.transform = off; c.classList.add('wr-fc--hid'); });
   w.tap = { stage, cards, j: 0, busy: true };
   wrapTapRise(cards[0], t0, true);
@@ -23572,12 +23760,12 @@ function wrapTapDeck(stage, cards, t0){
 function wrapTapRise(c, delay, first){
   const w = wrap, tp = w.tap, last = c === tp.cards[tp.cards.length - 1], face = last ? 'rotateY(-900deg)' : 'rotateY(180deg)';
   c.style.transform = face;
-  w.fx.push(c.animate([{ transform: `translateY(115vh) ${face} rotateZ(-10deg)`, easing: MOTION.sheet }, { transform: `translateY(0) ${face} rotateZ(0deg)` }], { duration: MOTION.dur.pop, delay, fill: 'backwards' }));
+  w.fx.push(c.animate([{ transform: `translateX(115vw) ${face} rotateZ(-8deg)`, easing: MOTION.sheet }, { transform: `translateX(0) ${face} rotateZ(0deg)` }], { duration: MOTION.dur.tile, delay, fill: 'backwards' }));
   setTimeout(()=>{
     if(wrap !== w || w.tap !== tp) return;
     WRS.play('pop', .35); tp.busy = false; tp.stage.querySelector('.wr-tap-hint')?.classList.remove('is-off');
     if(first) tp.stage.querySelector('.wr-deck').insertAdjacentHTML('afterend', `<p class="wr-spin-hint wr-tap-hint">${escHtml(t('wrTapHint', 'Dotknij, aby odkryć kartę'))}</p>`);
-  }, delay + MOTION.dur.pop);
+  }, delay + MOTION.dur.pop);   // dotknięcie działa, zanim karta całkiem stanie
 }
 // dotknięcie slajdu Top 5: true = dotknięcie zużyte na kartę (nie przechodzimy dalej)
 function wrapDealNext(){
@@ -23666,6 +23854,7 @@ function wrapCues(list){
 const WRAP_SND_KEY = 'mekkio_wrap_sound';
 const WRS = (()=>{
   let ctx = null, loading = null, mus = null, musG = null, musWant = false; const buf = {};
+  const HAPT = { hit:'heavy', pop:'light', tick:'tick', success:'success' };
   const MUS_VOL = .35;   // muzyka cicho pod efektami; przy uderzeniu przysiada na chwilę (ducking)
   const musStart = ()=>{
     if(!musWant || mus || !ctx || !buf.music) return;
@@ -23701,6 +23890,8 @@ const WRS = (()=>{
         .then(a=> new Promise((res, rej)=> ctx.decodeAudioData(a, res, rej))).then(b=>{ buf[n] = b; if(n === 'music') musStart(); }).catch(()=>{})));
     },
     play(n, vol){
+      // haptyka idzie z każdym dźwiękiem, także przy wyciszonym Wrapie: uderzenie = mocne stuknięcie, pojawienie się = lekkie, tyknięcie = „kółko” iOS
+      if(wrap){ const h = HAPT[n]; if(h && (n !== 'tick' || (vol || 0) >= .2)) haptic(h); }
       if(!ctx || !buf[n] || !on()) return;
       if(musG && (n === 'hit' || n === 'sparkle')){ const t = ctx.currentTime; musG.gain.cancelScheduledValues(t); musG.gain.setValueAtTime(MUS_VOL * .45, t + .01); musG.gain.linearRampToValueAtTime(MUS_VOL, t + .6); }
       try{ const src = ctx.createBufferSource(), g = ctx.createGain(); src.buffer = buf[n]; g.gain.value = vol == null ? 1 : vol; src.connect(g); g.connect(ctx.destination); src.start(); }catch(e){}
@@ -23714,16 +23905,14 @@ function wrapSndIcon(){
   b.setAttribute('aria-label', on ? t('wrSndOff', 'Wycisz') : t('wrSndOn', 'Włącz dźwięk'));
 }
 function wrapSnd(){ WRS.set(!WRS.on()); WRS.init(); wrapSndIcon(); haptic('light'); }
-// przejście: stara treść gaśnie (--m-dur-quick), dopiero potem nowy slajd; szybkie tapnięcia liczą się od celu, nie od starego slajdu
+// przejście: kamera przejeżdża w bok do następnego slajdu (wstecz w drugą stronę); można je przerwać kolejnym tapnięciem
 function wrapGo(i){
   if(!wrap) return;
-  const n = Math.max(0, Math.min(wrap.slides.length - 1, i)), stage = document.getElementById('wrapStage');
-  if(window.matchMedia('(prefers-reduced-motion: reduce)').matches){ wrapShow(n); return; }
-  wrap.goTo = n;
-  stage.classList.add('wr-leaving');
-  clearTimeout(wrap.goT);
-  wrap.goT = setTimeout(()=>{ if(!wrap || wrap.goTo == null) return; const to = wrap.goTo; wrap.goTo = null; wrapShow(to); }, MOTION.dur.quick);
+  const n = Math.max(0, Math.min(wrap.slides.length - 1, i)), from = wrap.i;
+  wrapShow(n, window.matchMedia('(prefers-reduced-motion: reduce)').matches || n === from ? 0 : Math.sign(n - from));
 }
+// usunięcie starej sceny po przejeździe (film staje, animacje gasną)
+function wrapDrop(sc){ if(!sc) return; sc.querySelectorAll('video').forEach(v=> v.pause()); sc.remove(); (sc._fx || []).forEach(a=> a.cancel()); sc._fx = null; }
 // dopasowanie wersalików do szerokości: linia nie może wyjść poza slajd; .wr-bleed celowo wychodzi o 3%
 function wrapFit(root){
   root.querySelectorAll('.wr-cond > span').forEach(sp=>{
@@ -23742,7 +23931,7 @@ function wrapOpen(){
   let m = null; try{ m = y ? wrapModel(y) : null; }catch(e){ console.error('wrap model', e); }
   if(!m) return;
   const ov = document.getElementById('wrapOverlay');
-  wrap = { model: m, slides: wrapSlides(m), i: 0, anim: null, paused: false, holdT: 0, held: false, drag: null, busy: false, fx: [], cueId: 0, goTo: null, goT: 0 };
+  wrap = { model: m, slides: wrapSlides(m), i: 0, anim: null, paused: false, holdT: 0, held: false, drag: null, busy: false, fx: [], cueId: 0, base: 0 };
   WRS.musicOn(); wrapSndIcon();
   document.getElementById('wrapBars').innerHTML = wrap.slides.map(()=> '<i><b></b></i>').join('');
   document.getElementById('wrapClose').setAttribute('aria-label', t('wrClose', 'Zamknij'));
@@ -23752,23 +23941,49 @@ function wrapOpen(){
   document.documentElement.classList.add('modal-lock');
   wrapShow(0);
 }
-function wrapShow(i){
+// dir: 1 = dalej, -1 = wstecz, 0 = bez przejazdu (otwarcie, ograniczony ruch)
+function wrapShow(i, dir){
   if(!wrap) return;
-  wrap.i = Math.max(0, Math.min(wrap.slides.length - 1, i));
-  const s = wrap.slides[wrap.i], stage = document.getElementById('wrapStage');
-  stage.classList.remove('wr-leaving');
-  wrap.fx.forEach(a=> a.cancel()); wrap.fx = []; wrap.cueId = (wrap.cueId || 0) + 1;
-  clearTimeout(wrap.goT); wrap.goTo = null;
+  const w = wrap, D = MOTION.dur; w.i = Math.max(0, Math.min(w.slides.length - 1, i));
+  const s = w.slides[w.i], host = document.getElementById('wrapScenes'), head = document.getElementById('wrapHead');
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches, ask = s.ask && !reduce;
-  document.getElementById('wrapOverlay').className = 'wr-ov ' + s.cls + (s.vid ? ' wr-vplay' : '') + (ask && !s.vid ? ' wr-asking' : '');
+  w.cueId = (w.cueId || 0) + 1;
+  // stara scena zostaje pod ręką do końca przejazdu; przerwany przejazd rusza z miejsca, w którym jest
+  const old = host.lastElementChild; [...host.children].forEach(c=>{ if(c !== old) wrapDrop(c); });
+  let x = 0;
+  if(old){ const m = getComputedStyle(old).transform; x = m && m !== 'none' ? new DOMMatrix(m).m41 : 0; if(old._pan) old._pan.cancel(); old._fx = w.fx; }
+  w.fx = [];
+  if(old && !dir){ wrapDrop(old); }
+  else if(old){ old.classList.add('is-ghost'); old.setAttribute('aria-hidden', 'true'); const os = old.querySelector('.wr-stage'); if(os) os.removeAttribute('id');
+    document.getElementById('wrapOverlay').style.setProperty('--wr-bg', getComputedStyle(old).getPropertyValue('--wr-bg')); }
+  const cls = s.cls + (s.vid ? ' wr-vplay' : ''), scene = document.createElement('div'), stage = document.createElement('div');
+  scene.className = 'wr-scene ' + cls; stage.className = 'wr-stage'; stage.id = 'wrapStage'; scene.appendChild(stage); host.appendChild(scene);
+  const pan = old && dir ? D.snap : 0;   // treść rusza, kiedy nowa scena jest już prawie na miejscu
+  stage.style.setProperty('--wr-lead', pan + 'ms');
+  wrapSetBase(stage, pan + (ask && !s.vid ? D.ask : 0));
+  // nagłówek bierze kolory nowego slajdu w połowie przejazdu, kiedy krawędź sceny jest pod nim
+  clearTimeout(w.headT); const setHead = ()=>{ if(wrap !== w) return; head.className = 'wr-hd ' + s.cls + (s.vid && !w.revealed ? ' wr-vplay' : ''); };
+  head.style.color = '';
+  if(pan) w.headT = setTimeout(setHead, D.snap); else setTimeout(setHead, 0);
   // zbliżenie tła trwa cały slajd (pytanie i karty go wydłużają), inaczej po 5 s tło wracało do pierwszej klatki
-  stage.style.setProperty('--wr-slide', (MOTION_STORY_MS() + (reduce ? 0 : (ask && !s.vid ? MOTION.dur.ask : 0) + (s.lead || 0)) + 1500) + 'ms');
+  stage.style.setProperty('--wr-slide', (MOTION_STORY_MS() + (reduce ? 0 : w.base + (s.lead || 0)) + 1500) + 'ms');
   stage.innerHTML = s.html + (ask ? wrapAskHtml(s.ask, s.vid) : '');
   wrap.revealed = !s.vid; wrap.dealt = false; wrap.tap = null;
   if(!s.vid) wrapPrep(stage);
   else if(ask){ const q = stage.querySelector('.wr-ask'); wrapSplitChars(q); wrapFit(q); WRS.play('pop', .3); }
+  if(old && dir){
+    const W = host.clientWidth, o = { duration: D.tile, easing: MOTION.fill, fill: 'both' };
+    old._pan = old.animate([{ transform: `translateX(${x}px)` }, { transform: `translateX(${-dir * W}px)` }], o);
+    scene._pan = scene.animate([{ transform: `translateX(${x + dir * W}px)` }, { transform: 'none' }], Object.assign({}, o, { fill: 'backwards' }));
+    old._pan.onfinish = ()=> wrapDrop(old);
+    w.fx.push(scene._pan, old._pan);
+    if(w.paused) [scene._pan, old._pan].forEach(a=> a.pause());
+  }
+  // grafiki następnego slajdu zdekodowane z wyprzedzeniem, żeby przejazd się nie zaciął
+  const nx = w.slides[w.i + 1];
+  w.pre = nx ? [...new Set((nx.html + (nx.after || '')).match(/icons\/[^"')\s]+?\.webp/g) || [])].map(u=>{ const im = new Image(); im.src = u; if(im.decode) im.decode().catch(()=>{}); return im; }) : [];
   // pasek postępu liczy też czas wideo, pytania i rozdawania kart
-  const lead = reduce ? 0 : (s.vid ? wrVidMs(s.vid) : 0) + (ask && !s.vid ? MOTION.dur.ask : 0) + (s.lead || 0);
+  const lead = reduce ? 0 : (s.vid ? wrVidMs(s.vid) : 0) + w.base + (s.lead || 0);
   const bars = document.querySelectorAll('#wrapBars b');
   if(wrap.anim){ wrap.anim.cancel(); wrap.anim = null; }
   bars.forEach((b, k)=>{ b.style.transform = k < wrap.i ? 'scaleX(1)' : 'scaleX(0)'; });
@@ -23780,9 +23995,9 @@ function wrapShow(i){
   if(s.vid) wrapVideo(s, stage, wrap.i);
 }
 const WR_VID_MS = 4040;   // długość filmów yeti z Kive (4 s, 24 kl./s)
-// intro i rekordy przycięte (skok kamery w środku / na początku filmu), więc mają własne długości
-const WR_VID_RATE = { intro: .75 };   // intro po przycięciu ma 1,8 s: grane wolniej, żeby się nie urywało
-const WR_VID_LEN = { intro: Math.round(1800 / WR_VID_RATE.intro), rekordy: 3540 };
+// rekordy przycięte (skok kamery na początku filmu), więc mają własną długość; intro gra całe (na początku widać całą sztangę „2026”)
+const WR_VID_RATE = {};
+const WR_VID_LEN = { rekordy: 3540 };
 const wrVidMs = n => WR_VID_LEN[n] || WR_VID_MS;
 // odtwarza wideo slajdu; tekst wchodzi po końcu filmu. Ograniczony ruch, brak autoodtwarzania (np. tryb oszczędzania energii) albo błąd: od razu ostatnia klatka + tekst
 function wrapVideo(s, stage, idx){
@@ -23801,13 +24016,14 @@ function wrapReveal(idx, skip){
   if(!wrap || wrap.i !== idx || wrap.revealed) return;
   wrap.revealed = true;
   const s = wrap.slides[idx], stage = document.getElementById('wrapStage');
-  document.getElementById('wrapOverlay').classList.remove('wr-vplay');
+  wrapSetBase(stage, 0);
+  stage.parentElement.classList.remove('wr-vplay'); document.getElementById('wrapHead').classList.remove('wr-vplay');
   const q = stage.querySelector('.wr-ask'); if(q){ q.classList.add('is-out'); setTimeout(()=> q.remove(), MOTION.dur.fade); }
   if(s.fin){ const v = stage.querySelector('.wr-vid'); if(v) v.classList.add('is-out'); }   // na finale film znika, zostaje karta
   stage.insertAdjacentHTML('beforeend', s.after || '');
   wrapPrep(stage);
   if(s.vid === 'intro') wrapIntroFit(stage);
-  if(skip && wrap.anim && s.vid && wrap.anim.currentTime < wrVidMs(s.vid)) wrap.anim.currentTime = wrVidMs(s.vid);
+  if(skip && !window.matchMedia('(prefers-reduced-motion: reduce)').matches && wrap.anim && s.vid && wrap.anim.currentTime < wrVidMs(s.vid)) wrap.anim.currentTime = wrVidMs(s.vid);
   if(s.fin){ WRS.play('success', .8); wrapCardPreview()?.catch(()=>{}); }
 }
 // intro: yeti zjeżdża tak nisko, żeby hantla „2026” zaczynała się pod tekstem (wysokość tekstu zależy od telefonu i długości opisu)
@@ -23861,14 +24077,14 @@ function wrapPause(on){
 function wrapClose(viaDrag){
   if(!wrap) return;
   if(wrap.anim){ wrap.anim.cancel(); }
-  wrap.fx.forEach(a=> a.cancel()); clearTimeout(wrap.goT); WRS.musicOff();
+  wrap.fx.forEach(a=> a.cancel()); clearTimeout(wrap.headT); WRS.musicOff();
   if(wrap.cardP) wrap.cardP.then(o=> WSH_V.forEach(v=> URL.revokeObjectURL(o[v].url))).catch(()=>{});
   if(wrap.topP) wrap.topP.then(o=> o.forEach(x=> URL.revokeObjectURL(x.url))).catch(()=>{});
   closeWrapShare(true);
   wrap = null;
   const ov = document.getElementById('wrapOverlay');
   const finish = ()=>{ ov.classList.add('hidden'); ov.classList.remove('wr-closing'); ov.style.transform = ''; ov.style.opacity = ''; ov.style.transition = '';
-    document.getElementById('wrapStage').innerHTML = ''; if(!document.querySelector('.plansv2-customize-overlay:not(.hidden)')) document.documentElement.classList.remove('modal-lock'); };
+    [...document.getElementById('wrapScenes').children].forEach(wrapDrop); if(!document.querySelector('.plansv2-customize-overlay:not(.hidden)')) document.documentElement.classList.remove('modal-lock'); };
   if(viaDrag || window.matchMedia('(prefers-reduced-motion: reduce)').matches){ finish(); return; }
   ov.classList.add('wr-closing');
   setTimeout(finish, MOTION.dur.exit);
@@ -23936,8 +24152,8 @@ function wrapWire(){
     if(wrap.held){ wrap.held = false; wrapPause(false); return; }
     if(e.type === 'pointercancel') return;
     const back = e.clientX < window.innerWidth / 3;
-    if(!back && wrap.goTo == null && wrapDealNext()) return;   // Top 5: dotknięcie odkrywa następną kartę
-    const cur = wrap.goTo != null ? wrap.goTo : wrap.i;
+    if(!back && wrapDealNext()) return;   // Top 5: dotknięcie odkrywa następną kartę
+    const cur = wrap.i;
     if(back){ if(cur > 0){ haptic('select'); wrapGo(cur - 1); } else wrapShow(0); }
     else if(cur < wrap.slides.length - 1){ haptic('select'); wrapGo(cur + 1); }
   };
@@ -23958,14 +24174,15 @@ async function wrapSlideBlob(sh, m, noImg){
   const ctx = c.getContext('2d');
   const orange = steTok('--m-orange', '#ff3300'), cream = steTok('--m-page-top', '#fbece3'), ink = steTok('--m-ink', '#343941'),
     blue = steTok('--m-plan-hard', '#2642a4'), plum = steTok('--m-plum', '#8e0045'), green = steTok('--m-reps', '#1f996e');
-  const theme = { intro: 'or', vol: 'or', pr: 'or', fin: 'or', fcm: 'gold', wk: 'blue', rg: 'plum', ex: 'gold', grp: 'light', type: 'blue' }[sh.k], fg = theme === 'light' ? ink : cream;
-  if(theme === 'light'){ const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, cream); g.addColorStop(1, '#e2e2e1'); ctx.fillStyle = g; }
+  const theme = sh.herd ? 'light' : { intro: 'or', vol: 'or', pr: 'or', fin: 'or', fcm: 'gold', wk: 'blue', rg: 'plum', ex: 'gold', grp: 'light', type: 'blue' }[sh.k], fg = theme === 'light' ? ink : cream;
+  if(theme === 'light'){ const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, sh.herd ? '#f7f6f4' : cream); g.addColorStop(1, '#e2e2e1'); ctx.fillStyle = g; }
   else ctx.fillStyle = theme === 'or' ? orange : theme === 'blue' ? blue : theme === 'gold' ? '#050302' : plum;
+  if(sh.k === 'grp') ctx.fillStyle = '#fff';
   ctx.fillRect(0, 0, W, H);
   const cover = (img, op, mode, posY, dy)=>{ const k = Math.max(W / img.width, H / img.height), iw = img.width * k, ih = img.height * k;
     ctx.save(); ctx.globalAlpha = op; ctx.globalCompositeOperation = mode || 'source-over'; ctx.drawImage(img, (W - iw) / 2, (H - ih) * posY + (dy || 0), iw, ih); ctx.restore(); };
   const vidN = { intro: 'intro', vol: 'ciezar', pr: 'rekordy' }[sh.k], photoN = { wk: 'treningi', ex: 'tecza', fcm: 'tecza', grp: 'partia', rg: 'regularnosc' }[sh.k];
-  const img = noImg || sh.k === 'type' || sh.k === 'fin' ? null : await wrapImg(vidN ? `icons/wrap/wrap-${vidN}-end.webp` : `icons/wrap/bg-${photoN}.webp`);
+  const img = noImg || sh.k === 'type' || sh.k === 'fin' || sh.k === 'grp' || sh.herd ? null : await wrapImg(vidN ? `icons/wrap/wrap-${vidN}-end.webp` : `icons/wrap/bg-${photoN}.webp`);
   if(img && vidN){
     cover(img, 1, null, .4, sh.k === 'intro' ? H * .27 : 0);
     if(sh.k === 'intro'){ const g = ctx.createLinearGradient(0, H * .27, 0, H * .4); g.addColorStop(0, orange); g.addColorStop(1, 'rgba(255,51,0,0)'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H * .4); ctx.fillStyle = orange; ctx.fillRect(0, 0, W, H * .27); }
@@ -24063,7 +24280,7 @@ async function wrapSlideBlob(sh, m, noImg){
       txt(v, scx - (vw2 + uw) / 2, ry + 29 * u, 23.17 * u, { w: 700, align: 'left', c: '#fff' }); if(un) txt(un, scx - (vw2 + uw) / 2 + vw2 + u, ry + 29 * u, 9.73 * u, { w: 400, align: 'left', c: '#aeb5c4' });
       txt(l, scx, ry + 43.5 * u, 7.11 * u, { w: 400, up: true, ls: .12, c: '#8f97a9', max: colw - 4 * u }); });
   };
-  const tag = (str, x, y, col, hh)=>{ ctx.font = scFont(500, 38); const pw = Math.min(IW, ctx.measureText(plTypo(String(str))).width + hh * 1.8); ctx.fillStyle = col; ctx.beginPath(); ctx.roundRect(x - pw / 2, y, pw, hh, hh / 2); ctx.fill(); txt(plTypo(String(str)), x, y + hh / 2 + 13, 38, { w: 500, max: IW - hh }); };
+  const tag = (str, x, y, col, hh)=>{ ctx.font = scFont(500, 38); const pw = Math.min(IW, ctx.measureText(plTypo(String(str))).width + hh * 1.8); ctx.fillStyle = col; ctx.beginPath(); ctx.roundRect(x - pw / 2, y, pw, hh, hh / 2); ctx.fill(); txt(plTypo(String(str)), x, y + hh / 2 + 13, 38, { w: 500, max: IW - hh, c: theme === 'light' ? '#fff' : undefined }); };
   const glass = (x, y, w, h)=>{ ctx.save(); ctx.beginPath(); ctx.roundRect(x, y, w, h, 44); ctx.fillStyle = 'rgba(255,255,255,.2)'; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = 'rgba(255,255,255,.55)'; ctx.stroke(); ctx.restore(); };
   const lines2 = str=>{ const w = String(str).split(' '); if(w.length < 2) return [str]; let best = 1, bd = 1e9; for(let k = 1; k < w.length; k++){ const d = Math.abs(w.slice(0, k).join(' ').length - w.slice(k).join(' ').length); if(d < bd){ bd = d; best = k; } } return [w.slice(0, best).join(' '), w.slice(best).join(' ')]; };
   const N = v=> formatDashNum(v, 0);
@@ -24082,6 +24299,25 @@ async function wrapSlideBlob(sh, m, noImg){
       ctx.font = scFont(600, 121); const nw = ctx.measureText(N(sh.h)).width; ctx.font = scFont(500, 82); const hw = ctx.measureText('h').width;
       txt(N(sh.h), -(nw + hw) / 2, 16, 121, { w: 600, c: ink, align: 'left' }); txt('h', -(nw + hw) / 2 + nw, 16, 82, { w: 500, c: ink, align: 'left' });
       txt(t('wrCardHours', 'na siłowni'), 0, 80, 38, { w: 600, c: ink }); ctx.restore(); }
+  } else if(sh.k === 'vol' && sh.herd){
+    // stado jak na slajdzie: ten sam układ, każdy słoń w innej klatce kroku; jasne kafle z pomarańczowymi liczbami
+    const K = WR_HERD[sh.hk] || WR_HERD.el, bw = (IW - 44) / 2, bh = 302, by = H - 140 - bh, zt = 990, zb = by - 36, sheet = noImg ? null : await wrapImg('icons/wrap/' + K.sheet);
+    if(sheet){ let sd = 5; const rnd = ()=> (sd = (sd * 16807) % 2147483647) / 2147483647;
+      const cw = sheet.width / K.cols, chh = sheet.height / K.rows;
+      // przy kilku sztukach są duże: całość zmniejszona tak, żeby najwyższa mieściła się pod pastylką
+      const L = wrapHerdLayout(sh.herd, sh.hk).map(e=> Object.assign({}, e, { x: e.x - e.v * 3 })), fit = (zb - zt) / (L[0].w / 100 * W * chh / cw);   // jak na slajdzie: pierwszy na całą wysokość pola
+      // stado na osobnej warstwie, u góry miękko wygaszone pod pastylką
+      const oc = document.createElement('canvas'); oc.width = W; oc.height = H; const o = oc.getContext('2d');
+      L.map(e=> ({ e, f: Math.floor(rnd() * K.n) })).sort((a, b)=> b.e.y - a.e.y).forEach(({ e, f })=>{ o.globalAlpha = .5 + .5 * e.s;
+        const w = e.w / 100 * W * fit, h = w * chh / cw, x = CX + (e.x / 100 * W - CX) * fit - w / 2, y = zb - e.y / 100 * (zb - zt) * fit - h;
+        o.drawImage(sheet, (f % K.cols) * cw, Math.floor(f / K.cols) * chh, cw, chh, x, y, w, h); });
+      const gm = o.createLinearGradient(0, 930, 0, 990); gm.addColorStop(0, 'rgba(0,0,0,0)'); gm.addColorStop(1, '#000');
+      o.globalAlpha = 1; o.globalCompositeOperation = 'destination-in'; o.fillStyle = gm; o.fillRect(0, 0, W, H); ctx.drawImage(oc, 0, 0); }
+    txt(sh.big, CX, /[,.]/.test(sh.big) ? 610 : 680, 434, { ls: -.045, max: IW, c: orange });   // przecinek nie wchodzi na „tony”
+    txt(sh.unit, CX, 800, 121, { w: 400, up: true });
+    tag(sh.p, CX, 860, '#064ebe', 69);
+    sh.boxes.forEach(([v, l], i)=>{ const x = M + 22 + i * (bw + 22); ctx.save(); ctx.beginPath(); ctx.roundRect(x, by, bw, bh, 44); ctx.fillStyle = 'rgba(255,255,255,.72)'; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = 'rgba(255,255,255,.9)'; ctx.stroke(); ctx.restore();
+      txt(N(v), x + bw / 2, by + 160, 119, { w: 700, c: orange, max: bw - 60 }); ctx.globalAlpha = .6; txt(l, x + bw / 2, by + 225, 36, { w: 400, up: true, ls: .12, c: ink }); ctx.globalAlpha = 1; });
   } else if(sh.k === 'vol'){
     txt(sh.big, CX, 680, 434, { ls: -.045, max: IW });
     txt(sh.unit, CX, 800, 121, { w: 400, up: true });
@@ -24094,12 +24330,16 @@ async function wrapSlideBlob(sh, m, noImg){
     const rest = sh.cards.slice(1), mw = 228, gap = 20, x0 = CX - (rest.length * mw + (rest.length - 1) * gap) / 2;
     for(let i = 0; i < rest.length; i++) await fcDraw(rest[i], x0 + i * (mw + gap), 1420, mw);
   } else if(sh.k === 'grp'){
-    txt(sh.label, CX, 600, 360, { up: true, ls: .0136, c: orange, max: IW });
-    const max = sh.groups[0].pct || 1; let y = 740;
-    sh.groups.forEach(g=>{ txt(g.label, M, y, 38, { w: 600, align: 'left' }); txt(g.pct + '%', W - M, y, 38, { w: 600, align: 'right' });
-      ctx.fillStyle = '#d0d0d0'; ctx.beginPath(); ctx.roundRect(M, y + 22, IW, 32, 16); ctx.fill();
-      ctx.globalAlpha = g === sh.groups[0] ? 1 : .28; ctx.fillStyle = g === sh.groups[0] ? orange : '#343941'; ctx.beginPath(); ctx.roundRect(M, y + 22, Math.max(32, IW * g.pct / max), 32, 16); ctx.fill(); ctx.globalAlpha = 1; y += 128; });
-    txt(sh.a, CX, y + 90, 44, { w: 500 }); txt(sh.b, CX, y + 200, 88, { w: 900 });
+    // jak ostatni kadr slajdu (biało, nazwa w tle, liczba niżej), a pod spodem cały wykres
+    const gs = sh.groups.slice().reverse(), n = gs.length, cw = W / n, max = sh.groups[0].pct || 1, fp = Math.min(cw * .8, 220), css = getComputedStyle(document.documentElement);
+    const col = v => v.startsWith('var(') ? css.getPropertyValue(v.slice(4, -1)).trim() : v;
+    txt(sh.label, CX, 520, 400, { up: true, ls: -.06, c: col('var(--m-orange-wash-2)'), max: IW }); txt(sh.groups[0].pct + '%', CX, 680, 400, { ls: -.05, c: orange, max: IW });
+    txt(sh.cap, CX, 780, 44, { w: 500, max: IW }); txt(`${sh.a} ${sh.b}`, CX, 846, 44, { w: 500, max: IW });
+    gs.forEach((g, i)=>{ const [bg, ink2] = wrapGbCol(i, n).map(col), x = Math.round(i * cw), x2 = Math.round((i + 1) * cw);
+      ctx.font = scFont(800, fp); const nw = ctx.measureText(g.pct + '%').width, h = Math.max(960 * g.pct / max, nw + 150);
+      ctx.fillStyle = bg; ctx.fillRect(x, H - h, x2 - x, h);
+      txt(g.label, x + cw * .085, H - h + 54, 36, { w: 700, align: 'left', c: ink2, max: cw * .83 });
+      ctx.save(); ctx.translate(x + cw / 2 + fp * .36, H - 44); ctx.rotate(-Math.PI / 2); txt(g.pct + '%', 0, 0, fp, { ls: -.045, align: 'left', c: ink2 }); ctx.restore(); });
   } else if(sh.k === 'pr'){
     txt(N(sh.n), CX, 770, 550, { ls: -.045, max: IW });
     txt(sh.word, CX, 960, 137, { w: 400, up: true, ls: .02, max: IW });
