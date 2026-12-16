@@ -110,7 +110,7 @@ Stan na 4.44.0.
 | 22–24.09 | 4.42.0 → 4.43.0 | **Periodyzacja falująca** w Kreatorze, kolejność antagonistyczna, system ruchu Mekkio + `CLAUDE.md`, sheety nad klawiaturą, **ikony ćwiczeń 3D** |
 | 25.09 | 4.43.1 → 4.44.0 | Audyt: sync edycji, XSS, service worker, limit AI. **Sync własnych ćwiczeń i notatek**, scalanie danych gościa przy logowaniu |
 | 14.10 | 4.67.0 | **Profil v2** wg Figmy: osobny ekran (push z awatara), arkusze Rekordy i Odznaki, Ustawienia, wspólny silnik odznak, koniec starego panelu konta |
-| 10.12 | 4.122.0 | **Mekkio Wrap**: podsumowanie roku w formie stories (8 slajdów) z kartą 9:16 do udostępnienia, liczone lokalnie |
+| 10.12 | 4.122.0 | **Mekkio Wrap**: podsumowanie roku w formie stories (do 10 slajdów) z kartą 9:16 do udostępnienia, liczone lokalnie |
 
 ---
 
@@ -146,6 +146,8 @@ Każdy wpis: numer wersji, typ (MAJOR/MINOR/PATCH), daty, opis dla użytkownika 
 **Uzupełnienie 2026-12-15 (dźwięk Wrapu):** nowa muzyka „Fractured riff flow” (`music.m4a`, stereo, 2 min, `MUS_VOL` .45, 1,45 s ciszy na początku); mocne wejście (`MUS_DROP`) trafia w slajd po intro, a przy wcześniejszym przejściu `WRS.musicDrop()` przeskakuje do niego z krótkim przenikaniem. Nowe pyknięcie (`pop.m4a`, `GAIN.pop` 1,5) i osobny dźwięk odkrycia karty w Top 5 (`card.m4a`). Poprawka: zakończenie starego źródła muzyki nie zeruje już nowo uruchomionego.
 
 **Uzupełnienie 2026-12-15 (różowa yeti):** kobiety (płeć z profilu, `iconSetIsFemale()`) widzą osobne filmy `wrap-{intro,rekordy,final}-f.mp4` z klatkami `-start` / `-end`, także w obrazach do udostępniania; wybór w `wrVidF()`, bez płci zostaje niebieski yeti. Filmy MP4 muszą mieć `moov` przed `mdat` (z indeksem na końcu intro nie ruszyło na iPhonie). Zabezpieczenie w `wrapVideo()`: film bez postępu przez 1,2 s zastępuje ostatnia klatka i teksty wchodzą. Obrazy karty roku liczą się dopiero, gdy karta stoi.
+
+**Uzupełnienie 2026-12-16 (nowy wygląd Wrapu):** slajdy na ciemnym tle z poświatą (`.wr-s--k`, warianty `wk-indigo` / `wk-plum` / `wk-navy`; jaśniejszy granat na ciężarze, partiach i karcie roku), jedna duża liczba wypełniona hologramem (`icons/wrap/holo-cyfry.webp`, wycinek `bg-tecza.webp`; pozycja wycinka na cyfrę `--bx` / `--bw`), teksty wyśrodkowane. Wykresy: treningi w miesiącach, 24 godziny, 52 tygodnie i ranking partii, kolory z `WR_MIX`. Nowy slajd „Twoja godzina” (`hr`, tylko gdy godzina startu jest znana dla min. 60% i min. 5 treningów), razem do 10 slajdów. Procenty na słupkach partii liczą się od zera. Obrazy do udostępniania (`wrapSlideBlob`) w tym samym stylu. Angielskie nazwy symboli roku i podpowiedzi przy kartach. Część starych klas `.wr-*` jest już nieużywana, do posprzątania.
 
 **Commity (1):**
 
