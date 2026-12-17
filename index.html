@@ -13584,10 +13584,11 @@ function buildProfileSettingsV2(animate){
   };
   const sec = (id, label, rows, i, hint)=> `<section class="pf-sec${rc(i)}"${id ? ` id="${id}"` : ''}><div class="pf-sec-h"><h2 class="pf-sec-lbl">${label}</h2></div><div class="pf-card"><div class="pf-rows pf-rows--dyn">${rows}</div></div>${hint || ''}</section>`;
   const showHealth = IS_NATIVE && !!capPlugin('HealthPlugin');
+  const secT = sec('', t('setTraining', 'TRENING'),
+    row({ id: 'setRandomRow', on: 'rtw.openSet()', n: t('setRandom', 'Losowy trening'), s: t('setRandomSub', 'Twoje ćwiczenia, ich liczba i karta w\u00a0Treningu') }), 0);
   const sec0 = sec('', t('setLook', 'WYGLĄD'),
     row({ on: 'dashOpenCustomize()', n: t('setLookDash', 'Pulpit'), s: t('setLookDashSub', 'Co widzisz i w jakiej kolejności') }) +
     row({ on: 'statsV2OpenCustomize()', n: t('setLookStats', 'Postępy'), s: t('setLookStatsSub', 'Sekcje ekranu Postępy') }) +
-    row({ id: 'setRandomRow', on: 'rtw.openSet()', n: t('setRandom', 'Losowy trening'), s: t('setRandomSub', 'Twoje ćwiczenia, ich liczba i karta w\u00a0Treningu') }) +
     row({ id: 'setMekkioPlansRow', on: 'setMekkioPlansOn(!mekkioPlansOn)', n: t('plansV2MekkioPlans', 'Plany Mekkio'), s: t('setLookPlansSub', 'Pokazuj gotowe plany obok Twoich'),
       extra: ` role="switch" aria-checked="${mekkioPlansOn ? 'true' : 'false'}"`, right: `<span class="acct-toggle acct-toggle--s${mekkioPlansOn ? ' on' : ''}"><span class="acct-toggle-knob"></span></span>` }) +
     row({ id: 'setGymDeckRow', on: "setGymDeckOn(!gymDeckOn)", n: t('setGymDeck', 'Nowy ekran Trening'), s: t('setGymDeckSub', 'Karty zamiast listy treningów'),
@@ -13618,7 +13619,7 @@ function buildProfileSettingsV2(animate){
     row({ id: 'acctCloudSignedIn', info: true, n: '', nId: 'acctCloudEmail', s: '', sId: 'setProvider', right: '', hidden: true }) +
     row({ id: 'setSignOutRow', on: 'signOutCloud()', n: t('setLogout', 'Wyloguj się'), hidden: true }) +
     row({ id: 'acctDangerZone', on: 'deleteAccountV2()', n: t('setDelete', 'Usuń konto'), s: t('setDeleteSub', 'Trwale usuwa konto i dane w chmurze'), danger: true, hidden: true }), 4);
-  host.innerHTML = `<div class="set-stack">${sec0}${sec1}${sec2.replace('<h2 class="pf-sec-lbl">', '<h2 class="pf-sec-lbl" id="acctBackupSec">')}${sec3}${sec4}</div><p class="pf-foot">Mekkio <span id="setVer">${E(APP_VERSION)}</span><span id="acctFootData" hidden></span></p>`;
+  host.innerHTML = `<div class="set-stack">${secT}${sec0}${sec1}${sec2.replace('<h2 class="pf-sec-lbl">', '<h2 class="pf-sec-lbl" id="acctBackupSec">')}${sec3}${sec4}</div><p class="pf-foot">Mekkio <span id="setVer">${E(APP_VERSION)}</span><span id="acctFootData" hidden></span></p>`;
 }
 function renderProfileSettingsV2(animate){
   if(animate){ document.body.scrollTop = 0; document.documentElement.scrollTop = 0; }
