@@ -4730,12 +4730,7 @@ html.gymdeck-lock, html.gymdeck-lock body{overflow:hidden;height:100dvh;touch-ac
 .rt-links{display:flex;justify-content:center;margin:0 0 10px;white-space:nowrap;}
 .rt-link{min-height:44px;padding:0 12px;border:0;background:none;font:inherit;font-size:var(--m-fs-xs);font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:var(--m-ink);cursor:pointer;transition:transform var(--m-dur-press-out) var(--m-ease);}
 #rtSheet{z-index:9600;}
-.rt-ban{position:relative;display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:79px;margin:0;padding:16px 12px 16px 16px;border:0;border-radius:var(--m-r-sm);color:var(--m-ink);font-family:inherit;text-align:left;cursor:pointer;background:radial-gradient(90% 60% at 108% 62%,rgba(245,198,218,.65),rgba(245,198,218,0) 100%),radial-gradient(85% 50% at -6% 104%,rgba(185,210,246,.8),rgba(185,210,246,0) 100%),radial-gradient(90% 46% at 92% 108%,rgba(251,211,180,.85),rgba(251,211,180,0) 100%),linear-gradient(180deg,#fff 30%,#f2ecfc 100%);box-shadow:var(--m-glass-edge);}
-.rt-ban-tags{display:flex;gap:4px;margin-bottom:10px;}
-.rt-ban .gd-tag--plan{background:linear-gradient(100deg,#b9d2f6 0%,#d3c3f2 36%,#f5c6da 70%,#fbd3b4 100%);color:var(--m-ink);}
-.rt-ban .gd-tag--date{background:var(--m-white);color:var(--m-ink);box-shadow:inset 0 0 0 1px rgba(52,57,65,.16);}
-.rt-ban .dash-free-d{max-width:none;}
-.rt-ban .dash-circ svg{width:16px;height:16px;}
+.plc.rt-plc{--plc-fg:var(--m-ink);background:radial-gradient(90% 60% at 108% 62%,rgba(245,198,218,.65),rgba(245,198,218,0) 100%),radial-gradient(85% 50% at -6% 104%,rgba(185,210,246,.8),rgba(185,210,246,0) 100%),radial-gradient(90% 46% at 92% 108%,rgba(251,211,180,.85),rgba(251,211,180,0) 100%),linear-gradient(180deg,#fff 30%,#f2ecfc 100%);box-shadow:var(--m-glass-edge);}
 #rtSheet .gds-head .rt-ring{position:absolute;right:-6px;top:-2px;}
 #rtSheet .gds-head .rt-ring .ph{width:21.6px;height:21.6px;}
 #rtSheet .gds-num em{background:linear-gradient(100deg,#b9d2f6 0%,#d3c3f2 36%,#f5c6da 70%,#fbd3b4 100%);color:var(--m-ink);}
@@ -5111,7 +5106,6 @@ document.addEventListener('gesturechange', function(e){ e.preventDefault(); });
       </button>
 
       <div class="gymv2-empty" id="gymV2Empty" hidden>
-        <section class="plansv2-sec" id="gymV2RtSec" hidden><button type="button" class="rt-ban m-press" id="gymV2RtBan" onclick="rtw.banTap()"></button></section>
         <section class="plansv2-sec" id="gymV2WsSec" aria-labelledby="gymV2WsLabel" hidden>
           <div class="plansv2-sec-head"><p class="plansv2-sec-label" id="gymV2WsLabel">Moje treningi</p></div>
           <div class="plansv2-row" id="gymV2WsRow"></div>
@@ -24899,6 +24893,11 @@ function gymLastAgoText(iso){
 let gymWsList = [];
 function gymWsCardHtml(en, i, animate){
   const n = en.names.length;
+  if(en.rt) return `<button type="button" class="plc tn rt-plc m-press${animate ? ' m-rise-tile' : ''}"${animate ? ` style="--i:${i}"` : ''} aria-label="${escHtml(en.name)}, ${escHtml(en.groups)}${n ? ', ' + planExCountText(n) : ''}" onclick="rtw.banTap()">
+      <p class="plc-name">${escHtml(en.name)}</p>
+      <p class="plc-sub gymv2-ws-g">${escHtml(en.groups)}</p>
+      ${n ? `<div class="plc-stats"><span class="plc-stat">${ph('barbell')}${escHtml(planExCountText(n))}</span></div>` : ''}
+    </button>`;
   const nm = escHtml(plTypo(en.name));
   return `<button type="button" class="plc ${en.tone} m-press${animate ? ' m-rise-tile' : ''}"${animate ? ` style="--i:${i}"` : ''} aria-label="${nm}, ${escHtml(en.groups || '')}, ${planExCountText(n)}" onclick="startGymWorkoutFromCatalogV2(${i})">
       <p class="plc-name">${nm}</p>
@@ -24947,7 +24946,8 @@ function renderGymEmptyV2(animate){
     row.innerHTML = list.map((en, j)=> gymWsCardHtml(en, offset + j, animate)).join('');
     row.scrollLeft = 0;
   };
-  rtw.banner();
+  const rtEn = rtw.wsEntry();   // Losowy trening: pierwsza karta „Moich treningów”
+  if(rtEn) own.unshift(rtEn);
   fill('gymV2WsSec', 'gymV2WsRow', 'gymV2WsLabel', 'gymWsOwn', 'Moje treningi', own, 0);
   fill('gymV2WsSec2', 'gymV2WsRow2', 'gymV2WsLabel2', 'gymWsPlans', 'Treningi z planów', fromPlans, own.length);
   gymWsSyncToggleV2();
@@ -25115,7 +25115,7 @@ const rtw = (()=>{
     if(next){ st.seenW = wid; ch = true; }
     if(ch) save();
   }
-  function refresh(){ if(currentRoute === 'gym-v2'){ syncGymEmptyV2(true); if(!gymDeckOn) banner(); } }
+  function refresh(){ if(currentRoute === 'gym-v2') syncGymEmptyV2(true); }
 
   /* ---------- karta ---------- */
   function card(){
@@ -25286,19 +25286,17 @@ const rtw = (()=>{
     $('rtShowSw').onclick = ()=>{ S.show = !S.show; after(false); };
   }
 
-  /* dotychczasowy wygląd Treningu (bez kart): ten sam stan jako baner nad „Moimi treningami”; dotknięcie = okno zestawu albo akcja karty */
+  /* dotychczasowy wygląd Treningu (bez kart): karta w rzędzie „Moje treningi”, zapis jak „Ostatni trening” (partie, liczba ćwiczeń); dotknięcie = okno zestawu albo akcja karty */
   let banIt = null;
-  function banner(){
-    const sec = $('gymV2RtSec'), it = banIt = card();
-    sec.hidden = !it;
-    if(!it) return;
-    const n = it.names.length, min = n ? pdtDayMinutes(it.names.map(x=> withLibraryTime(orderedExerciseLibrary().find(e=> e.name === x)) || { name:x })) : 0;
-    const d = it.rt === 'ready' ? `${exw(n)}, około ${min} min. ${it.names.slice(0, 2).join(', ')}${n > 2 ? ` i ${n - 2} więcej` : ''}` : it.rt === 'miss' ? it.a + '. Dotknij, uzupełnimy za Ciebie' : it.a;
-    $('gymV2RtBan').innerHTML = `<span><span class="rt-ban-tags"><span class="gd-tag gd-tag--plan"><span>Losowy</span></span><span class="gd-tag gd-tag--date"><span>${escHtml(it.tag)}</span></span></span><span class="dash-free-t">Losowy trening</span><span class="dash-free-d">${escHtml(nb(d))}</span></span><span class="dash-circ"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9h12M10 4l5 5-5 5"/></svg></span>`;
-    $('gymV2RtBan').setAttribute('aria-label', 'Losowy trening: ' + nb(d));
+  function wsEntry(){
+    const it = banIt = card();
+    if(!it) return null;
+    const by = new Map(orderedExerciseLibrary().map(e=> [e.name, e]));
+    const groups = it.rt === 'ready' ? pdtDayTitle(it.names.map(n=> ({ name:n, group:(by.get(n) || {}).group })), 1) : it.rt === 'miss' ? it.a : it.rt === 'rest' ? 'Dzień przerwy' : 'Zaznacz ćwiczenia, które znasz';
+    return { key:'rt', rt:true, tone:'', name:'Losowy trening', names:it.rt === 'ready' ? it.names : [], groups:nb(groups) };
   }
   function banTap(){ if(!banIt) return; if(banIt.rt === 'ready') return openSheet(); action('go', banIt); }
-  return { card, action, banner, banTap, openSheet, closeSheet, openPool, closePool, openSet, closeSet, setEq, reset:()=>{ localStorage.removeItem(RTW_KEY); load(); } };
+  return { card, action, wsEntry, banTap, openSheet, closeSheet, openPool, closePool, openSet, closeSet, setEq, reset:()=>{ localStorage.removeItem(RTW_KEY); load(); } };
 })();
 function rtwEq(k){ rtw.setEq(k); }
 
