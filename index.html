@@ -4739,10 +4739,9 @@ html.gymdeck-lock, html.gymdeck-lock body{overflow:hidden;height:100dvh;touch-ac
 #rtSheet .gds-chs > span + span{margin:0;}
 .rt-ic2{display:flex;gap:4px;margin:-8px -2px -8px auto;}
 .rt-why-row{margin-top:8px;}
-.gds-fl g.is-lock .pf{fill:var(--m-ink);fill-opacity:.55;}
-.gds-fl g.is-lock.on .pf{fill-opacity:1;}
-#rtSheet .rt-ring.is-on::before{background:var(--m-ink);border-color:var(--m-ink);}
-#rtSheet .gd-tag.rt-tag-lock{background:var(--m-ink);color:var(--m-white);}
+.gds-fl g.is-lock .pf{fill:url(#rtHatch);fill-opacity:.5;}
+.gds-fl g.is-lock.on .pf{fill-opacity:.9;}
+#rtSheet .gd-tag.rt-tag-lock{background:var(--m-orange);color:var(--m-white);}
 #rtSheet .gd-tag.rt-tag-lock svg{width:14px;height:14px;}
 .gds-fl g.rt-empty path{fill:none;stroke:var(--m-orange-light);stroke-width:.8;stroke-dasharray:2 2;}
 .rt-acts-row{display:flex;gap:var(--m-gap-card);}
@@ -25187,10 +25186,10 @@ const rtw = (()=>{
     gymDeck.measure(real, true);
     if(isLight()) real.forEach(e=>{ if(e.w && e.lw){ e.w = Math.round(e.lw * .8 / 2.5) * 2.5; e.up = false; } });   // D6: lżej niż ostatnio
     $('rtSheetTitle').textContent = st.S.zakres === 'alt' ? `${NAME}: ${z.toLowerCase()}` : NAME;
-    $('rtFlower').innerHTML = GRAD('rtGrS') + P.map((p, j)=>{
+    $('rtFlower').innerHTML = GRAD('rtGrS') + '<defs><pattern id="rtHatch" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="1" height="4" fill="#ff3300"/></pattern></defs>' + P.map((p, j)=>{
       const g = (j + .5) / n * TAU, o = n > 1 ? 4 : 0, e = L[j];
-      const lk = !!st.locks[j];   // przypięte i stałe ćwiczenia: grafit, żeby było widać, że nie zmienią się przy losowaniu
-      return `<g data-p="${j}" class="${j === sel ? 'on' : ''}${e ? '' : ' rt-empty'}${lk ? ' is-lock' : ''}" style="--dx:${(o * Math.sin(g)).toFixed(2)}px;--dy:${(-o * Math.cos(g)).toFixed(2)}px;--pc:${lk ? 'var(--m-ink)' : e && e.up ? 'url(#rtGrS)' : 'var(--m-orange)'}"><path d="${gymDeck.petal(g, h, 14, 74)}"/>${e ? `<path class="pf" d="${gymDeck.petal(g, h, 14, 14 + 60 * e.len)}"/>` : ''}</g>`;
+      const lk = !!st.locks[j];   // przypięte i stałe ćwiczenia: cienkie pomarańczowe kreski, żeby było widać, że nie zmienią się przy losowaniu
+      return `<g data-p="${j}" class="${j === sel ? 'on' : ''}${e ? '' : ' rt-empty'}${lk ? ' is-lock' : ''}" style="--dx:${(o * Math.sin(g)).toFixed(2)}px;--dy:${(-o * Math.cos(g)).toFixed(2)}px;--pc:${lk ? 'var(--m-orange)' : e && e.up ? 'url(#rtGrS)' : 'var(--m-orange)'}"><path d="${gymDeck.petal(g, h, 14, 74)}"/>${e ? `<path class="pf" d="${gymDeck.petal(g, h, 14, 14 + 60 * e.len)}"/>` : ''}</g>`;
     }).join('');
     $('rtLegend').textContent = nb(status().k === 'fixed' ? 'Po jednym ćwiczeniu na partię: ten zestaw się nie zmienia' : real.some(e=> e.w) ? 'Im dłuższy płatek, tym większy ciężar' : 'Każdy płatek to jedno ćwiczenie');
     const inf = $('rtInfo'), e = L[sel];
