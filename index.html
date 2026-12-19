@@ -24095,9 +24095,11 @@ function wrapDeck(stage, cues, shake, base){
 // karta chwilę stoi przodem i odjeżdża do rzędu, a z dołu wychodzi kolejna; ostatnia (nr 1) to „walkout” po dotknięciu
 function wrapTapDeck(stage, cards, t0){
   const w = wrap, off = 'translateX(115vw)';   // z prawej, w kierunku kamery; od dołu karta przejeżdżała po rzędzie małych
-  cards.forEach(c=>{ c.style.transform = off; c.classList.add('wr-fc--hid'); });
-  w.tap = { stage, cards, j: 0, busy: true };
-  wrapTapRise(cards[0], t0, true);
+  const open = w.slides[w.i].open || 0;   // karty odkryte wcześniej (powrót na slajd) leżą od razu na swoich miejscach
+  if(open >= cards.length){ wrapDealt(stage, true); return; }
+  cards.slice(open).forEach(c=>{ c.style.transform = off; c.classList.add('wr-fc--hid'); });
+  w.tap = { stage, cards, j: open, busy: true };
+  wrapTapRise(cards[open], t0, true);
 }
 function wrapTapRise(c, delay, first){
   const w = wrap, tp = w.tap, last = c === tp.cards[tp.cards.length - 1], face = last ? 'rotateY(-900deg)' : 'rotateY(180deg)';
@@ -24114,7 +24116,7 @@ function wrapDealNext(){
   const w = wrap, tp = w && w.tap; if(!tp || w.dealt) return false;
   if(tp.busy) return true;
   const c = tp.cards[tp.j], last = tp.j === tp.cards.length - 1, step = WRAP_FC_STEP();
-  tp.busy = true; tp.j++; haptic('light'); tp.stage.querySelector('.wr-tap-hint')?.classList.add('is-off');
+  tp.busy = true; tp.j++; w.slides[w.i].open = tp.j; haptic('light'); tp.stage.querySelector('.wr-tap-hint')?.classList.add('is-off');
   c.getAnimations().forEach(a=> a.cancel());
   if(!last){
     c.style.transform = '';
@@ -24152,14 +24154,14 @@ function wrapDealNext(){
   return true;
 }
 // karty rozdane: od teraz można je obracać palcem (wrapSpin); podpowiedź + jedno lekkie pokołysanie karty, żeby było widać, że się rusza
-function wrapDealt(stage){
+function wrapDealt(stage, again){   // again = powrót na slajd: bez kołysania, podpowiedź od razu (inaczej karta przeskakuje)
   const w = wrap; if(!w || w.dealt || !stage.isConnected) return;
   w.dealt = true;
   const deck = stage.querySelector('.wr-deck'); if(!deck) return;
   const minis = deck.querySelector('.wr-fc--mini');
   deck.insertAdjacentHTML('afterend', `<p class="wr-spin-hint">${escHtml(minis ? t('wrSpinHintM', 'Obróć kartę palcem albo dotknij małej') : t('wrSpinHint', 'Obróć kartę palcem'))}</p>`);
   const c = deck.querySelector('.wr-fc:not(.wr-fc--mini)');
-  if(c && !window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+  if(c && !again && !window.matchMedia('(prefers-reduced-motion: reduce)').matches)
     w.fx.push(c.animate([{ transform: 'rotateY(0deg)' }, { transform: 'rotateY(-18deg)', offset: .35 }, { transform: 'rotateY(10deg)', offset: .7 }, { transform: 'rotateY(0deg)' }], { duration: MOTION.dur.tile * 1.4, easing: MOTION.ease }));
 }
 // obracanie karty palcem: obrót 1:1 z palcem (Y) + lekkie przechylenie (X); puszczenie = dociągnięcie do przodu albo rewersu z prędkością palca
