@@ -13880,6 +13880,7 @@ function goRoute(route){
   // renderDashboard() re-decides .dashboard-scrollable on every entry;
   // make sure a stale one from a previous visit never lingers off-dashboard.
   if(route!=='dashboard') document.documentElement.classList.remove('dashboard-scrollable');
+  if(route!=='gym-v2' && !isProfileRoute(route)) gymPick = false;   // Profil otwierasz z wyboru treningu i do niego wracasz
   if(route!=='gym-v2') document.documentElement.classList.remove('gymdeck-lock');   // włącza ją syncGymEmptyV2()
   document.body.classList.toggle('dashboard-bg', route==='dashboard');
   // Edytor planu (E7) ma ten sam tryb przewijania i to samo tło co pozostałe ekrany Planów (.plansv2-lock / .plansv2-bg).
@@ -17794,6 +17795,8 @@ function renderExercisePickerGridV2(animate){
 function confirmExercisePickerV2(){
   if(!pickerSelectedV2.size) return;
   const byName = new Map(orderedExerciseLibrary().map(ex=>[ex.name, ex]));
+  if(gymPick && gymEmptyStateV2()) repeatMode = { date:null, names:[], prefill:{}, label:null, planId:null };   // pusty trening w dniu z planem: bez ćwiczeń z planu
+  gymPick = false;
   pickerSelectedV2.forEach(name=>{
     const ex = byName.get(name);
     if(ex && !extraGymTiles.some(e=>e.name===name) && !sessionExercises.some(e=>e.name===name)){
@@ -24856,7 +24859,7 @@ function renderGymV2(){
   const iso = backfillDate || todayStr();
   const plan = todayPlanId() ? trainingPlans.find(p=>p.id===todayPlanId()) : null;
   const repeatPlan = (repeatMode && repeatMode.planId) ? trainingPlans.find(p=>p.id===repeatMode.planId) : null;
-  const planToday = plan ? planExercisesFor(plan, iso).filter(e=>!BOOKEND_EX_NAMES.has(e.name)).length : 0;
+  const planToday = plan && !gymEmptyStateV2() ? planExercisesFor(plan, iso).filter(e=>!BOOKEND_EX_NAMES.has(e.name)).length : 0;   // wybór treningu w dniu planu (gymPick): nagłówek bez nazwy planu
   const nameEl = document.getElementById('gymV2PlanName');
   const noPlan = document.getElementById('gymV2NoPlan');
   document.getElementById('view-gym-v2').classList.toggle('is-backfill', !!backfillDate);
@@ -24917,10 +24920,12 @@ function renderGymV2(){
 /* ---------- Stan pusty ekranu Trening (4.102.0) ----------
    Dziś nic do wykonania (brak planu na ten dzień, brak wybranego treningu, nic dodanego): Powtórz ostatni,
    slider „Twoje treningi” ze wszystkich planów i „Rozpocznij pusty trening”. Wskaźniki i „Zakończ” dopiero po wyborze. */
+let gymPick = false;   // dzień z planem: strzałka wstecz pokazała wybór treningu; gaśnie po wyborze i po wyjściu z Treningu, wtedy znów widać plan
+function gymPlannedTodayV2(){ return (todayPlanExerciseNames() || []).filter(e=> !BOOKEND_EX_NAMES.has(e.name)); }
 function gymEmptyStateV2(){
   if(repeatMode || sessionExercises.length || extraGymTiles.length || Object.keys(popupDrafts).length) return false;
-  const planned = (todayPlanExerciseNames() || []).filter(e=> !BOOKEND_EX_NAMES.has(e.name));
-  return planned.length === 0;
+  if(gymPick && !backfillDate) return true;
+  return gymPlannedTodayV2().length === 0;
 }
 function syncGymEmptyV2(force){
   const root = document.getElementById('view-gym-v2'), box = document.getElementById('gymV2Empty');
@@ -25005,12 +25010,13 @@ function gymWsCardHtml(en, i, animate){
 /* Pierwszy kafel stanu pustego: wybrany (z gwiazdką) plan, ten sam kafel „Wybrany plan” co w Planach; Start uruchamia jego trening także poza dniem z kalendarza. */
 function renderGymPlanTileV2(animate){
   const box = document.getElementById('gymV2PlanTile');
-  const plan = starredPlanId ? visiblePlans().find(p=> p.id === starredPlanId) : null;
+  const today = gymPick && gymPlannedTodayV2().length ? todayPlanId() : null;   // dzień z planem: Start wraca do dzisiejszego treningu
+  const plan = today ? trainingPlans.find(p=> p.id === today) : starredPlanId ? visiblePlans().find(p=> p.id === starredPlanId) : null;
   const f = plan && planFacts(plan);
   box.hidden = !f;
   if(!f){ box.innerHTML = ''; return; }
   box.innerHTML = `<div class="dash-hero${animate ? ' m-rise-tile' : ''}"${animate ? ' style="--i:0"' : ''}>
-    <p class="dash-hero-eyebrow">${t('dashYourPlan', 'Wybrany plan')}</p>
+    <p class="dash-hero-eyebrow">${today && today !== starredPlanId ? t('dashPlanToday', 'Plan na dziś') : t('dashYourPlan', 'Wybrany plan')}</p>
     <h2 class="dash-hero-title">${escHtml(dashPlanShortName(planDisplayName(plan)))}</h2>
     <div class="dash-hero-meta">${dashStat(ph('calendar-dots'), escHtml(palDaysText(f.daysCount)))}${dashStat(ph('barbell'), escHtml(planExCountText(plcPerDay(f))))}${dashStat(ph('clock-countdown'), '~' + f.minutes + ' min')}</div>
     <div class="plansv2-hero-btns">
@@ -25447,8 +25453,11 @@ const gymDeck = (()=>{
       return { key:en.key, name:en.name, en, L, own, n:L.length, min:pdtDayMinutes(en.names.map(n=> withLibraryTime(byLib.get(n)) || { name:n })), sets:sum('sets'),
         kg: known ? Math.round(kgToDisp(sum('kg'))) : 0, was: Math.round(kgToDisp(sum('was'))), ...o };
     };
-    const sel = starredPlanId ? visiblePlans().find(p=> p.id === starredPlanId) : null, selEn = sel && catalog.find(e=> e.planId === sel.id);
-    if(selEn){ seen.add(sel.id); yours.push(make(selEn, { key:'sel:' + sel.id, name:dashPlanShortName(planDisplayName(sel)), tone:'sel', selected:true })); }
+    const planned = gymPick ? gymPlannedTodayV2().map(e=> e.name) : [], selId = planned.length ? todayPlanId() : starredPlanId;   // dzień z planem: pierwsza karta to dzisiejszy trening
+    const sel = selId ? (planned.length ? trainingPlans : visiblePlans()).find(p=> p.id === selId) : null;
+    const same = e => e.names.length === planned.length && e.names.every(n=> planned.includes(n));
+    const selEn = sel && (planned.length ? { key:sel.id, planId:sel.id, label:planDisplayName(sel), ...catalog.find(e=> e.planId === sel.id && same(e)), names:planned, planToday:true } : catalog.find(e=> e.planId === sel.id));
+    if(selEn){ seen.add(sel.id); yours.push(make(selEn, { key:'sel:' + sel.id, name:dashPlanShortName(planDisplayName(sel)), tone:'sel', ...(sel.id === starredPlanId ? { selected:true } : { src:t('dashPlanToday', 'Plan na dziś') }) })); }
     const lw = lastSavedWorkout();
     if(lw){
       const names = lw.exercises.map(e=> e.name).filter(n=> !BOOKEND_EX_NAMES.has(n)), plan = lw.planId && planOf(lw.planId), d = new Date(lw.date + 'T12:00:00');
@@ -25795,14 +25804,22 @@ function startGymWorkoutFromCatalogV2(i){ startGymEntryV2(gymWsList[i]); }
 /* „Start” w Planach (karta planu i szczegół): uruchamia trening tego planu także w dzień, w którym go nie ma w kalendarzu.
    Trwający trening i dzień treningowy aktywnego planu: po prostu ekran Trening (jak dotąd); inaczej startuje trening planu, który robiłeś najdawniej. */
 function startPlanWorkoutV2(planId){
+  if(gymPick && planId === todayPlanId() && gymPlannedTodayV2().length){ startTodayPlanV2(); return; }
   const busy = repeatMode || sessionExercises.length || extraGymTiles.length || Object.keys(popupDrafts).length;
   if(busy || (planId === todayPlanId() && !gymEmptyStateV2())){ goRoute('gym-v2'); return; }
   const en = gymWorkoutCatalogV2().find(e=> e.planId === planId);
   if(!en){ goRoute('gym-v2'); return; }
   startGymEntryV2(en);
 }
+/* Z wyboru treningu z powrotem do dzisiejszego planu: zwykły ekran dnia planu (z wersjami periodyzacji), nie powtórka. */
+function startTodayPlanV2(){
+  gymPick = false;
+  if(currentRoute !== 'gym-v2') goRoute('gym-v2');
+  else renderGymV2();
+}
 function startGymEntryV2(en){
   if(!en) return;
+  if(en.planToday){ startTodayPlanV2(); return; }
   const prefill = {};
   if(en.lastWorkout) en.lastWorkout.exercises.forEach(ex=>{
     if(!en.names.includes(ex.name)) return;
@@ -25816,6 +25833,7 @@ function startGymWorkoutFromList(o){
   repeatMode = { date: o.date || null, names: o.names, prefill: o.prefill || {}, label: o.label || null, planId: o.planId || null };
   sessionExercises = [];
   extraGymTiles = [];
+  gymPick = false;
   persistGymSession();
   if(currentRoute !== 'gym-v2') goRoute('gym-v2');
   else renderGymV2();
@@ -25830,7 +25848,7 @@ function lastSavedWorkout(){
 function updateGymV2RepeatBtn(){
   const btn = document.getElementById('gymV2RepeatBtn');
   if(!btn) return;
-  const backMode = !!repeatMode && !backfillDate && !gymHasLogged();
+  const backMode = !backfillDate && !gymHasLogged() && !gymEmptyStateV2();   // nic nie zapisane: wstecz do wyboru treningu
   const xBtn = document.getElementById('gymV2XBtn');
   if(xBtn){
     xBtn.classList.toggle('is-back', backMode);
@@ -26042,6 +26060,7 @@ function renderGymGridV2(animate){
   gymGridStats = { done: gridDone, total: gridTotal };
   updateGymPillsV2();
   syncGymEmptyV2();
+  updateGymV2RepeatBtn();   // po pierwszej zapisanej serii strzałka zmienia się w X
   const searchBtn = document.createElement('button');
   searchBtn.type = 'button';
   searchBtn.className = 'gymv2-tile gymv2-search-tile';
@@ -26208,7 +26227,7 @@ function gymDiscardPeek(full){
 /* X — wyjście z treningu (pyta tylko wtedy, gdy jest co stracić). */
 function gymAbortV2(){
   if(popupExercise) return;
-  if(repeatMode && !backfillDate && !gymHasLogged()){ gymDiscardPeek(true); renderGymV2(); return; }   // strzałka: z powrotem do wyboru treningu
+  if(!backfillDate && !gymHasLogged() && !gymEmptyStateV2()){ gymDiscardPeek(true); gymPick = true; renderGymV2(); return; }   // strzałka: z powrotem do wyboru treningu, także w dniu z planem
   if(!gymHasLogged()){ gymDiscardPeek(true); goRoute('dashboard'); return; }
   const sum = gymFinishSummary();
   gymConfirmV2({
