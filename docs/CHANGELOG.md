@@ -2,8 +2,8 @@
 
 Pełna historia aplikacji od pierwszego commita (2026-08-21) do teraz: każda wersja, data, co się zmieniło i który commit to zrobił. Służy do szybkiego odnalezienia, **kiedy i dlaczego** coś się zmieniło, oraz do cofnięcia zmiany, jeśli coś się zepsuje.
 
-- **Aktualna wersja:** 4.124.1 (2026-12-19)
-- **Liczba wersji:** 287 · **commitów:** 675
+- **Aktualna wersja:** 4.124.2 (2026-12-20)
+- **Liczba wersji:** 288 · **commitów:** 677
 - Wpisy są ułożone od najnowszego. Nowy wpis dopisuje się na górze sekcji „Dziennik wersji” przy każdym bumpie `APP_VERSION`.
 
 ## Spis treści
@@ -119,6 +119,14 @@ Stan na 4.44.0.
 Każdy wpis: numer wersji, typ (MAJOR/MINOR/PATCH), daty, opis dla użytkownika (jeśli wersja go ma), lista commitów od najnowszego. Pełne uzasadnienie zmian jest w opisie commita (`git show <hash>`).
 
 <!-- NOWE WPISY DOPISUJ PONIŻEJ TEJ LINII (najnowszy na górze) -->
+
+### 4.124.2 · PATCH · 2026-12-20
+
+Wrap: po odkryciu wszystkich kart Top 5 na dole pojawia się przycisk „Dalej” (dotknięcie karty tylko ją obraca, więc łatwo było utknąć). Ponowne otwarcie Wrapu w trakcie zamykania nie chowa już nowego okna przy grającej muzyce; wywołane tylko z kodu, przyczyna pustego ekranu zgłoszonego na iPhonie (Build 104) nadal nieznana.
+
+**Commity (1):**
+
+- `b814525` 2026-12-20 — Wrap: przycisk Dalej, spóźnione zamknięcie
 
 ### 4.124.1 · PATCH · 2026-12-19
 
