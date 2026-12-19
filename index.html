@@ -11019,6 +11019,7 @@ function clearAllLocalUserData(){
    LS_GYM_SESSION_DRAFT, LS_GYM_TODAY_SWAPS, LS_AI_LAST_WORKOUT_SUMMARY, LS_CLOUD_REMINDER_LAST,
    LS_CLOUD_SYNC_STATE, LS_STALL_EVENTS,
   ].forEach(k => localStorage.removeItem(k));
+  rtw.reset();   // Losowy trening: lista ćwiczeń i przypięcia
 }
 
 /* ---------- "Historia zmian" sheet (account panel → Aplikacja) ----------
@@ -11662,9 +11663,13 @@ function weightTrend(days){
    PATCH — drobne poprawki, zauważone błędy — NIE dostają wpisu w CHANGELOG,
            popup "co nowego" nie pokazuje się dla wersji bez wpisu (patrz init).
    Dopisz nowy wpis na górze CHANGELOG tylko przy bumpie MAJOR lub MINOR. */
-const APP_VERSION = "4.123.1";
+const APP_VERSION = "4.124.0";
 const LS_LAST_SEEN_VERSION = "fitlog_last_seen_version_v1";
 const CHANGELOG = {
+  "4.124.0": {
+    pl: { headline:'Losowy trening', added:['Zaznacz ćwiczenia, które znasz, a Mekkio ułoży z nich trening. Po każdym zapisanym dostajesz nowy zestaw.','Przypnij ćwiczenia, które mają zostać, zamień te, które Ci nie pasują, albo wylosuj resztę jeszcze raz.','Wybierz, czy ćwiczysz całe ciało, górę, dół czy na zmianę, ile chcesz ćwiczeń i jak często zestaw ma się zmieniać. Ustawienia otworzysz zębatką na karcie.'], improved:['Wróć do wyboru treningu także w dniu z planem: dopóki nie zapiszesz serii, na ekranie Trening masz strzałkę wstecz.'] },
+    en: { headline:'Random workout', added:['Select the exercises you know and Mekkio will build a workout from them. You get a new one after every workout you save.','Pin the exercises you want to keep, swap the ones that don’t suit you, or shuffle the rest again.','Choose full body, upper body, lower body or alternate, how many exercises you want and how often the workout changes. Tap the gear on the card to open the settings.'], improved:['Go back to choosing a workout on plan days too: until you save a set, there is a back arrow on the Workout screen.'] },
+  },
   "4.123.0": {
     pl: { headline:'Przerwa w tle', improved:['Zwiń ekran przerwy przyciskiem „Zwiń” albo ruchem palca w dół i w trakcie przerwy dodaj ćwiczenie albo zajrzyj do innego.','Po zwinięciu odliczanie widać na ekranie Trening i w menu na dole. Dotknij czasu, a ekran przerwy wróci.'] },
     en: { headline:'Rest in the background', improved:['Hide the rest screen with the Hide button or a swipe down, then add or open another exercise while you rest.','Once hidden, the countdown stays on the Workout screen and in the bottom menu. Tap the time to bring the rest screen back.'] },
