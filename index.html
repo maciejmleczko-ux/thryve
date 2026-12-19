@@ -1062,6 +1062,9 @@ html.modal-lock.statsx-lock.statsx-scrollable, html.modal-lock.statsx-lock.stats
 .m2-note + .m2-note{margin-top:14px;}
 .m2-err{margin:10px 0 0;font-size:var(--m-fs-xs);line-height:1.4;color:var(--m-danger);}
 .m2-err.info{color:var(--m-ink);}
+#authResendBtn{padding:0;}
+#authResendBtn[hidden]{display:none;}
+#authResendBtn:disabled{opacity:.55;text-decoration:none;cursor:default;}
 /* pola „etykieta + wpis" (logowanie, nowe hasło) */
 .m2-inrow{display:flex;align-items:center;gap:12px;min-height:56px;box-sizing:border-box;padding:0 12px;}
 .m2-inrow + .m2-inrow{border-top:.5px solid var(--m-line);}
@@ -5818,6 +5821,7 @@ document.addEventListener('gesturechange', function(e){ e.preventDefault(); });
           </div>
         </div>
         <p class="m2-err" id="authError" role="alert" hidden></p>
+        <button type="button" class="m2-link" id="authResendBtn" onclick="resendConfirmation()" hidden>Wyślij mail ponownie</button>
         <p class="m2-note m2-note--c" id="authLegal">Zakładając konto, akceptujesz <a href="./polityka-prywatnosci.html" target="_blank" rel="noopener">Politykę Prywatności</a>.</p>
         <div class="m2-links m2-links--col">
           <button type="button" class="m2-link" id="authForgotBtn" onclick="requestPasswordReset()">Nie pamiętam hasła</button>
@@ -10593,6 +10597,61 @@ function setAuthMode(mode){
   $('authForgotBtn').hidden = signup;
   const err = $('authError');
   if(err){ err.hidden = true; err.textContent = ''; err.classList.remove('info'); }
+  authResendHide();
+}
+// „Wyślij mail ponownie”: widoczne tylko, gdy konto czeka na potwierdzenie adresu
+// (tuż po rejestracji albo po próbie logowania przed kliknięciem linku).
+// Supabase wysyła najwyżej jeden taki mail na 60 s, stąd odliczanie w przycisku.
+const AUTH_RESEND_MS = 60000;
+let authResendEmail = '', authResendUntil = 0, authResendTimer = 0, authResendBusy = false;
+function authResendPaint(){
+  const b = document.getElementById('authResendBtn');
+  const left = Math.ceil((authResendUntil - Date.now()) / 1000);
+  b.disabled = authResendBusy || left > 0;
+  b.textContent = left > 0 ? plTypo(t('authResendIn', 'Wyślij ponownie za %s s').replace('%s', left)) : t('authResend', 'Wyślij mail ponownie');
+  if(left <= 0){ clearInterval(authResendTimer); authResendTimer = 0; }
+}
+function authResendHide(){
+  clearInterval(authResendTimer); authResendTimer = 0;
+  document.getElementById('authResendBtn').hidden = true;
+}
+function authResendShow(email, waitMs){
+  if(email !== authResendEmail) authResendUntil = 0;
+  authResendEmail = email;
+  if(waitMs) authResendUntil = Date.now() + waitMs;
+  document.getElementById('authResendBtn').hidden = false;
+  clearInterval(authResendTimer);
+  authResendTimer = setInterval(authResendPaint, 1000);
+  authResendPaint();
+}
+function authInfo(msg){
+  const errEl = document.getElementById('authError');
+  errEl.classList.add('info');
+  errEl.textContent = plTypo(msg.replace('%s', () => authResendEmail));
+  errEl.hidden = false;
+}
+async function resendConfirmation(){
+  if(!supabaseClient || !authResendEmail || authResendBusy || Date.now() < authResendUntil) return;
+  const email = authResendEmail;
+  authResendBusy = true; authResendPaint();
+  let error = null;
+  try{ ({ error } = await supabaseClient.auth.resend({ type:'signup', email })); }
+  catch(e){ error = e; }
+  authResendBusy = false;
+  if(error) console.error('resendConfirmation', error);
+  // w międzyczasie zamknięto okno, zmieniono tryb albo adres: nie nadpisuj nowego stanu
+  if(document.getElementById('authResendBtn').hidden || email !== authResendEmail) return;
+  if(!error){
+    authResendShow(email, AUTH_RESEND_MS);
+    authInfo(t('authResent', 'Wysłaliśmy nowy link na adres %s. Sprawdź też spam i zakładkę z ofertami.'));
+    return;
+  }
+  const wait = /after (\d+) seconds?/i.exec(error.message || '');
+  authResendShow(email, wait ? Number(wait[1]) * 1000 : 0);
+  const errEl = document.getElementById('authError');
+  errEl.classList.remove('info');
+  errEl.textContent = wait ? t('authErrRate', 'Za dużo prób. Spróbuj za chwilę.') : authErrorMessage(error);
+  errEl.hidden = false;
 }
 function authSheetStaticText(){
   const $ = id => document.getElementById(id);
@@ -10616,7 +10675,7 @@ function openAuthSheet(mode){
   document.getElementById('authPasswordInput').value = '';
   acctSheetOpen('authSheet');   // arkusz logowania nakłada się na Profil / Ustawienia (SIWA i Google są wewnątrz authSheet)
 }
-function closeAuthSheet(viaDrag){ acctSheetClose('authSheet', viaDrag); }
+function closeAuthSheet(viaDrag){ authResendHide(); acctSheetClose('authSheet', viaDrag); }
 
 function openNewPasswordSheet(){
   const a = document.getElementById('newPwInput'), b = document.getElementById('newPwInput2');
@@ -10673,9 +10732,8 @@ function authErrorMessage(err){
   const msg = (err && err.message) || '';
   if(/already registered|already exists|user_already_exists/i.test(msg)) return t('authErrExists', 'To konto już istnieje. Zaloguj się.');
   if(/invalid login credentials/i.test(msg)) return t('authErrCreds', 'Zły e-mail albo hasło.');
-  if(/email not confirmed/i.test(msg)) return t('authErrConfirm', 'Potwierdź e-mail (sprawdź skrzynkę), dopiero potem się zalogujesz.');
   if(/password.*(least|6|characters)/i.test(msg)) return t('authPwShort', 'Hasło musi mieć min. 6 znaków.');
-  if(/rate limit/i.test(msg)) return t('authErrRate', 'Za dużo prób. Spróbuj za chwilę.');
+  if(/rate limit|only request this after/i.test(msg)) return t('authErrRate', 'Za dużo prób. Spróbuj za chwilę.');
   if(/email.*invalid/i.test(msg)) return t('authErrEmail', 'Sprawdź adres e-mail.');
   return msg || t('authWrong', 'Coś poszło nie tak. Spróbuj ponownie.');
 }
@@ -10687,6 +10745,7 @@ async function submitAuthForm(){
   const errEl = document.getElementById('authError');
   const btn = document.getElementById('authSubmitBtn');
   if(errEl){ errEl.hidden = true; errEl.classList.remove('info'); }
+  authResendHide();
   if(!email || !password){
     if(errEl){ errEl.textContent = t('authFill', 'Podaj e-mail i hasło.'); errEl.hidden = false; }
     return;
@@ -10701,7 +10760,18 @@ async function submitAuthForm(){
       ? await supabaseClient.auth.signUp({ email, password })
       : await supabaseClient.auth.signInWithPassword({ email, password });
     if(error){
-      if(errEl){ errEl.textContent = authErrorMessage(error); errEl.hidden = false; }
+      if(/email not confirmed/i.test(error.message || '')){
+        authResendShow(email);
+        authInfo(t('authErrConfirm', 'Najpierw potwierdź e-mail: kliknij link, który wysłaliśmy na adres %s. Nie ma maila? Sprawdź spam i zakładkę z ofertami.'));
+      } else if(errEl){ errEl.textContent = authErrorMessage(error); errEl.hidden = false; }
+      return;
+    }
+    // Adres ma już potwierdzone konto: Supabase nie zwraca błędu i nie wysyła maila,
+    // tylko oddaje usera z pustą listą identities.
+    if(wasSignup && data && data.user && !data.session && Array.isArray(data.user.identities) && !data.user.identities.length){
+      switchedMode = true;
+      setAuthMode('login');
+      if(errEl){ errEl.textContent = t('authErrExists', 'To konto już istnieje. Zaloguj się.'); errEl.hidden = false; }
       return;
     }
     // Supabase domyślnie wymaga potwierdzenia e-mailem — signUp wtedy
@@ -10710,11 +10780,8 @@ async function submitAuthForm(){
       switchedMode = true;
       setAuthMode('login'); // resets #authError first (incl. button label) — message set after
       document.getElementById('authEmailInput').value = email;
-      if(errEl){
-        errEl.classList.add('info');
-        errEl.textContent = t('authCreated', 'Konto założone. Sprawdź maila i kliknij link potwierdzający, potem się zaloguj.');
-        errEl.hidden = false;
-      }
+      authResendShow(email, AUTH_RESEND_MS);
+      authInfo(t('authCreated', 'Konto założone. Wysłaliśmy link na adres %s. Kliknij go, a potem się zaloguj. Nie ma maila? Sprawdź spam i zakładkę z ofertami.'));
       return;
     }
     closeAuthSheet();
@@ -11573,7 +11640,7 @@ function weightTrend(days){
    PATCH — drobne poprawki, zauważone błędy — NIE dostają wpisu w CHANGELOG,
            popup "co nowego" nie pokazuje się dla wersji bez wpisu (patrz init).
    Dopisz nowy wpis na górze CHANGELOG tylko przy bumpie MAJOR lub MINOR. */
-const APP_VERSION = "4.123.0";
+const APP_VERSION = "4.123.1";
 const LS_LAST_SEEN_VERSION = "fitlog_last_seen_version_v1";
 const CHANGELOG = {
   "4.123.0": {
@@ -21873,8 +21940,8 @@ Object.assign(T_EN, {
   authApple: 'Continue with Apple', authGoogle: 'Continue with Google', authOr: 'or', authEmail: 'E-mail', authPw: 'Password', authEmailPh: 'you@example.com', authPwPh: 'min. 6 characters',
   authLegal: 'By creating an account you accept the <a href="./polityka-prywatnosci.html" target="_blank" rel="noopener">Privacy Policy</a>.',
   authNotReady: 'Cloud accounts are not ready yet', authPwShort: 'The password needs at least 6 characters.', authWrong: 'Something went wrong. Try again.', authFill: 'Enter your e-mail and password.',
-  authErrExists: 'This account already exists. Sign in.', authErrCreds: 'Wrong e-mail or password.', authErrConfirm: 'Confirm your e-mail (check your inbox) before you sign in.', authErrRate: 'Too many attempts. Try again in a moment.', authErrEmail: 'Check the e-mail address.',
-  authCreated: 'Account created. Check your e-mail and tap the confirmation link, then sign in.', authToastSignup: 'Account created', authToastLogin: 'Signed in', authOauthFail: 'Could not connect to %s',
+  authErrExists: 'This account already exists. Sign in.', authErrCreds: 'Wrong e-mail or password.', authErrConfirm: 'Confirm your e-mail first: tap the link we sent to %s. No e-mail? Check your spam and promotions folders.', authErrRate: 'Too many attempts. Try again in a moment.', authErrEmail: 'Check the e-mail address.',
+  authCreated: 'Account created. We sent a link to %s. Tap it, then sign in. No e-mail? Check your spam and promotions folders.', authResend: 'Send the e-mail again', authResendIn: 'Send again in %s s', authResent: 'We sent a new link to %s. Check your spam and promotions folders too.', authToastSignup: 'Account created', authToastLogin: 'Signed in', authOauthFail: 'Could not connect to %s',
   authResetNoEmail: 'Enter your e-mail first', authResetFail: 'Could not send the e-mail', authResetSent: 'We sent you a password reset link',
   npTitle: 'NEW PASSWORD', npSub: 'Set a password for your Mekkio account.', npL1: 'New password', npL2: 'Repeat password', npPh2: 'the same password', npMismatch: 'The passwords do not match.',
   npSame: 'Pick a password different from the current one.', npExpired: 'The link has expired. Ask for a new one in the sign-in window ("I forgot my password").', npDone: 'Password changed',
