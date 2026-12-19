@@ -2,8 +2,8 @@
 
 Pełna historia aplikacji od pierwszego commita (2026-08-21) do teraz: każda wersja, data, co się zmieniło i który commit to zrobił. Służy do szybkiego odnalezienia, **kiedy i dlaczego** coś się zmieniło, oraz do cofnięcia zmiany, jeśli coś się zepsuje.
 
-- **Aktualna wersja:** 4.123.1 (2026-12-19)
-- **Liczba wersji:** 286 · **commitów:** 661
+- **Aktualna wersja:** 4.124.0 (2026-12-19)
+- **Liczba wersji:** 287 · **commitów:** 675
 - Wpisy są ułożone od najnowszego. Nowy wpis dopisuje się na górze sekcji „Dziennik wersji” przy każdym bumpie `APP_VERSION`.
 
 ## Spis treści
@@ -84,7 +84,7 @@ Stan na 4.44.0.
 | Hosting (główny) | Cloudflare Workers (static assets): **app.mekkio.app** | od 2026-09-28; repo `mekkio`, build `sh scripts/build-web.sh` → `dist/` (tylko pliki apki), `wrangler.jsonc` |
 | Hosting (lustro) | GitHub Pages: `maciejmleczko-ux.github.io/thryve/` | stare ikony na pulpicie; jeden `git push` idzie do obu repo (`origin` ma dwa push URL). Inny adres = osobny localStorage |
 
-**Dane lokalne (localStorage, prefiks `fitlog_`, sufiks `_v1`):** `workouts`, `runs`, `training_plans`, `starred_plan`, `deleted_builtin_plans`, `custom_exercises`, `exercise_notes`, `gym_live_timer`, `exercise_order`, `weight_log`, `body_data`, `avatar`, `kcal_factor`, `profile_name`, `gym_session_draft`, `gym_session_timing`, `gym_today_swaps`, `onboard_seen`, `install_prompt_dismissed`, `last_seen_version`, `load_nudge` (4.112.2), `mekkio_show_plans_v1`, `mekkio_gym_deck_v1`, `mekkio_gym_deck_move_v1` (4.119.0, bez prefiksu `fitlog_`; `0` = plany Mekkio ukryte, tylko lokalnie), `workout_reminder` (4.47.8), `health` (4.47.14, Apple Zdrowie: enabled/lastSync), `update_snooze` (4.47.21, `{build, until}`). Wpisy wagi ze Zdrowia mają `src:"health"` (4.47.16). Pola treningu tylko lokalne: `startedAt`, `endedAt`, `kcalWatch`, `kcalWatchSrc`.
+**Dane lokalne (localStorage, prefiks `fitlog_`, sufiks `_v1`):** `workouts`, `runs`, `training_plans`, `starred_plan`, `deleted_builtin_plans`, `custom_exercises`, `exercise_notes`, `gym_live_timer`, `exercise_order`, `weight_log`, `body_data`, `avatar`, `kcal_factor`, `profile_name`, `gym_session_draft`, `gym_session_timing`, `gym_today_swaps`, `onboard_seen`, `install_prompt_dismissed`, `last_seen_version`, `load_nudge` (4.112.2), `mekkio_show_plans_v1`, `mekkio_gym_deck_v1`, `mekkio_gym_deck_move_v1` (4.119.0, bez prefiksu `fitlog_`; `0` = plany Mekkio ukryte, tylko lokalnie), `workout_reminder` (4.47.8), `health` (4.47.14, Apple Zdrowie: enabled/lastSync), `update_snooze` (4.47.21, `{build, until}`). Wpisy wagi ze Zdrowia mają `src:"health"` (4.47.16). Pola treningu tylko lokalne: `startedAt`, `endedAt`, `kcalWatch`, `kcalWatchSrc`. Losowy trening: `mekkio_random_v1` (lista ćwiczeń, ustawienia, wylosowany zestaw, przypięcia; tylko lokalnie, od 4.124.0).
 
 **Chmura (Supabase, od 4.35.0):** tabele `profiles` (plus kolumny JSON: `weight_log`, `body_data`, `ai_preferences`, `custom_exercises`, `exercise_notes`; tekst: `avatar`), `plans` (od 4.47.19 z kolumną `periodized`), `workouts`, `ai_usage`, `apple_tokens` (refresh token z Sign in with Apple, tylko `service_role`, klient nigdy nie czyta — do unieważnienia przy usuwaniu konta). RLS włączone na wszystkich. Logowanie: e-mail + hasło, Google, Apple (natywnie w apce iOS od 4.47.2). Tryb gościa działa bez konta. Nie synchronizują się: biegi (`runs`, tylko odczyt, nowych nie da się dodać) i lista usuniętych wbudowanych planów. Ulubione ćwiczenia usunięte w 4.44.1.
 
@@ -119,6 +119,30 @@ Stan na 4.44.0.
 Każdy wpis: numer wersji, typ (MAJOR/MINOR/PATCH), daty, opis dla użytkownika (jeśli wersja go ma), lista commitów od najnowszego. Pełne uzasadnienie zmian jest w opisie commita (`git show <hash>`).
 
 <!-- NOWE WPISY DOPISUJ PONIŻEJ TEJ LINII (najnowszy na górze) -->
+
+### 4.124.0 · MINOR · 2026-12-19
+
+**Dla użytkownika (wpis „Co nowego”):**
+
+> **Losowy trening.** Dodano: Zaznacz ćwiczenia, które znasz, a Mekkio ułoży z nich trening. Po każdym zapisanym dostajesz nowy zestaw. Przypnij ćwiczenia, które mają zostać, zamień te, które Ci nie pasują, albo wylosuj resztę jeszcze raz. Wybierz, czy ćwiczysz całe ciało, górę, dół czy na zmianę, ile chcesz ćwiczeń i jak często zestaw ma się zmieniać. Ustawienia otworzysz zębatką na karcie. Ulepszono: Wróć do wyboru treningu także w dniu z planem: dopóki nie zapiszesz serii, na ekranie Trening masz strzałkę wstecz.
+
+**Zakres techniczny:** moduł `rtw` (przed `gymDeck`), okna `#rtSheet`, `#rtPoolSheet`, `#rtSetSheet`, karta w `gymDeck` (`rtHtml`) i w dotychczasowym wyglądzie (`rtw.wsEntry`), wiersz w Ustawieniach → Trening. Stan w `mekkio_random_v1`, bez synchronizacji z kontem; kasuje go `clearAllLocalUserData()`. Teksty EN pod kluczami `rt*` w `T_EN`. Wstecz w dniu z planem: flaga `gymPick` (w pamięci), `gymEmptyStateV2()` zwraca wtedy true, pierwsza karta to dzisiejszy trening (`planToday` → `startTodayPlanV2()`), a pusty trening startuje przez `repeatMode` z pustą listą, żeby nie dołączać ćwiczeń z planu.
+
+**Commity (13):**
+
+- `0b40c76` 2026-12-19 — Trening: w dniu z planem wstecz wraca do wyboru treningu (pierwsza karta = dzisiejszy trening), pusty trening bez cwiczen z planu
+- `ec7fede` 2026-12-19 — Losowy trening: angielska wersja (karta, okno zestawu, Moje cwiczenia, ustawienia, komunikaty, etykiety dla czytnika)
+- `e8f48ee` 2026-12-18 — Losowy trening: odpiete stale cwiczenia nie wracaja jako zablokowane przy kolejnym losowaniu
+- `10280bf` 2026-12-18 — Losowy trening: rzadsze i o 10% grubsze kreski na zablokowanych cwiczeniach
+- `ab0fd51` 2026-12-18 — Losowy trening: ciensze i gestsze kreski na zablokowanych cwiczeniach
+- `60810dd` 2026-12-18 — Losowy trening: zablokowane cwiczenia w oknie zestawu w cienkie pomaranczowe kreski zamiast grafitu
+- `05fe6c0` 2026-12-18 — Losowy trening: przypiete i stale cwiczenia w oknie zestawu w grafitowym kolorze (platki, pastylka, klodka)
+- `14446cc` 2026-12-18 — Losowy trening: wiersz w nowej sekcji Trening na gorze Ustawien zamiast w Wygladzie
+- `44ed979` 2026-12-18 — Losowy trening: wiersz w Ustawieniach (Wyglad) otwiera ustawienia losowego treningu
+- `c1db01e` 2026-12-18 — Losowy trening: w dotychczasowym wygladzie karta w rzedzie Moje treningi (partie, ikona, liczba cwiczen) zamiast banera
+- `a666234` 2026-12-17 — Losowy trening: baner z tym samym gradientem co karta (bez szkla z reguly zbiorczej)
+- `e410644` 2026-12-17 — Losowy trening: baner w dotychczasowym wygladzie Treningu, zebatka ustawien w oknie zestawu
+- `fa3b3b2` 2026-12-17 — Losowy trening: karta w Treningu, okno zestawu, Moje ćwiczenia i ustawienia (lokalnie, bez synchronizacji)
 
 ### 4.123.1 · PATCH · 2026-12-19
 
