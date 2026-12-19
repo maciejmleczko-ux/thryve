@@ -2,8 +2,8 @@
 
 Pełna historia aplikacji od pierwszego commita (2026-08-21) do teraz: każda wersja, data, co się zmieniło i który commit to zrobił. Służy do szybkiego odnalezienia, **kiedy i dlaczego** coś się zmieniło, oraz do cofnięcia zmiany, jeśli coś się zepsuje.
 
-- **Aktualna wersja:** 4.123.0 (2026-12-14)
-- **Liczba wersji:** 285 · **commitów:** 661
+- **Aktualna wersja:** 4.123.1 (2026-12-19)
+- **Liczba wersji:** 286 · **commitów:** 661
 - Wpisy są ułożone od najnowszego. Nowy wpis dopisuje się na górze sekcji „Dziennik wersji” przy każdym bumpie `APP_VERSION`.
 
 ## Spis treści
@@ -119,6 +119,10 @@ Stan na 4.44.0.
 Każdy wpis: numer wersji, typ (MAJOR/MINOR/PATCH), daty, opis dla użytkownika (jeśli wersja go ma), lista commitów od najnowszego. Pełne uzasadnienie zmian jest w opisie commita (`git show <hash>`).
 
 <!-- NOWE WPISY DOPISUJ PONIŻEJ TEJ LINII (najnowszy na górze) -->
+
+### 4.123.1 · PATCH · 2026-12-19
+
+**Zakres techniczny:** zgłoszenie użytkownika, że nie dostał maila z potwierdzeniem konta. Okno logowania ma przycisk `#authResendBtn` („Wyślij mail ponownie”, `resendConfirmation()` → `auth.resend({type:'signup'})`), widoczny po rejestracji i po logowaniu na niepotwierdzone konto. Po wysyłce odlicza 60 s (limit Supabase). Komunikaty pokazują adres, na który poszedł link, i podpowiadają spam oraz zakładkę z ofertami. Rejestracja na adres z potwierdzonym kontem (puste `identities`, Supabase nie wysyła wtedy maila) pokazuje „To konto już istnieje” zamiast „Konto założone”.
 
 ### 4.123.0 · MINOR · 2026-12-14
 
