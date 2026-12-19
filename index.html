@@ -4692,6 +4692,12 @@ html.gymdeck-lock, html.gymdeck-lock body{overflow:hidden;height:100dvh;touch-ac
 .wr-ov .wr-bleed{font-weight:500;} .wr-ov .wr-bleed > span{margin:0 auto;}
 .wr-s--mascot .wr-stage{text-align:center;} .wr-s--mascot .wr-cond:not(.wr-bleed) > span{margin:0 auto;} .wr-s--mascot .wr-p--intro{margin:0 auto;}
 .wr-tap,.wr-spin-hint{font-size:14px;font-weight:400;letter-spacing:0;text-transform:none;}
+/* „Dalej” po odkryciu kart: poza układem slajdu, żeby karta nie podskoczyła */
+.wr-next{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom) + 20px);z-index:5;width:160px;height:48px;margin-left:-80px;border:0;border-radius:24px;background:var(--m-orange);color:#fff;font:inherit;font-size:16px;font-weight:500;cursor:pointer;transition:transform var(--m-dur-press-out) var(--m-ease);}
+.wr-scene:has(.wr-next) .wr-spin-hint{position:relative;top:-52px;}
+@media (max-height:700px){ .wr-next{height:44px;bottom:calc(env(safe-area-inset-bottom) + 12px);} .wr-scene:has(.wr-next) .wr-spin-hint{top:-40px;} }
+.wr-next:active{transform:scale(.97);transition-duration:var(--m-dur-press-in);}
+@media (prefers-reduced-motion: no-preference){ .wr-next{animation:wrSpinHint var(--m-dur-in) var(--m-ease) backwards;} }
 .wr-p--intro{font-size:17px;line-height:1.35;font-weight:400;max-width:290px;}
 .wr-s--pr .wk-num > span > *{--a:currentColor;--b:currentColor;color:inherit;background:none;}
 .wr-s--pr .wk-num .wr-reel-s > i,.wr-s--pr .wk-num .wr-count{color:inherit;background:none;}
@@ -11663,7 +11669,7 @@ function weightTrend(days){
    PATCH — drobne poprawki, zauważone błędy — NIE dostają wpisu w CHANGELOG,
            popup "co nowego" nie pokazuje się dla wersji bez wpisu (patrz init).
    Dopisz nowy wpis na górze CHANGELOG tylko przy bumpie MAJOR lub MINOR. */
-const APP_VERSION = "4.124.1";
+const APP_VERSION = "4.124.2";
 const LS_LAST_SEEN_VERSION = "fitlog_last_seen_version_v1";
 const CHANGELOG = {
   "4.124.0": {
@@ -23429,7 +23435,7 @@ Object.assign(T_EN, {
   wrPraise: ['Not bad!', 'Nice work!', 'Strong!', 'Outstanding!'],
   wrTopT: n => n > 1 ? `Top ${n} exercises` : 'Exercise of the year', wrTopEye: 'Your exercises of the year', wrNr: r => `No. ${r}`, wrBest: 'best', wrBestReps: 'max reps',
   wrTypeEye: 'Your training type',
-  wrFcYear: 'Your year', wrFcSym: 'Your symbol', wrSpinHint: 'Turn the card with your finger', wrSpinHintM: 'Turn the card or tap a small one',
+  wrFcYear: 'Your year', wrFcSym: 'Your symbol', wrSpinHint: 'Turn the card with your finger', wrNext: 'Next', wrSpinHintM: 'Turn the card or tap a small one',
   wrSymTalerze: 'Powerhouse', wrSymTalerzeC: (v, u, y) => `${v} ${u} lifted in ${y}`, wrSymLancuch: 'Unbreakable', wrSymLancuchC: n => `${n} ${n === 1 ? 'week' : 'weeks'} in a row`,
   wrSymPas: 'Record hunter', wrSymPasC: (n, y) => `${n} ${n === 1 ? 'record' : 'records'} in ${y}`, wrSymSztanga: 'Getting stronger', wrSymSztangaC: (p, ex) => `+${p}% on ${ex}`,
   wrSymRano: 'Early bird', wrSymRanoC: p => `${p}% of workouts before 10 am`, wrSymWieczor: 'Night owl', wrSymWieczorC: p => `${p}% of workouts after 7 pm`,
@@ -24160,6 +24166,8 @@ function wrapDealt(stage, again){   // again = powrót na slajd: bez kołysania,
   const deck = stage.querySelector('.wr-deck'); if(!deck) return;
   const minis = deck.querySelector('.wr-fc--mini');
   deck.insertAdjacentHTML('afterend', `<p class="wr-spin-hint">${escHtml(minis ? t('wrSpinHintM', 'Obróć kartę palcem albo dotknij małej') : t('wrSpinHint', 'Obróć kartę palcem'))}</p>`);
+  // karta zajmuje większość ekranu, a jej dotknięcie tylko ją obraca: bez przycisku łatwo utknąć na slajdzie
+  if(!w.slides[w.i].fin) stage.parentElement.insertAdjacentHTML('beforeend', `<button type="button" class="wr-next" onclick="haptic('select');wrap&&wrapGo(wrap.i+1)">${escHtml(t('wrNext', 'Dalej'))}</button>`);
   const c = deck.querySelector('.wr-fc:not(.wr-fc--mini)');
   if(c && !again && !window.matchMedia('(prefers-reduced-motion: reduce)').matches)
     w.fx.push(c.animate([{ transform: 'rotateY(0deg)' }, { transform: 'rotateY(-18deg)', offset: .35 }, { transform: 'rotateY(10deg)', offset: .7 }, { transform: 'rotateY(0deg)' }], { duration: MOTION.dur.tile * 1.4, easing: MOTION.ease }));
@@ -24290,7 +24298,7 @@ function wrapOpen(){
   document.getElementById('wrapBars').innerHTML = wrap.slides.map(()=> '<i><b></b></i>').join('');
   document.getElementById('wrapClose').setAttribute('aria-label', t('wrClose', 'Zamknij'));
   document.getElementById('wrapShareBtn').setAttribute('aria-label', t('wrShareSlide', 'Udostępnij ten slajd'));
-  ov.style.transform = ''; ov.style.opacity = '';
+  ov.style.transform = ''; ov.style.opacity = ''; ov.style.transition = '';
   ov.classList.remove('hidden', 'wr-closing');
   document.documentElement.classList.add('modal-lock');
   wrapShow(0);
@@ -24447,7 +24455,8 @@ function wrapClose(viaDrag){
   closeWrapShare(true);
   wrap = null;
   const ov = document.getElementById('wrapOverlay');
-  const finish = ()=>{ ov.classList.add('hidden'); ov.classList.remove('wr-closing'); ov.style.transform = ''; ov.style.opacity = ''; ov.style.transition = '';
+  const finish = ()=>{ if(wrap) return;   // otwarty ponownie w trakcie zamykania: spóźnione zamknięcie chowało nowy Wrap, a muzyka grała dalej
+    ov.classList.add('hidden'); ov.classList.remove('wr-closing'); ov.style.transform = ''; ov.style.opacity = ''; ov.style.transition = '';
     [...document.getElementById('wrapScenes').children].forEach(wrapDrop); if(!document.querySelector('.plansv2-customize-overlay:not(.hidden)')) document.documentElement.classList.remove('modal-lock'); };
   if(viaDrag || window.matchMedia('(prefers-reduced-motion: reduce)').matches){ finish(); return; }
   ov.classList.add('wr-closing');
