@@ -11669,7 +11669,7 @@ function weightTrend(days){
    PATCH — drobne poprawki, zauważone błędy — NIE dostają wpisu w CHANGELOG,
            popup "co nowego" nie pokazuje się dla wersji bez wpisu (patrz init).
    Dopisz nowy wpis na górze CHANGELOG tylko przy bumpie MAJOR lub MINOR. */
-const APP_VERSION = "4.124.2";
+const APP_VERSION = "4.124.3";
 const LS_LAST_SEEN_VERSION = "fitlog_last_seen_version_v1";
 const CHANGELOG = {
   "4.124.0": {
@@ -25055,6 +25055,9 @@ function renderGymEmptyV2(animate){
       groups: pdtDayTitle(lw.exercises.filter(e=> !BOOKEND_EX_NAMES.has(e.name)).map(e=> ({...e, group: e.group || (byLib.get(e.name) || {}).group})), 1) };
     if(lastEn.names.length) own.unshift(lastEn);
   }   // bez limitu: wszystkie treningi ze wszystkich planów
+  const rtEn = rtw.wsEntry();   // Losowy trening: pierwsza karta „Moich treningów”
+  if(rtEn) own.unshift(rtEn);
+  // indeks karty = indeks w gymWsList, więc lista powstaje dopiero po dodaniu wszystkich kart (Losowy trening przesuwał indeksy o 1)
   gymWsList = own.concat(fromPlans);
   const fill = (secId, rowId, labelId, labelKey, labelPl, list, offset)=>{
     document.getElementById(labelId).textContent = t(labelKey, labelPl);
@@ -25063,8 +25066,6 @@ function renderGymEmptyV2(animate){
     row.innerHTML = list.map((en, j)=> gymWsCardHtml(en, offset + j, animate)).join('');
     row.scrollLeft = 0;
   };
-  const rtEn = rtw.wsEntry();   // Losowy trening: pierwsza karta „Moich treningów”
-  if(rtEn) own.unshift(rtEn);
   fill('gymV2WsSec', 'gymV2WsRow', 'gymV2WsLabel', 'gymWsOwn', 'Moje treningi', own, 0);
   fill('gymV2WsSec2', 'gymV2WsRow2', 'gymV2WsLabel2', 'gymWsPlans', 'Treningi z planów', fromPlans, own.length);
   gymWsSyncToggleV2();

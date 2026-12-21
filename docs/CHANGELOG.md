@@ -2,7 +2,7 @@
 
 Pełna historia aplikacji od pierwszego commita (2026-08-21) do teraz: każda wersja, data, co się zmieniło i który commit to zrobił. Służy do szybkiego odnalezienia, **kiedy i dlaczego** coś się zmieniło, oraz do cofnięcia zmiany, jeśli coś się zepsuje.
 
-- **Aktualna wersja:** 4.124.2 (2026-12-20)
+- **Aktualna wersja:** 4.124.3 (2026-12-21)
 - **Liczba wersji:** 288 · **commitów:** 677
 - Wpisy są ułożone od najnowszego. Nowy wpis dopisuje się na górze sekcji „Dziennik wersji” przy każdym bumpie `APP_VERSION`.
 
@@ -119,6 +119,14 @@ Stan na 4.44.0.
 Każdy wpis: numer wersji, typ (MAJOR/MINOR/PATCH), daty, opis dla użytkownika (jeśli wersja go ma), lista commitów od najnowszego. Pełne uzasadnienie zmian jest w opisie commita (`git show <hash>`).
 
 <!-- NOWE WPISY DOPISUJ PONIŻEJ TEJ LINII (najnowszy na górze) -->
+
+### 4.124.3 · PATCH · 2026-12-21
+
+Trening (dotychczasowy wygląd): dotknięcie karty w „Moich treningach” albo „Treningach z planów” otwierało trening z sąsiedniej karty (zgłoszenie z filmem: „Kalistenika” z 2 ćwiczeniami otwierała „Kalistenikę 5 ćwiczeń”). Od 4.124.0 karta Losowego treningu była dopisywana do rzędu po zbudowaniu `gymWsList`, więc indeksy kart przesunęły się o 1. Teraz lista powstaje po dodaniu wszystkich kart.
+
+**Commity (1):**
+
+- `610019f` 2026-12-20 — iOS: Build 105 (1.0.3) z 4.124.2
 
 ### 4.124.2 · PATCH · 2026-12-20
 
